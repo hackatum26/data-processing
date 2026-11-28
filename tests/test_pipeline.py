@@ -283,3 +283,30 @@ def test_concept_builder_schema_is_closed():
     objects = [schema, *schema.get("$defs", {}).values()]
     assert all(o.get("additionalProperties") is False for o in objects if o.get("type") == "object")
     assert "none" in schema["$defs"]["AnyIdOrNone"]["enum"]
+
+
+def test_parse_key():
+    assert catalog.parse_key("ml/lecture/2.1_kNN.pdf") == ("ml", "lecture", "2.1_kNN.pdf")
+    assert catalog.parse_key("Maschinelles Lernen (TUM)/Exercises/a/b.PDF") == (
+        "Maschinelles Lernen (TUM)", "exercise", "a/b.PDF")
+    assert catalog.parse_key("ml/2.1_kNN.pdf") is None  # no kind folder
+    assert catalog.parse_key("ml/slides/x.pdf") is None
+    assert catalog.parse_key("ml/lecture/notes.txt") is None
+
+
+@wiki
+def test_documents_from_keys_match_wiki():
+    cat = catalog.load()
+    docs = catalog.documents_from_keys(cat, [
+        "ml/lecture/2.1_kNN.pdf",                      # wiki lecture -> id, sections, wiki path
+        "Maschinelles Lernen (TUM)/lecture/new_topic.pdf",  # course by folder name, unknown lecture
+        "ml/exercise/sheet_03.pdf", "ml/exercise/sheet_03_solution.pdf",
+        "Robotics/reading/book.pdf",                   # course not in the wiki
+    ])
+    by_id = {d.id: d for d in docs}
+    knn = by_id["ml/2.1"]
+    assert knn.pdf_rel == "Lectures/2.1_kNN.pdf" and knn.sections and knn.raw_key == "ml/lecture/2.1_kNN.pdf"
+    assert "ml/new-topic" in by_id and by_id["ml/new-topic"].raw_key.startswith("Maschinelles Lernen (TUM)/lecture/")
+    sheet = next(d for d in docs if d.kind == "exercise")
+    assert sheet.raw_key == "ml/exercise/sheet_03.pdf" and sheet.solution_raw_key == "ml/exercise/sheet_03_solution.pdf"
+    assert any(d.course == "robotics" and d.kind == "reading" for d in docs)

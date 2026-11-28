@@ -1,16 +1,17 @@
 # How the pipeline works
 
 ```
- mock-data/ (PDFs)          ML-resources/content (wiki)
- + sources.toml             courses · lectures (§ sections) · tree.txt · methods/*.md · glossary
+ users upload               ML-resources/content (wiki)
+ Garage bucket queue/       courses · lectures (§ sections) · tree.txt · methods/*.md · glossary
+ {course}/{lecture|exercise|reading}/…pdf
         │                            │
         ▼                            ▼
-   catalog.py ── documents: lecture | exercise (+ solution) | reading, with sections
+   ingest.py + catalog.py ── documents: lecture | exercise (+ solution) | reading, with sections
         │
- (1) upload ───────────► Garage (S3)  raw/{course}/{kind}/…pdf      + MongoDB documents (index)
-        │
+ (1) ingest ───────────► Garage bucket raw/ (same key, done mirror)   + MongoDB documents (index)
+        │                 file removed from queue/
  (2) summarize ─Bedrock─► MongoDB summaries   (## section → ### block + slide link)
-     stats ─────Bedrock─► MongoDB lecture_stats + Garage stats/{course}/{no}.json/.md
+     stats ─────Bedrock─► MongoDB lecture_stats + Garage bucket reports/{course}/{no}.json/.md
         │
  (3) seed ──────────────► Neo4j: wiki tree + Course → Document → Section + wiki COVERS
      conceptualize Bedrock► Neo4j: Section -COVERS{llm}→ Concept
@@ -19,34 +20,40 @@
      eval ──────────────► MongoDB eval_runs (comparison with the wiki)
 ```
 
-It runs as `docker compose run --rm pipeline <stage> [--only ml/2.1 …]`; `all` runs every stage in this order
-(`eval` is separate). `--dry-run` shows the pending work with a token and time estimate.
+Normally the **worker** runs it (`docker compose up -d worker`, command `watch`): every 30 s it ingests the queue,
+then runs every stage on whatever is pending. One-off: `docker compose run --rm pipeline <command> [--only ml/2.1 …]`;
+`all` runs ingest and every stage once (`eval` is separate). `--dry-run` shows the queue, the pending work and a token
+and time estimate. `enqueue` (development) uploads `mock-data/` into the queue the way a user would.
 
 ## Infrastructure (Docker Compose)
 
 | Service | Purpose | Details |
 |---|---|---|
-| **Garage** v2.6.0 | Raw DB, S3-compatible object storage | Port 3900 (S3 API), path-style addressing, bucket `raw`. `docker/garage/init.sh` sets the node layout, imports the S3 key from `.env` and creates the bucket. Accessed with boto3 using explicit Garage keys, so it never mixes with the Bedrock key. |
+| **Garage** v2.6.0 | Raw DB, S3-compatible object storage | Port 3900 (S3 API), path-style addressing, buckets `queue` (uploads), `raw` (done mirror), `reports` (lecture statistics). `docker/garage/init.sh` sets the node layout, imports the S3 key from `.env` and creates the buckets. Accessed with boto3 using explicit Garage keys, so it never mixes with the Bedrock key. |
 | **MongoDB** 8.0 | Summary DB + metadata | Database `wiki`, collections `documents`, `summaries`, `lecture_stats`, `runs`, `eval_runs` |
 | **Neo4j** 2026.10 | Graph DB | Bolt 7687, browser at http://localhost:7474 |
-| **pipeline** | Python 3.13 + uv + LangChain | Reads `mock-data/` and the wiki as read-only mounts. Secrets come from `.env` via `env_file` and are never baked into the image (`.dockerignore`). |
+| **worker** / **pipeline** | Python 3.13 + uv + LangChain | `worker` = long-running `watch` (restarts unless stopped); `pipeline` = one-off commands. Reads the wiki (and `mock-data/` for `enqueue`) as read-only mounts. Secrets come from `.env` via `env_file` and are never baked into the image (`.dockerignore`). |
 
-## Input: three kinds of documents
+## Input: the queue bucket, three kinds of documents
 
-`pipeline/catalog.py` turns the files into documents with sections:
+Users upload into `queue/{course}/{kind}/…pdf`. The course folder is the wiki id (`ml`) or the course name
+(`Maschinelles Lernen (TUM)`); an unknown name becomes a new course. `lectures`/`exercises` are accepted too.
+`pipeline/catalog.py` (`documents_from_keys`) turns the keys into documents with sections:
 
-- **lecture:** sections come from the wiki's `lectures.txt` (`§ 16  Choosing k …`). Pages the wiki marks to skip are
-  removed.
-- **exercise:** sheets and old or mock exams (`sources.toml`). Each is paired with its solution file by matching names
-  (numbers in the name plus word overlap).
-- **reading:** books and notes (`sources.toml`). They are split by the PDF's table of contents into sections of at
-  most 40 pages; front/back matter is skipped. Opt-in (`--kinds lecture,exercise,reading`) because the books have
-  600–1000 pages.
+- **lecture:** matched to the wiki by file name; sections come from the wiki's `lectures.txt` (`§ 16  Choosing k …`).
+  Pages the wiki marks to skip are removed. A lecture the wiki doesn't know is split by its PDF outline.
+- **exercise:** sheets and old or mock exams. Each is paired with its solution file by matching names (numbers in the
+  name plus word overlap), also with files ingested earlier (a solution uploaded after its sheet).
+- **reading:** books and notes. They are split by the PDF's table of contents into sections of at most 40 pages;
+  front/back matter is skipped.
 
-## (1) Raw DB: upload, no LLM
+## (1) Raw DB: ingest, no LLM
 
-- Each PDF is stored unchanged in Garage under `raw/{course}/{kind}/{path}`, with its SHA-256 hash and page count as
-  metadata. If the hash hasn't changed, nothing is uploaded.
+- A queue file is taken once it hasn't changed for 60 s (`QUEUE_SETTLE_SECONDS`), so a batch still uploading isn't
+  split. Keys outside the layout stay in the queue and are reported.
+- Each PDF is stored unchanged in the `raw` bucket under the same key, with its SHA-256 hash and page count as
+  metadata, then deleted from the queue. Identical content is not stored twice, and a crash between storing and
+  deleting is harmless (the next ingest finds the same content).
 - MongoDB `documents` is the index: kind, hashes, pages, sections and the linked solution file. All later stages read
   this index, never the input folders.
 
@@ -85,7 +92,7 @@ Two calls per lecture:
 2. a text-only call that writes the two "why" notes from the ratings.
 
 The scores are computed in code (raw value r ∈ [0, 1] → 1 + 4r, rounded to half stars; r is kept as `raw`). Results
-go to MongoDB `lecture_stats`, plus `stats/{course}/{lecture}.json` and `.md` in Garage. Each lecture is rated once;
+go to MongoDB `lecture_stats`, plus `{course}/{lecture}.json` and `.md` in the Garage `reports` bucket. Each lecture is rated once;
 model and prompt version are part of the report.
 
 ## (3) Graph DB
@@ -125,7 +132,9 @@ More in [bedrock-notes.md](bedrock-notes.md).
 - **Resume:** every finished section or lecture is written immediately with its fingerprint, and a rerun skips
   everything already done. When the key expires mid-run, the pipeline stops with
   `Bedrock API key expired: generate a new one in the console (eu-central-1), put it in .env, rerun the same command`.
-  Rerunning after a key refresh continues where it stopped, with no rebuild needed.
+  Rerunning after a key refresh continues where it stopped, with no rebuild needed. The worker keeps ingesting with an
+  expired key and pauses only the LLM stages; `docker compose up -d worker` after updating `.env` resumes them.
+- **Worker errors** (a DB restart, network) are logged and retried on the next tick; the worker keeps running.
 - **Logging:** every LLM call is logged in `runs` (tokens, latency, status). Prompts, answers and keys are never stored.
 - **Configuration:** `.env` holds only secrets. Settings have defaults in `pipeline/config.py`; endpoints, region and
   `WIKI_DIR` are set in `docker-compose.yml`.

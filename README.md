@@ -6,7 +6,21 @@ Data processing pipeline for our lecture wiki. Raw course material is processed 
 
 ## Input
 
-Per course, up to three kinds of PDFs (configured in [`sources.toml`](sources.toml)):
+Users upload PDFs into the Garage bucket **`queue`**, one folder per course with a subfolder per kind:
+
+```
+queue/
+  ml/                         (wiki course id, or the course name, e.g. "Maschinelles Lernen (TUM)")
+    lecture/2.1_kNN.pdf       lectures are matched to the wiki by file name (sections, number)
+    exercise/sheet_03.pdf     solutions are paired by name (…_solution.pdf), also when uploaded later
+    reading/bishop.pdf
+```
+
+The worker ingests a file once it hasn't changed for 60 s (so a batch that is still uploading isn't split), copies
+it to the **`raw`** bucket under the same key (the done mirror), indexes it in MongoDB and removes it from the queue.
+Files outside this layout stay in the queue and are reported in the log.
+
+The three kinds:
 
 | Kind | Contents | Sections |
 |------|----------|----------|
@@ -20,15 +34,16 @@ Courses, lecture sections and the concept tree come from the wiki repo ([ML-reso
 
 | # | Database | Contents |
 |---|----------|----------|
-| 1 | **Raw DB** ([Garage](https://garagehq.deuxfleurs.fr/), S3) | Original PDFs, stored unchanged under `raw/{course}/{kind}/…`; index with kind, hashes, page counts and sections in MongoDB `documents` |
+| 1 | **Raw DB** ([Garage](https://garagehq.deuxfleurs.fr/), S3) | Original PDFs from the `queue` bucket, stored unchanged in the `raw` bucket under the same key `{course}/{kind}/…`; index with kind, hashes, page counts and sections in MongoDB `documents` |
 | 2 | **Summary DB** (MongoDB `summaries`) | Detailed Markdown summary per document section, generated with LangChain. Technical details and scientific accuracy come first; the summaries condense the material but don't simplify it. Structured like the wiki's Lectures view: `##` per wiki section, `###` per topic (using the wiki's own topic names where they fit), and every `###` block ends with its own slide link like `[ML 2.1, S. 10–11](<…/2.1_kNN.pdf#page=10>)`. Each call only gets the section's pages. |
 | 3 | **Graph DB** (Neo4j) | The wiki's concept tree (`tree.txt`) plus `Course → Document (:Lecture / :Exercise / :Reading) → Section`, and `Section -COVERS-> Concept` edges from LangChain (`source: "llm"`) and from the wiki's own slide links (`source: "wiki"`). A second LLM step adds glossary terms in the wiki's format (`Term -DEFINED_IN-> Section`, matched to the wiki glossary), `uses` relations like the wiki's concept matrix, and new concepts as `ProposedConcept` for review. |
 
 Both LangChain steps use **Amazon Bedrock** (Converse API, `eu-central-1`, default model `eu.anthropic.claude-haiku-5-5`, the only one our key may use; see [docs/bedrock-notes.md](docs/bedrock-notes.md)). Claude reads the PDFs directly, including formulas and figures, so no text extraction is needed. Gemini is an optional fallback (`LLM_PROVIDER=gemini`, `uv sync --extra gemini`).
 
 ```
-PDFs ──upload──► (1) Raw DB ──summarize──► (2) Summary DB ──conceptualize──► (3) Graph DB
-                 Garage + index            MongoDB (.md per section)          Neo4j (wiki concept ids)
+queue ──ingest──► (1) Raw DB ──summarize──► (2) Summary DB ──conceptualize──► (3) Graph DB
+bucket            raw bucket + index        MongoDB (.md per section)          Neo4j (wiki concept ids)
+                              └──stats──► reports bucket + MongoDB lecture_stats
 ```
 
 ## Example
@@ -103,7 +118,7 @@ Models are also tagged by task (classification, regression, segmentation, ...) a
 ├── Dockerfile             # pipeline image (Python 3.13 + uv)
 ├── sources.toml           # which PDFs per course are exercises / reading
 ├── docker/garage/         # garage.toml and one-time init script (layout, key, bucket)
-├── pipeline/              # python -m pipeline [upload|summarize|seed|conceptualize|all]
+├── pipeline/              # python -m pipeline [watch|ingest|summarize|stats|seed|conceptualize|concepts|all|eval|enqueue]
 │   ├── catalog.py         # wiki content + sources.toml -> documents and sections
 │   ├── raw.py             # (1) PDFs -> Garage + documents index
 │   ├── summarize.py       # (2) Raw DB -> Bedrock (LangChain) -> MongoDB
@@ -130,16 +145,22 @@ Requirements: Docker, [uv](https://docs.astral.sh/uv/), the wiki repo checked ou
 ```bash
 cp .env.example .env                 # fill in secrets, incl. AWS_BEARER_TOKEN_BEDROCK
 docker compose up -d garage mongo neo4j
-./docker/garage/init.sh              # once: node layout, S3 key, "raw" bucket
-docker compose run --rm pipeline all --dry-run   # what would run, estimated tokens and time
-docker compose run --rm pipeline     # upload -> summarize -> stats -> seed -> conceptualize -> concepts
+./docker/garage/init.sh              # once: node layout, S3 key, buckets queue / raw / reports
+docker compose up -d worker          # watches the queue every 30 s and processes everything pending
+docker compose logs -f worker
 ```
 
-Options (`docker compose run --rm pipeline <stage> [options]`):
+Upload into the `queue` bucket with any S3 client (endpoint `http://localhost:3900`, path-style, region `garage`,
+keys from `.env`). For development, `docker compose run --rm pipeline enqueue --only ml/2.1` uploads files from
+`mock-data/` the way a user would.
+
+One-off commands instead of the worker (`docker compose run --rm pipeline <command> [options]`):
+`all` (ingest + all stages once), `ingest`, `summarize`, `stats`, `seed`, `conceptualize`, `concepts`, `eval`; add
+`--dry-run` to see the queue, the pending work and a token / time estimate. They work on what is in the Raw DB index.
 
 | Option | |
 |---|---|
-| `--courses ml,i2dl` | courses (default `ml,i2dl`, setting `COURSES`) |
+| `--courses ml,i2dl` | courses (default `ml,i2dl`, setting `COURSES`; `all` for every course; the worker processes all) |
 | `--kinds lecture,exercise,reading` | input kinds (default `lecture,exercise`; `reading` is opt-in, books have 600–1000 pages) |
 | `--only ml/2.1`, `--only ml/exercise` | single documents or id prefixes |
 | `--limit N`, `--force`, `--concurrency N` | first N documents, redo finished sections, parallel documents (default 2) |
@@ -161,7 +182,7 @@ Concepts in the report get stars the same way. Each measure also has a `note`
 (`informativity.note`, `self_containedness.note`): a short explanation of why the score is what it is, written by the
 LLM from the scores and the ratings behind them. The report lists the pages without
 new information, the hardest-to-follow concepts with a one-sentence gap and the knowledge the slides assume.
-Stored in MongoDB `lecture_stats` and as files in Garage: `stats/{course}/{lecture}.md` (readable) and `.json` (all
+Stored in MongoDB `lecture_stats` and as files in the Garage `reports` bucket: `{course}/{lecture}.md` (readable) and `.json` (all
 ratings). Model and prompt version are part of the report; the numbers are estimates meant as feedback.
 
 `docker compose run --rm pipeline eval --only ml/2.1 [--judge]` compares the results with the wiki: concept
@@ -179,7 +200,8 @@ Every finished section is saved immediately, so when a key expires mid-run the p
     Bedrock API key expired: generate a new one in the console (eu-central-1), put it in .env, rerun the same command
 
 and the rerun continues where it stopped, without repeating finished sections. No rebuild is needed: `.env` is read at
-every `docker compose run`. The key is never baked into the image, logged or stored in MongoDB.
+every `docker compose run`. The worker keeps ingesting with an expired key and pauses only the LLM stages; after
+updating `.env`, `docker compose up -d worker` restarts it with the new key and it continues. The key is never baked into the image, logged or stored in MongoDB.
 
 ### Settings
 

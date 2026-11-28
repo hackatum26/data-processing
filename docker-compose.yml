@@ -39,7 +39,7 @@ services:
       - "7687:7687"   # bolt
 
   # Processing pipeline (Python + uv + LangChain + Amazon Bedrock)
-  pipeline:
+  pipeline: &pipeline   # one-off commands: docker compose run --rm pipeline <command>
     build: .
     depends_on: [garage, mongo, neo4j]
     env_file: .env
@@ -50,9 +50,17 @@ services:
       DATA_DIR: /data
       WIKI_DIR: /wiki
       AWS_REGION: eu-central-1
+      PYTHONUNBUFFERED: "1"
     volumes:
-      - ./mock-data:/data:ro
+      - ./mock-data:/data:ro                # only for `enqueue` (development)
       - ../ML-resources/content:/wiki:ro   # wiki: courses, lectures + sections, concept tree
+    profiles: [tools]
+
+  worker:               # watches the queue bucket and processes everything pending
+    <<: *pipeline
+    command: watch
+    restart: unless-stopped
+    profiles: []
 
 volumes:
   garage-meta:

@@ -53,6 +53,8 @@ class Document:
     box_ids: list[str] = field(default_factory=list)
     kind: str = "lecture"
     solution_rel: str | None = None  # exercise: paired solution PDF
+    raw_key: str = ""  # key in the queue / raw buckets ({course dir}/{kind}/{file}); "" for local files
+    solution_raw_key: str | None = None
 
     @property
     def id(self) -> str:
@@ -315,9 +317,77 @@ def pair_solutions(files: list[str]) -> list[tuple[str, str | None]]:
 
 def discover(course: str, kind: str, globs: list[str], folder: Path) -> list[Document]:
     files = sorted({str(p.relative_to(folder)) for g in globs for p in folder.glob(g) if p.suffix.lower() == ".pdf"})
+    return documents_from_files(course, kind, files)
+
+
+def documents_from_files(course: str, kind: str, files: list[str]) -> list[Document]:
+    """Exercise / reading documents from file paths (exercises paired with their solutions)."""
     pairs = pair_solutions(files) if kind == "exercise" else [(f, None) for f in files]
     return [Document(course, slug(Path(f).stem), Path(f).stem.replace("_", " "), f, [], kind=kind, solution_rel=sol)
             for f, sol in pairs]
+
+
+# ---------- documents from the queue bucket ----------
+
+KIND_DIRS = {"lecture": "lecture", "lectures": "lecture", "exercise": "exercise", "exercises": "exercise",
+             "reading": "reading", "readings": "reading"}
+
+
+def parse_key(key: str) -> tuple[str, str, str] | None:
+    """'{course}/{lecture|exercise|reading}/{path}.pdf' -> (course dir, kind, path); None if the key doesn't fit."""
+    parts = key.split("/")
+    if len(parts) < 3 or not key.lower().endswith(".pdf") or parts[1].lower() not in KIND_DIRS:
+        return None
+    return parts[0], KIND_DIRS[parts[1].lower()], "/".join(parts[2:])
+
+
+def resolve_course(cat: "Catalog", name: str) -> Course:
+    """Course for a bucket folder: wiki course id, folder or title; otherwise a new course named after the folder."""
+    for c in cat.courses.values():
+        if name.lower() in (c.id.lower(), c.folder.lower(), c.title.lower()):
+            return c
+    course = Course(slug(name), name, name)
+    cat.courses.setdefault(course.id, course)
+    return cat.courses[course.id]
+
+
+def documents_from_keys(cat: "Catalog", keys: list[str]) -> list[Document]:
+    """Documents for bucket keys. Lectures are matched to the wiki by file name (sections, number, wiki path);
+    exercises / reading get the wiki path when the wiki links the same file name. raw_key = the bucket key."""
+    groups: dict[tuple[str, str], list[str]] = {}
+    for key in keys:
+        if parsed := parse_key(key):
+            groups.setdefault(parsed[:2], []).append(parsed[2])
+    out: list[Document] = []
+    for (course_dir, kind), files in sorted(groups.items()):
+        course = resolve_course(cat, course_dir)
+        wiki_paths = {Path(lec.pdf_rel).name.lower(): lec.pdf_rel for lec in cat.lectures if lec.course == course.id}
+        prefix = course.folder + "/"
+        wiki_paths |= {Path(g.path).name.lower(): g.path[len(prefix):] for g in cat.gold if g.path.startswith(prefix)}
+
+        def rel(file: str) -> str:  # path relative to the course folder, as the wiki's slide links use it
+            return wiki_paths.get(Path(file).name.lower(), f"{kind}/{file}")
+
+        def key(file: str) -> str:
+            return f"{course_dir}/{kind}/{file}"
+
+        if kind == "lecture":
+            by_name = {Path(lec.pdf_rel).name.lower(): lec for lec in cat.lectures if lec.course == course.id}
+            for f in sorted(files):
+                wiki = by_name.get(Path(f).name.lower())
+                if wiki:
+                    out.append(Document(wiki.course, wiki.no, wiki.title, wiki.pdf_rel, wiki.sections, wiki.box_ids,
+                                        raw_key=key(f)))
+                else:
+                    out.append(Document(course.id, slug(Path(f).stem), Path(f).stem.replace("_", " "), rel(f), [],
+                                        raw_key=key(f)))
+        else:
+            for d in documents_from_files(course.id, kind, files):
+                d.raw_key, d.solution_raw_key = key(d.pdf_rel), key(d.solution_rel) if d.solution_rel else None
+                d.pdf_rel = rel(d.pdf_rel)
+                d.solution_rel = rel(d.solution_rel) if d.solution_rel else None
+                out.append(d)
+    return out
 
 
 _SKIP_TITLES = re.compile(

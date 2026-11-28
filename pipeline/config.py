@@ -27,7 +27,11 @@ KINDS = [k.strip() for k in _env("KINDS", "lecture,exercise").split(",") if k.st
 
 # (1) Raw DB (Garage)
 S3_ENDPOINT = _env("S3_ENDPOINT", "http://localhost:3900")
-S3_BUCKET = _env("S3_BUCKET", "raw")
+QUEUE_BUCKET = _env("QUEUE_BUCKET", "queue")  # uploads: {course}/{lecture|exercise|reading}/…pdf
+S3_BUCKET = _env("S3_BUCKET", "raw")  # done mirror of the queue (same keys)
+REPORTS_BUCKET = _env("REPORTS_BUCKET", "reports")  # lecture statistics: {course}/{lecture}.json / .md
+QUEUE_SETTLE_SECONDS = int(_env("QUEUE_SETTLE_SECONDS", "60"))  # ingest files only after they stopped changing
+WATCH_INTERVAL = int(_env("WATCH_INTERVAL", "30"))
 
 # (2) Summary DB
 MONGO_URI = _env("MONGO_URI", "mongodb://localhost:27017")

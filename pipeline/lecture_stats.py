@@ -17,7 +17,7 @@ Two measures per lecture, each shown as 1-5 stars (half stars possible), aggrega
 Stars: raw value r in [0, 1] -> 1 + 4 r, rounded to the nearest half star (r is kept as `raw` in the JSON).
 
 Each measure gets a short `note` written by the LLM from the scores and ratings (why the score is what it is).
-Stored in MongoDB `lecture_stats` and as small files in Garage: stats/{course}/{lecture}.json and .md.
+Stored in MongoDB `lecture_stats` and as small files in the Garage `reports` bucket: {course}/{lecture}.json and .md.
 Ratings are model estimates (model and prompt version are part of the file); they are meant as feedback, not grades.
 """
 
@@ -395,15 +395,15 @@ def _worker(cat: catalog.Catalog):
         notes = write_notes(doc["_id"], stats)
         stats["informativity"]["note"] = notes.informativity if notes else None
         stats["self_containedness"]["note"] = notes.self_containedness if notes else None
-        base_key = f"stats/{doc['course']}/{doc['no']}"
+        base_key = f"{doc['course']}/{doc['no']}"
         for suffix, body, ctype in ((".json", json.dumps(stats, indent=1, ensure_ascii=False), "application/json"),
                                     (".md", markdown(stats), "text/markdown; charset=utf-8")):
-            raw.client().put_object(Bucket=config.S3_BUCKET, Key=base_key + suffix, Body=body.encode(),
+            raw.client().put_object(Bucket=config.REPORTS_BUCKET, Key=base_key + suffix, Body=body.encode(),
                                     ContentType=ctype)
         collection().replace_one({"_id": doc["_id"]}, stats, upsert=True)
         print(f"  {doc['_id']}: informativity {star_text(stats['informativity']['stars'])}, "
               f"self-containedness {star_text(stats['self_containedness']['stars'])} "
-              f"-> s3://{config.S3_BUCKET}/{base_key}.md")
+              f"-> s3://{config.REPORTS_BUCKET}/{base_key}.md")
 
     return work_one
 

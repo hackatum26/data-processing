@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# One-time Garage setup: assign the node layout, import the S3 key from .env, create the raw bucket.
+# One-time Garage setup: assign the node layout, import the S3 key from .env, create the buckets
+# queue (user uploads), raw (done mirror), reports (lecture statistics).
 # Safe to re-run.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
@@ -14,8 +15,9 @@ if g layout show | grep -q "No nodes currently have a role"; then
 fi
 
 g key info "$S3_ACCESS_KEY" >/dev/null 2>&1 || g key import --yes -n pipeline "$S3_ACCESS_KEY" "$S3_SECRET_KEY"
-S3_BUCKET=${S3_BUCKET:-raw}
-g bucket info "$S3_BUCKET" >/dev/null 2>&1 || g bucket create "$S3_BUCKET"
-g bucket allow --read --write --owner "$S3_BUCKET" --key "$S3_ACCESS_KEY"
+for bucket in "${QUEUE_BUCKET:-queue}" "${S3_BUCKET:-raw}" "${REPORTS_BUCKET:-reports}"; do
+  g bucket info "$bucket" >/dev/null 2>&1 || g bucket create "$bucket"
+  g bucket allow --read --write --owner "$bucket" --key "$S3_ACCESS_KEY"
+done
 
-echo "Garage ready: bucket '$S3_BUCKET'"
+echo "Garage ready: buckets ${QUEUE_BUCKET:-queue}, ${S3_BUCKET:-raw}, ${REPORTS_BUCKET:-reports}"
