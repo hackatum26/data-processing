@@ -81,6 +81,13 @@ class GoldLink:
 
 
 @dataclass
+class GlossaryTerm:
+    term: str
+    aliases: list[str]
+    definition: str
+
+
+@dataclass
 class Catalog:
     courses: dict[str, Course]
     lectures: list[Lecture]  # from the wiki
@@ -90,6 +97,7 @@ class Catalog:
     gold: list[GoldLink]
 
     sources: dict[str, dict[str, list[str]]] = field(default_factory=dict)  # sources.toml: course -> kind -> globs
+    glossary: list[GlossaryTerm] = field(default_factory=list)  # wiki methods/glossary.md
 
     def path(self, doc: Document, rel: str | None = None) -> str:
         return f"{self.courses[doc.course].folder}/{rel or doc.pdf_rel}"
@@ -237,8 +245,29 @@ def load(wiki_dir: Path | None = None) -> Catalog:
     nodes, related = parse_tree(wiki / "tree.txt")
     meta, gold = parse_methods(wiki / "methods")
     sources = tomllib.loads(config.SOURCES_FILE.read_text()) if config.SOURCES_FILE.exists() else {}
+    glossary = parse_glossary(wiki / "methods" / "glossary.md")
     return Catalog(parse_courses(wiki / "courses.txt"), parse_lectures(wiki / "lectures.txt"), nodes, related, meta, gold,
-                   sources)
+                   sources, glossary)
+
+
+GLOSSARY_LINE = re.compile(r"^- \*\*(.+?)\*\*(?: \(also ([^)]*)\))? — (.+)$")  # as GLOSSARY_RE in the wiki's build.ts
+
+
+def parse_glossary(path: Path) -> list[GlossaryTerm]:
+    if not path.exists():
+        return []
+    out = []
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if m := GLOSSARY_LINE.match(line):
+            aliases = [a.strip() for a in (m.group(2) or "").split(",") if a.strip()]
+            out.append(GlossaryTerm(m.group(1).strip(), aliases, m.group(3).strip()))
+    return out
+
+
+def term_key(name: str) -> str:
+    """Normalized term name for matching: lower case, only letters / digits, simple plural stripped."""
+    key = re.sub(r"[^a-z0-9]+", " ", name.lower()).strip()
+    return re.sub(r"(?<=[a-z]{3})s\b", "", key)
 
 
 # ---------- exercise / reading discovery ----------

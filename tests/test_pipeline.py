@@ -241,3 +241,43 @@ def test_section_boxes_use_wiki_key_point_headings():
     boxes = catalog.section_boxes(cat, "Maschinelles Lernen (TUM)/Lectures/2.1_kNN.pdf", 16, 19)
     by_id = {b: heads for b, _, heads in boxes}
     assert "Choosing k" in by_id["knn"] and "eval" in by_id
+
+
+# ---------- concept builder ----------
+
+@wiki
+def test_glossary_parser_reads_wiki_glossary():
+    cat = catalog.load()
+    assert len(cat.glossary) >= 150
+    val = next(t for t in cat.glossary if t.term == "Validation set")
+    assert "dev set" in val.aliases and val.definition.startswith("held-out data")
+
+
+def test_term_key():
+    assert catalog.term_key("Validation sets") == catalog.term_key("validation set") == "validation set"
+    assert catalog.term_key("i.i.d.") == "i i d"
+
+
+def test_resolve_terms_matches_glossary_and_merges():
+    from pipeline.concepts import resolve_terms
+
+    index = {catalog.term_key(n): catalog.GlossaryTerm("Validation set", ["dev set"], "held-out data …")
+             for n in ("Validation set", "dev set")}
+    terms = [{"term": "Dev set", "aliases": [], "definition": "data for tuning", "section": 2, "concept_id": "eval"},
+             {"term": "validation sets", "aliases": [], "definition": "dup", "section": 2, "concept_id": "none"},
+             {"term": "Voronoi tessellation", "aliases": ["Voronoi diagram"], "definition": "cells", "section": 9,
+              "concept_id": "none"}]
+    out = resolve_terms(terms, "ml/2.1", {1, 2}, index)
+    assert [t["name"] for t in out] == ["Validation set", "Voronoi tessellation"]
+    assert out[0]["known"] and out[0]["concept_id"] == "eval" and out[0]["section_id"] == "ml/2.1#02"
+    assert not out[1]["known"] and out[1]["section_id"] == "ml/2.1#01" and out[1]["concept_id"] is None
+
+
+@wiki
+def test_concept_builder_schema_is_closed():
+    from pipeline.concepts import _schema
+
+    schema = _schema(catalog.load()).model_json_schema()
+    objects = [schema, *schema.get("$defs", {}).values()]
+    assert all(o.get("additionalProperties") is False for o in objects if o.get("type") == "object")
+    assert "none" in schema["$defs"]["AnyIdOrNone"]["enum"]

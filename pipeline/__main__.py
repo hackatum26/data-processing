@@ -6,6 +6,7 @@
                    -> MongoDB `lecture_stats` + Garage stats/{course}/{lecture}.json/.md (LLM)
     seed           (3) Graph DB: wiki taxonomy + course/document/section skeleton    (no LLM)
     conceptualize  (3) Graph DB: sections -> wiki concepts (COVERS)                  (LLM)
+    concepts       (3) Graph DB: glossary terms, `uses` relations, new concepts      (LLM)
     all            all of the above in this order
     eval           compare with the wiki (concept F1, summary checks; --judge adds an LLM check)
 """
@@ -17,8 +18,8 @@ from io import BytesIO
 
 from . import catalog, config, llm
 
-STAGES = ["upload", "summarize", "stats", "seed", "conceptualize"]
-LLM_STAGES = {"summarize": "summarize", "stats": "judge", "conceptualize": "conceptualize"}
+STAGES = ["upload", "summarize", "stats", "seed", "conceptualize", "concepts"]
+LLM_STAGES = {"summarize": "summarize", "stats": "judge", "conceptualize": "conceptualize", "concepts": "conceptualize"}
 DEFAULT_LATENCY = {"summarize": 20.0, "conceptualize": 6.0}  # seconds per call, Phase 0 numbers (Haiku 5.5)
 TOKENS_PER_PAGE = 1750  # Phase 0: 34-page PDF ~ 59k input tokens
 
@@ -153,6 +154,11 @@ def main(argv=None) -> int:
 
                 print("(3) Graph DB: sections -> wiki concepts")
                 conceptualize.run(conceptualize.plan(docs, args.force), cat, args.concurrency)
+            elif stage == "concepts":
+                from . import concepts
+
+                print("(3) Graph DB: glossary terms, uses, new concepts")
+                concepts.run(concepts.plan(docs, args.force), cat, args.concurrency)
     except llm.FatalLLMError as exc:
         print(f"\n{exc}", file=sys.stderr)
         return 2

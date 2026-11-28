@@ -20,7 +20,7 @@ Courses, lecture sections and the concept tree come from the wiki repo ([ML-reso
 |---|----------|----------|
 | 1 | **Raw DB** ([Garage](https://garagehq.deuxfleurs.fr/), S3) | Original PDFs, stored unchanged under `raw/{course}/{kind}/…`; index with kind, hashes, page counts and sections in MongoDB `documents` |
 | 2 | **Summary DB** (MongoDB `summaries`) | Detailed Markdown summary per document section, generated with LangChain. Technical details and scientific accuracy come first; the summaries condense the material but don't simplify it. Structured like the wiki's Lectures view: `##` per wiki section, `###` per topic (using the wiki's own topic names where they fit), and every `###` block ends with its own slide link like `[ML 2.1, S. 10–11](<…/2.1_kNN.pdf#page=10>)`. Each call only gets the section's pages. |
-| 3 | **Graph DB** (Neo4j) | The wiki's concept tree (`tree.txt`) plus `Course → Document (:Lecture / :Exercise / :Reading) → Section`, and `Section -COVERS-> Concept` edges from LangChain (`source: "llm"`) and from the wiki's own slide links (`source: "wiki"`). New concepts the LLM suggests are stored as `ProposedConcept` for review. |
+| 3 | **Graph DB** (Neo4j) | The wiki's concept tree (`tree.txt`) plus `Course → Document (:Lecture / :Exercise / :Reading) → Section`, and `Section -COVERS-> Concept` edges from LangChain (`source: "llm"`) and from the wiki's own slide links (`source: "wiki"`). A second LLM step adds glossary terms in the wiki's format (`Term -DEFINED_IN-> Section`, matched to the wiki glossary), `uses` relations like the wiki's concept matrix, and new concepts as `ProposedConcept` for review. |
 
 Both LangChain steps use **Amazon Bedrock** (Converse API, `eu-central-1`, default model `eu.anthropic.claude-haiku-5-5`, the only one our key may use; see [docs/bedrock-notes.md](docs/bedrock-notes.md)). Claude reads the PDFs directly, including formulas and figures, so no text extraction is needed. Gemini is an optional fallback (`LLM_PROVIDER=gemini`, `uv sync --extra gemini`).
 
@@ -107,6 +107,7 @@ Models are also tagged by task (classification, regression, segmentation, ...) a
 │   ├── summarize.py       # (2) Raw DB -> Bedrock (LangChain) -> MongoDB
 │   ├── graph_seed.py      # (3) wiki taxonomy + document/section skeleton -> Neo4j (no LLM)
 │   ├── conceptualize.py   # (3) summaries -> Bedrock (LangChain) -> COVERS edges in Neo4j
+│   ├── concepts.py        # (3) glossary terms, uses relations, new concepts -> Neo4j
 │   ├── llm/               # provider interface: bedrock.py (default), gemini.py (fallback)
 │   ├── lecture_stats.py   # per-lecture informativity + self-containedness report
 │   ├── evaluate.py        # eval: concept F1 vs wiki, summary checks, LLM judge
@@ -128,7 +129,7 @@ cp .env.example .env                 # fill in secrets, incl. AWS_BEARER_TOKEN_B
 docker compose up -d garage mongo neo4j
 ./docker/garage/init.sh              # once: node layout, S3 key, "raw" bucket
 docker compose run --rm pipeline all --dry-run   # what would run, estimated tokens and time
-docker compose run --rm pipeline     # upload -> summarize -> stats -> seed -> conceptualize
+docker compose run --rm pipeline     # upload -> summarize -> stats -> seed -> conceptualize -> concepts
 ```
 
 Options (`docker compose run --rm pipeline <stage> [options]`):

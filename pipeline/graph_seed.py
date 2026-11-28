@@ -3,7 +3,7 @@
     (:Concept {id, label, kind})-[:IS_A]->(:Concept)          model lineage (tree.txt "tree:")
     (:Concept)-[:IN_GROUP]->(:Concept {kind:"group"})         concept groups (tree.txt "concepts:")
     (:Concept)-[:RELATED {label}]->(:Concept)                 tree.txt "related:"
-    (:Concept)-[:USES]->(:Concept)                            method frontmatter "uses:"
+    (:Concept)-[:USES {source:"wiki"}]->(:Concept)            method frontmatter "uses:"
     (:Concept)-[:HAS_TAG]->(:Tag {facet, value})              method frontmatter setup/task/data
     (:Course)-[:HAS_DOCUMENT]->(:Document:Lecture|Exercise|Reading {id, kind})-[:HAS_SECTION]->(:Section {id, start, end})
     (:Section)-[:COVERS {source:"wiki"}]->(:Concept)          gold links from method pages
@@ -35,7 +35,7 @@ def section_id(doc_id: str, index: int) -> str:
 
 
 def seed_taxonomy(cat: catalog.Catalog) -> None:
-    for label, key in (("Concept", "id"), ("Course", "id"), ("Document", "id"), ("Section", "id")):
+    for label, key in (("Concept", "id"), ("Course", "id"), ("Document", "id"), ("Section", "id"), ("Term", "key")):
         q(f"CREATE CONSTRAINT {label.lower()}_{key} IF NOT EXISTS FOR (n:{label}) REQUIRE n.{key} IS UNIQUE")
     nodes = [{"id": n.id, "label": n.label, "kind": n.kind} for n in cat.nodes.values()]
     q("MERGE (c:Concept {id: $id}) SET c.label = $label, c.kind = $kind", **ROOT)
@@ -47,7 +47,7 @@ def seed_taxonomy(cat: catalog.Catalog) -> None:
     q("UNWIND $e AS e MATCH (a:Concept {id: e.a}), (b:Concept {id: e.b}) MERGE (a)-[r:RELATED]->(b) SET r.label = e.l",
       e=[{"a": a, "b": b, "l": lbl} for a, b, lbl in cat.related])
     uses = [{"a": box, "b": u} for box, meta in cat.method_meta.items() for u in meta.get("uses", [])]
-    q("UNWIND $e AS e MATCH (a:Concept {id: e.a}), (b:Concept {id: e.b}) MERGE (a)-[:USES]->(b)", e=uses)
+    q("UNWIND $e AS e MATCH (a:Concept {id: e.a}), (b:Concept {id: e.b}) MERGE (a)-[:USES {source: 'wiki'}]->(b)", e=uses)
     tags = [{"a": box, "f": f, "v": v} for box, meta in cat.method_meta.items()
             for f in ("setup", "task", "data") for v in meta.get(f, [])]
     q("UNWIND $e AS e MATCH (a:Concept {id: e.a}) MERGE (t:Tag {facet: e.f, value: e.v}) MERGE (a)-[:HAS_TAG]->(t)", e=tags)

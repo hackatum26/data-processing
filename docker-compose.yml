@@ -1,6 +1,6 @@
 # Start everything:   docker compose up -d garage mongo neo4j
 #                     ./docker/garage/init.sh            (once: layout, key, bucket)
-#                     docker compose run --rm pipeline   (upload -> summarize -> stats -> seed -> conceptualize)
+#                     docker compose run --rm pipeline   (upload -> summarize -> stats -> seed -> conceptualize -> concepts)
 #                     docker compose run --rm pipeline summarize --only ml/2.1 --dry-run
 # After a Bedrock key refresh in .env just rerun the same command: .env is read at every `run`, no rebuild needed.
 
