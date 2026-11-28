@@ -5,7 +5,8 @@ stored under the same key in the `raw` bucket (the done mirror), metadata sha256
 `documents` (one per lecture / exercise / reading document) is what the later stages read, never the input folders:
     {_id: "ml/2.1" | "ml/exercise/exam-2019", course, kind, no, title, pdf_path (= raw key), pdf_rel, raw_key, sha256,
      pages, problem: {raw_key, sha256, pages, pdf_path} | null, content_sha256, sections: [{index, title, start, end}],
-     structured: bool, lecture: "ml/2.1" | null (exercise / reading of that lecture; null = whole course)}
+     structured: bool, lecture: "ml/2.1" | null (exercise / reading of that lecture; null = whole course),
+     source: "base" (mock-data via `base`) | "upload" (added by a professor; only these get lecture statistics)}
 Lectures are indexed with sections [] and structured false; the structure agent (structure.py) adds title + sections.
 `courses` is the course registry: {_id, folder, title, label, created_at}.
 An exercise with a solution file is indexed by its solution file (it restates the problems, checked on all ML / I2DL
@@ -87,7 +88,8 @@ def _put(key: str, data: bytes, sha: str, pages: int, doc: catalog.Document) -> 
         return False
     client().put_object(
         Bucket=config.S3_BUCKET, Key=key, Body=data, ContentType="application/pdf",
-        Metadata={"sha256": sha, "pages": str(pages), "course": doc.course, "kind": doc.kind},  # ASCII only
+        Metadata={"sha256": sha, "pages": str(pages), "course": doc.course, "kind": doc.kind,  # ASCII only
+                  "source": doc.source},
     )
     return True
 
@@ -144,7 +146,7 @@ def store(doc: catalog.Document, cat: catalog.Catalog, data: bytes, sol_data: by
     changed = _put(doc.raw_key, data, sha, pages, doc) or (problem is not None and changed_problem)
     content_sha = _sha(f"{sha}|{problem['sha256'] if problem else ''}".encode())
     old = documents().find_one({"_id": doc.id}, {"content_sha256": 1, "structured": 1, "title": 1, "sections": 1})
-    fields = {"course": doc.course, "kind": doc.kind, "no": doc.no, "lecture": doc.lecture, "pdf_path": doc.raw_key, "pdf_rel": doc.pdf_rel,
+    fields = {"course": doc.course, "kind": doc.kind, "no": doc.no, "lecture": doc.lecture, "source": doc.source, "pdf_path": doc.raw_key, "pdf_rel": doc.pdf_rel,
               "raw_key": doc.raw_key, "sha256": sha, "pages": pages, "solution": None, "problem": problem,
               "content_sha256": content_sha, "updated_at": datetime.now(UTC)}
     if not (old and old.get("content_sha256") == content_sha and old.get("structured")):  # keep agent sections

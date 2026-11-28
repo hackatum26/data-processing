@@ -206,9 +206,12 @@ def fingerprint(doc: dict, model: str) -> str:
 
 
 def plan(docs: list[catalog.Document], force: bool = False) -> list[dict]:
+    """Uploaded lectures without a current report. The base material (mock-data) gets no statistics: they are feedback
+    for the professor on the lecture they upload."""
     model = llm.provider().model_id("judge")
     done = {d["_id"]: d.get("fingerprint") for d in collection().find({}, {"fingerprint": 1})}
-    return [doc for doc in raw.indexed(eligible(docs)) if force or done.get(doc["_id"]) != fingerprint(doc, model)]
+    return [doc for doc in raw.indexed(eligible(docs)) if doc.get("source") != "base"
+            and (force or done.get(doc["_id"]) != fingerprint(doc, model))]
 
 
 # ---------- deterministic text signals ----------

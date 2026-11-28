@@ -91,12 +91,22 @@ def ingest(cat: catalog.Catalog, settle: int | None = None) -> list[str]:
 
         data = read(doc.raw_key)
         sol = read(doc.solution_raw_key) if doc.solution_raw_key else None
+        doc.source = source(doc.raw_key, config.QUEUE_BUCKET if doc.raw_key in ready_set else config.S3_BUCKET)
         raw.store(doc, cat, data, sol)
         for key in keys:
             if key in ready_set:
                 raw.client().delete_object(Bucket=config.QUEUE_BUCKET, Key=key)
         stored.append(doc.id)
     return stored
+
+
+def source(key: str, bucket: str) -> str:
+    """'base' for the wiki's base material (uploaded by `base` with metadata source=base), else 'upload'."""
+    try:
+        meta = raw.client().head_object(Bucket=bucket, Key=key).get("Metadata", {})
+    except Exception:  # noqa: BLE001 - missing object: treat as a normal upload
+        return "upload"
+    return "base" if meta.get("source") == "base" else "upload"
 
 
 def _reject(key: str, reason: str) -> None:
@@ -117,6 +127,7 @@ def reindex(cat: catalog.Catalog) -> list[str]:
     for doc in catalog.documents_from_keys(cat, keys):
         data = raw.get(doc.raw_key)
         sol = raw.get(doc.solution_raw_key) if doc.solution_raw_key else None
+        doc.source = source(doc.raw_key, config.S3_BUCKET)
         raw.store(doc, cat, data, sol)
         ids.append(doc.id)
     return ids
@@ -147,7 +158,7 @@ def upload_base(cat: catalog.Catalog, courses: list[str], kinds: list[str], only
                 continue
             key = f"{doc.course}/{doc.kind}/{rel.split('/')[-1] if doc.kind == 'lecture' else rel}"
             raw.client().put_object(Bucket=config.QUEUE_BUCKET, Key=key, Body=(folder / rel).read_bytes(),
-                                    ContentType="application/pdf")
+                                    ContentType="application/pdf", Metadata={"source": "base"})
             n += 1
     print(f"  uploaded {n} base files ({len(docs)} documents) into s3://{config.QUEUE_BUCKET}/")
     return n

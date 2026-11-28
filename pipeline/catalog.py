@@ -55,6 +55,7 @@ class Document:
     raw_key: str = ""  # key in the queue / raw buckets ({course folder}/{kind}/{file})
     solution_raw_key: str | None = None
     lecture: str | None = None  # exercise / reading: the lecture it belongs to ("ml/2.1"); None = whole course
+    source: str = "upload"  # "base" (mock-data, uploaded by `base`) or "upload" (added by a professor)
 
     @property
     def id(self) -> str:

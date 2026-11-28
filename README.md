@@ -126,7 +126,8 @@ queue, the pending work and an estimate. They work on what is in the Raw DB inde
 
 ### Lecture statistics
 
-Per lecture, from the slides only, each as **1–5 stars (half stars possible)** with a short "why" note:
+For each lecture a professor uploads (not for the base material), from that lecture's slides only, each as
+**1–5 stars (half stars possible)** with a short "why" note:
 
 | Measure | What it shows |
 |---|---|

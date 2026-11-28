@@ -8,7 +8,9 @@ parent), the glossary terms already in the wiki and the document's section summa
     sections      per section the concepts it covers (primary / mentioned)
     terms         glossary terms with definitions (matched to the terms already in the wiki)
     uses          method / model -> concept it relies on
-Concept calls of the same course run one after another, so lecture 3 sees what lecture 2 created.
+Concept calls of the same course run one after another, so lecture 3 sees what lecture 2 created. A course's first
+concept call (the one that finds or creates its field) runs alone, so parallel courses never create competing fields
+for the same discipline.
 
 Root agent: whenever the graph has more than one top node (e.g. "Machine Learning" and then "Databases"), a short
 text-only call creates the common upper level(s) ("Computer Science") until there is a single root.
@@ -22,6 +24,7 @@ Graph:
 A rerun replaces what this document wrote (COVERS, DEFINED_IN, USES); concepts stay (other documents may use them).
 """
 
+import contextlib
 import hashlib
 import threading
 from collections import Counter, defaultdict
@@ -41,6 +44,7 @@ LEVELS = ("field", "area", "topic", "concept")
 
 _course_locks: dict[str, threading.Lock] = defaultdict(threading.Lock)
 _root_lock = threading.Lock()
+_field_lock = threading.Lock()  # a course's first concept call (where it finds or creates its field) runs alone
 
 SYSTEM = """You maintain the concept graph of a university course wiki that is built only from uploaded course
 material. The graph is a hierarchy with these levels:
@@ -54,6 +58,9 @@ Rules:
   concept, also not with a different wording). At most {max_new}. parent = the id of an existing concept or the exact
   label of another new concept from your list; a child is always one or more levels below its parent. If the document
   belongs to a field the graph does not have yet, create that field (parent "") and the areas / topics needed below it.
+  A sub-discipline of an existing field is not a new field: create it as an area below that field (e.g. "Deep
+  Learning" below "Machine Learning"); create a new field only for a separate discipline (e.g. "Databases" next to
+  "Machine Learning").
   Put each concept under the most specific fitting parent. Labels in English, as used in the field.
 - sections: for every section index, the concepts it covers: primary = taught in depth (definitions, formulas,
   algorithm); mentioned = used or referred to. Use ids or labels of your new concepts.
@@ -292,7 +299,8 @@ def run_one(doc: dict, cat: catalog.Catalog) -> dict | None:
     course = cat.courses[doc["course"]]
     did = doc["_id"]
     sections = {int(k) for k, s in (doc.get("sections") or {}).items() if s.get("status") == "ok"}
-    with _course_locks[doc["course"]]:
+    first = not q("MATCH (:Course {id: $c})-[:IN_FIELD]->() RETURN 1 LIMIT 1", c=doc["course"])
+    with _course_locks[doc["course"]], (_field_lock if first else contextlib.nullcontext()):
         nodes = concepts_now()
         index = glossary_index()
         system = SYSTEM.format(max_new=MAX_NEW, max_terms=MAX_TERMS)
@@ -343,6 +351,8 @@ def run_one(doc: dict, cat: catalog.Catalog) -> dict | None:
              MERGE (a)-[r:USES {doc: $d}]->(b) SET r.model = $model""", uses=[list(u) for u in uses], d=did,
           model=model)
         q("MATCH (d:Document {id: $d}) SET d.concepts_fp = $fp", d=did, fp=fingerprint(doc, model))
+        if first:  # link before releasing the field lock, so the next course sees this course's field
+            link_course_field(doc["course"])
     roots = fix_roots(new_field=any(c["level"] == "field" for c in create))
     link_course_field(doc["course"])
     primary = sorted({c["c"] for c in covers if c["role"] == "primary"})

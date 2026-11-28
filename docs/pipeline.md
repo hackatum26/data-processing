@@ -133,8 +133,11 @@ blocks: [{heading, start, end, slide_link, markdown}], fingerprint, model, …}}
   lectures is one node; parent cycles are cut.
 - **Root agent:** whenever the graph has more than one top node (e.g. "Machine Learning" and "Databases"), a short
   text call creates the common upper level(s), e.g. "Computer Science", until there is one root.
-- Concept calls of the same course run one after another (each sees what the previous lecture created); different
-  courses run in parallel and the root agent joins them.
+- A sub-discipline is placed below its field (Computer Science > Machine Learning > Deep Learning), a separate
+  discipline becomes a new field (Computer Science > Databases).
+- Concept calls of the same course run one after another (each sees what the previous lecture created). A course's
+  first concept call, which finds or creates its field, runs alone, so two courses processed at the same time never
+  create competing fields; after that, courses run in parallel.
 
 ## Wiki pages
 
@@ -150,7 +153,9 @@ previous versions in `wiki_history`. Page ids: `concept/{id}`, `course/{id}`, `l
 
 ## Lecture statistics (stats)
 
-For the lecturer, based on the slides only. Two measures, each 1–5 stars in half steps with a short "why" note:
+Feedback for the professor on the lecture **they upload**: computed only for uploaded lectures (`documents.source:
+"upload"`), from that lecture's slides only, once per lecture. The base material from mock-data gets none (`base`
+marks its files with S3 metadata `source=base`). Two measures, each 1–5 stars in half steps with a short "why" note:
 
 - **Informativity** (= 1 − redundancy): how much of the slides carries new information; organizational pages
   (logistics, exam info, title page) are excluded.
