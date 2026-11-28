@@ -77,6 +77,7 @@ class GoldLink:
     path: str  # relative to the data folder, e.g. "Maschinelles Lernen (TUM)/Lectures/2.1_kNN.pdf"
     pages: set[int]
     text: str  # paragraph the link belongs to
+    heading: str = ""  # "### …" key-point heading above the paragraph ("" outside "## Key points")
 
 
 @dataclass
@@ -211,13 +212,20 @@ def parse_methods(folder: Path) -> tuple[dict[str, dict[str, list[str]]], list[G
                 for k, _, val in (line.partition(":") for line in front.splitlines() if ":" in line)
                 if k.strip() in {"setup", "task", "data", "uses"}
             }
+        h2 = h3 = ""
         for para in re.split(r"\n(?=#{2,3} )|\n\s*\n", body):
+            first = para.strip().split("\n", 1)[0]
+            if first.startswith("### "):
+                h3 = first[4:].strip()
+            elif first.startswith("## "):
+                h2, h3 = first[3:].strip(), ""
+            heading = h3 if h2.lower().startswith("key points") else ""
             for label, t1, p1, t2, p2 in LINK.findall(para):
                 target, page = t1 or t2, p1 or p2
                 m = PAGE_RANGE.search(label)
                 pages = set(range(int(m.group(1)), int(m.group(2)) + 1)) if m else ({int(page)} if page else set())
                 if pages:
-                    gold.append(GoldLink(box, target.strip(), pages, para.strip()))
+                    gold.append(GoldLink(box, target.strip(), pages, para.strip(), heading))
     return meta, gold
 
 
@@ -342,6 +350,23 @@ def with_ranges(lecture: Lecture, pages: int, skip: set[int] | None = None) -> l
         if kept:
             out.append(Section(sec.index, sec.title, kept[0], kept[-1]))
     return out
+
+
+def section_boxes(cat: "Catalog", pdf_path: str, start: int, end: int) -> list[tuple[str, str, list[str]]]:
+    """Wiki boxes whose key-point slide links overlap these pages: [(id, label, key-point headings)], ordered by the
+    first linked page. The headings are the wiki's own topic names (e.g. "Weighted kNN", "Choosing k")."""
+    pages = set(range(start, end + 1))
+    first: dict[str, int] = {}
+    heads: dict[str, dict[str, int]] = {}
+    for g in cat.gold:
+        if g.path != pdf_path or g.box_id not in cat.nodes or not g.pages & pages:
+            continue
+        p = min(g.pages & pages)
+        first[g.box_id] = min(first.get(g.box_id, p), p)
+        if g.heading:
+            h = heads.setdefault(g.box_id, {})
+            h[g.heading] = min(h.get(g.heading, p), p)
+    return [(b, cat.nodes[b].label, sorted(heads.get(b, {}), key=heads.get(b, {}).get)) for b in sorted(first, key=first.get)]
 
 
 def slide_link(course: Course, doc: Document, start: int, end: int) -> str:

@@ -55,6 +55,21 @@ def checks(doc: dict) -> list[str]:
             problems.append(f"§{key}: unbalanced math delimiters ($$: {display}, $: {inline})")
         if not (1 <= s["start"] <= s["end"] <= doc.get("pages", s["end"])):
             problems.append(f"§{key}: page range {s['start']}–{s['end']} outside 1–{doc.get('pages')}")
+        blocks = s.get("blocks") or []
+        untagged = sum(1 for b in blocks if not b.get("tagged"))
+        if blocks and untagged:
+            problems.append(f"§{key}: {untagged} of {len(blocks)} blocks without page tag")
+        outside = [b["heading"] for b in blocks if not s["start"] <= b["start"] <= b["end"] <= s["end"]]
+        if outside:
+            problems.append(f"§{key}: blocks outside the section pages: {', '.join(outside[:3])}")
+    # drift: the same heading in two sections usually means content was summarized twice
+    seen: dict[str, str] = {}
+    for key, s in sorted((doc.get("sections") or {}).items()):
+        for b in s.get("blocks") or []:
+            h = b["heading"].lower()
+            if h and h in seen and seen[h] != key:
+                problems.append(f"§{key}: heading '{b['heading']}' also in §{seen[h]} (possible duplicate content)")
+            seen.setdefault(h, key)
     return problems
 
 

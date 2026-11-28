@@ -211,3 +211,33 @@ def test_stars():
 
     assert [stars(x) for x in (0, 0.06, 0.1, 0.5, 0.667, 0.78, 1)] == [1, 1, 1.5, 3, 3.5, 4, 5]
     assert star_text(3.5) == "★★★½☆ (3.5/5)" and star_text(5.0) == "★★★★★ (5/5)" and star_text(None) == "–"
+
+
+# ---------- summarizer v2 ----------
+
+def test_parse_blocks_maps_excerpt_pages_and_clamps():
+    from pipeline.summarize import parse_blocks
+
+    text = ("### 1-NN algorithm {p. 1–3}\nbody a\n\n### Weighted k-NN {p. 5}\nbody b\n\n"
+            "### Regression {pp. 7-40}\nbody c\n\n### No tag\nbody d")
+    blocks = parse_blocks(text, offset=1, start=2, end=15)  # excerpt page 1 = lecture page 2
+    assert [(b["heading"], b["start"], b["end"], b["tagged"]) for b in blocks] == [
+        ("1-NN algorithm", 2, 4, True), ("Weighted k-NN", 6, 6, True), ("Regression", 8, 15, True),
+        ("No tag", 2, 15, False)]
+    assert blocks[0]["markdown"] == "body a"
+
+
+def test_parse_blocks_keeps_text_before_first_heading():
+    from pipeline.summarize import parse_blocks
+
+    blocks = parse_blocks("intro\n\n### A {p. 2}\nx", offset=0, start=1, end=5)
+    assert blocks[0] == {"heading": "", "start": 1, "end": 5, "markdown": "intro", "tagged": False}
+    assert blocks[1]["start"] == 2
+
+
+@wiki
+def test_section_boxes_use_wiki_key_point_headings():
+    cat = catalog.load()
+    boxes = catalog.section_boxes(cat, "Maschinelles Lernen (TUM)/Lectures/2.1_kNN.pdf", 16, 19)
+    by_id = {b: heads for b, _, heads in boxes}
+    assert "Choosing k" in by_id["knn"] and "eval" in by_id

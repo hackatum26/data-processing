@@ -71,8 +71,8 @@ def estimate(cat, docs, args) -> tuple[int, int, int, timedelta]:
         calls += len(sections)
         if not sections:
             continue
-        if pages <= raw.MAX_PAGES_PER_CALL:  # whole PDF once, then cache reads (~10 % price)
-            tokens += pages * TOKENS_PER_PAGE
+        if doc.kind == "exercise" and pages <= raw.MAX_PAGES_PER_CALL:  # whole sheet + solution per call
+            tokens += pages * TOKENS_PER_PAGE * len(sections)
         else:  # only the section's pages per call
             tokens += sum(s.end - s.start + 1 for s in sections) * TOKENS_PER_PAGE
     model = llm.provider().model_id("summarize")
@@ -114,7 +114,7 @@ def main(argv=None) -> int:
             todo = [d for d in lecture_stats.eligible(docs) if d.id not in done]
             est += timedelta(seconds=len(todo) * 2 * 30 / max(1, args.concurrency))
             print(f"  stats: {len(todo)} lectures pending (2 calls each)")
-        print(f"  pending: {calls} sections in {n} documents; ~{tokens / 1e6:.1f} M uncached input tokens; "
+        print(f"  pending: {calls} sections in {n} documents; ~{tokens / 1e6:.1f} M input tokens (summaries); "
               f"~{est.total_seconds() / 60:.0f} min with concurrency {args.concurrency}")
     if args.dry_run:
         for doc in docs:

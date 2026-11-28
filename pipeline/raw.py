@@ -7,6 +7,7 @@ Garage object key: raw/{course}/{kind}/{path in course folder}, metadata sha256 
 """
 
 import hashlib
+import logging
 from datetime import UTC, datetime
 from functools import cache
 from io import BytesIO
@@ -18,6 +19,8 @@ from pymongo import MongoClient
 from pypdf import PdfReader
 
 from . import catalog, config
+
+logging.getLogger("pypdf").setLevel(logging.ERROR)  # lecture PDFs trigger many harmless parser warnings
 
 MAX_PAGES_PER_CALL = 100  # Claude on Bedrock: PDF pages per request (problem + solution together)
 
