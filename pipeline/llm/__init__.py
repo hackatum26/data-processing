@@ -8,7 +8,7 @@ import time
 from functools import cache
 
 from .. import config, runs
-from .base import FatalLLMError, ItemError, Provider, Usage, scrub  # noqa: F401 - re-exported
+from .base import AuthKeyError, FatalLLMError, ItemError, ModelAccessError, Provider, Usage, scrub  # noqa: F401
 
 # Never let SDK debug logging print request headers (they carry the API key).
 for _name in ("botocore", "boto3", "urllib3", "langchain_aws", "httpx", "google"):
@@ -35,7 +35,8 @@ def _run(stage: str, item: str, task: str, fn):
         result, message = fn(p)
     except Exception as exc:  # noqa: BLE001 - every failure is classified and logged
         mapped = p.classify(exc)
-        status = "auth_expired" if isinstance(mapped, FatalLLMError) else getattr(mapped, "status", "failed")
+        status = ("auth_expired" if isinstance(mapped, AuthKeyError) else "model_denied" if isinstance(mapped, ModelAccessError)
+                  else getattr(mapped, "status", "failed"))
         runs.log(stage, item, p.name, p.model_id(task), Usage(), time.time() - start, status, error=scrub(mapped))
         if mapped is exc:
             raise

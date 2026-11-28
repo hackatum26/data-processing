@@ -108,6 +108,7 @@ Models are also tagged by task (classification, regression, segmentation, ...) a
 │   ├── graph_seed.py      # (3) wiki taxonomy + document/section skeleton -> Neo4j (no LLM)
 │   ├── conceptualize.py   # (3) summaries -> Bedrock (LangChain) -> COVERS edges in Neo4j
 │   ├── llm/               # provider interface: bedrock.py (default), gemini.py (fallback)
+│   ├── evaluate.py        # eval: concept F1 vs wiki, summary checks, LLM judge
 │   ├── preflight.py       # key / region / expiry / model check before LLM stages
 │   ├── runs.py            # per-call log (MongoDB `runs`): tokens, latency, status
 │   └── config.py          # settings with defaults
@@ -139,6 +140,11 @@ Options (`docker compose run --rm pipeline <stage> [options]`):
 | `--limit N`, `--force`, `--concurrency N` | first N documents, redo finished sections, parallel documents (default 2) |
 | `--dry-run` | pending sections, token and time estimate; no writes, no LLM calls |
 | `--allow-partial` | start even if the key would expire before the run ends |
+
+`docker compose run --rm pipeline eval --only ml/2.1 [--judge]` compares the results with the wiki: concept
+precision / recall / F1 against the wiki's slide links, deterministic summary checks (math delimiters, empty sections,
+page ranges) and, with `--judge`, an LLM check of each summary against the wiki key points for the same pages.
+Results go to MongoDB `eval_runs`.
 
 ### 12-hour Bedrock keys
 

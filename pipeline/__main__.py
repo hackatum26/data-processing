@@ -5,6 +5,7 @@
     seed           (3) Graph DB: wiki taxonomy + course/document/section skeleton    (no LLM)
     conceptualize  (3) Graph DB: sections -> wiki concepts (COVERS)                  (LLM)
     all            all of the above in this order
+    eval           compare with the wiki (concept F1, summary checks; --judge adds an LLM check)
 """
 
 import argparse
@@ -22,7 +23,7 @@ TOKENS_PER_PAGE = 1750  # Phase 0: 34-page PDF ~ 59k input tokens
 
 def parse_args(argv=None):
     ap = argparse.ArgumentParser(prog="pipeline", description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
-    ap.add_argument("stage", nargs="?", default="all", choices=[*STAGES, "all"])
+    ap.add_argument("stage", nargs="?", default="all", choices=[*STAGES, "all", "eval"])
     ap.add_argument("--courses", default=",".join(config.COURSES), help="course ids, e.g. ml,i2dl (default: %(default)s)")
     ap.add_argument("--kinds", default=",".join(config.KINDS),
                     help="lecture,exercise,reading (default: %(default)s)")
@@ -31,6 +32,7 @@ def parse_args(argv=None):
     ap.add_argument("--force", action="store_true", help="redo sections even if they are up to date")
     ap.add_argument("--dry-run", action="store_true", help="show pending work and an estimate; no writes, no LLM calls")
     ap.add_argument("--allow-partial", action="store_true", help="start even if the key expires before the run ends")
+    ap.add_argument("--judge", action="store_true", help="eval: also run the LLM judge against wiki key points")
     ap.add_argument("--concurrency", type=int, default=2, help="documents processed in parallel (default: %(default)s)")
     return ap.parse_args(argv)
 
@@ -81,6 +83,20 @@ def main(argv=None) -> int:
     args = parse_args(argv)
     cat, docs = select(args)
     stages = STAGES if args.stage == "all" else [args.stage]
+    if args.stage == "eval":
+        from . import evaluate
+
+        if args.judge:
+            from . import preflight
+
+            try:
+                preflight.check(["judge"], None, args.allow_partial)
+            except llm.FatalLLMError as exc:
+                print(f"\n{exc}", file=sys.stderr)
+                return 2
+        print(f"Evaluating {len(docs)} documents against the wiki")
+        evaluate.run(docs, cat, args.judge)
+        return 0
     print(f"{len(docs)} documents ({args.courses}; {args.kinds}), stages: {', '.join(stages)}")
     if not docs:
         return 0
