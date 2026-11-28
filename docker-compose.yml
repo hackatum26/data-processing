@@ -1,0 +1,56 @@
+# Start everything:   docker compose up -d garage mongo neo4j
+#                     ./docker/garage/init.sh            (once: layout, key, bucket)
+#                     docker compose run --rm pipeline    (upload -> summarize -> conceptualize)
+
+services:
+  # (1) Raw DB: S3 buckets for the lecture PDFs
+  garage:
+    image: dxflrs/garage:v2.6.0
+    environment:
+      GARAGE_RPC_SECRET: ${GARAGE_RPC_SECRET}
+      GARAGE_ADMIN_TOKEN: ${GARAGE_ADMIN_TOKEN}
+    volumes:
+      - ./docker/garage/garage.toml:/etc/garage.toml:ro
+      - garage-meta:/var/lib/garage/meta
+      - garage-data:/var/lib/garage/data
+    ports:
+      - "3900:3900"   # S3 API
+      - "3903:3903"   # admin API
+
+  # (2) Summary DB: Markdown summaries per lecture
+  mongo:
+    image: mongo:8.0
+    volumes:
+      - mongo-data:/data/db
+    ports:
+      - "27017:27017"
+
+  # (3) Graph DB: concept graph
+  neo4j:
+    image: neo4j:2026.10.2-community
+    environment:
+      NEO4J_AUTH: neo4j/${NEO4J_PASSWORD}
+    volumes:
+      - neo4j-data:/data
+    ports:
+      - "7474:7474"   # browser UI
+      - "7687:7687"   # bolt
+
+  # Processing pipeline (Python + uv + LangChain + Gemini)
+  pipeline:
+    build: .
+    depends_on: [garage, mongo, neo4j]
+    env_file: .env
+    environment:
+      S3_ENDPOINT: http://garage:3900
+      MONGO_URI: mongodb://mongo:27017
+      NEO4J_URI: bolt://neo4j:7687
+      DATA_DIR: /data
+    volumes:
+      - ./mock-data:/data:ro
+
+volumes:
+  garage-meta:
+  garage-data:
+  mongo-data:
+  neo4j-data:

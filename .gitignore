@@ -1,11 +1,13 @@
-# Mock data (local only)
+# Secrets
+.env
+
+# Local data
 mock-data/
 
-# Python
+# Python / uv
 __pycache__/
 *.pyc
 .venv/
-venv/
 
 # IDE / OS
 .idea/

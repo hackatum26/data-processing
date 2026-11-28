@@ -6,9 +6,11 @@ Data processing pipeline for our lecture wiki. Raw lecture material is processed
 
 | # | Database | Contents | Format |
 |---|----------|----------|--------|
-| 1 | **Raw DB** | Original lecture PDFs, stored unchanged | `.pdf` |
-| 2 | **Summary DB** | Detailed lecture summaries generated with LangChain. Technical details and scientific accuracy come first; the summaries condense the material but don't simplify it. | `.md` |
-| 3 | **Graph DB** | Concept graph built with LangChain from the summaries, mapping lecture contents onto broader computer science topics as a tree/graph | graph database |
+| 1 | **Raw DB** ([Garage](https://garagehq.deuxfleurs.fr/), S3) | Original lecture PDFs, stored unchanged | `.pdf` |
+| 2 | **Summary DB** (MongoDB) | Detailed lecture summaries generated with LangChain. Technical details and scientific accuracy come first; the summaries condense the material but don't simplify it. | `.md` |
+| 3 | **Graph DB** (Neo4j) | Concept graph built with LangChain from the summaries, mapping lecture contents onto broader computer science topics as a tree/graph | graph |
+
+Both LangChain steps use Gemini (`gemini-3.5-flash-lite`, set via `GEMINI_MODEL`). Gemini reads the lecture PDFs directly, including formulas and figures, so no text extraction is needed.
 
 ```
 Lecture PDFs ──► (1) Raw DB (.pdf) ──LangChain──► (2) Summary DB (.md) ──LangChain──► (3) Graph DB (concept graph)
@@ -80,6 +82,39 @@ Concepts (shared across models)
 
 Models are also tagged by task (classification, regression, segmentation, ...) and by data type (tabular, images, text, ...), and related models are linked across branches (e.g. PCA → Autoencoder).
 
-## Local data
+## Repository layout
+
+```
+├── docker-compose.yml     # Garage, MongoDB, Neo4j and the pipeline container
+├── Dockerfile             # pipeline image (Python 3.13 + uv)
+├── docker/
+│   └── garage/            # garage.toml and one-time init script (layout, key, bucket)
+├── pipeline/              # python -m pipeline [upload|summarize|conceptualize|all]
+│   ├── raw.py             # (1) PDFs -> Garage bucket
+│   ├── summarize.py       # (2) Garage -> Gemini (LangChain) -> MongoDB
+│   ├── conceptualize.py   # (3) MongoDB -> Gemini (LangChain) -> Neo4j
+│   ├── llm.py             # Gemini model, PDF upload, retry policy
+│   └── config.py          # settings from environment variables
+├── pyproject.toml, uv.lock
+└── mock-data/             # local sample lectures (gitignored)
+```
+
+## Running
+
+Requirements: Docker, [uv](https://docs.astral.sh/uv/), and a Gemini API key (`GEMINI_API_KEY` in `.env`).
+
+```bash
+cp .env.example .env                 # fill in secrets (see comments in the file)
+docker compose up -d garage mongo neo4j
+./docker/garage/init.sh              # once: node layout, S3 key, "raw" bucket
+docker compose run --rm pipeline     # upload -> summarize -> conceptualize
+```
+
+Run a single stage with `docker compose run --rm pipeline uv run python -m pipeline summarize`.
+`LECTURE_GLOB` in `.env` selects which PDFs are processed (default: the Maschinelles Lernen lecture slides).
+
+- Neo4j browser: http://localhost:7474 (user `neo4j`, password from `.env`)
+- MongoDB: `mongodb://localhost:27017`, database `wiki`, collection `summaries`
+- Garage S3: `http://localhost:3900`, bucket `raw`
 
 `mock-data/` holds local sample lecture material for development. It is gitignored and not committed.
