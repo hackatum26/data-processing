@@ -1,186 +1,181 @@
-# Mockup: AI in Medicine and Human Genomics in the knowledge tree
+# Mockup: Human Genomics in the knowledge tree, connected to AI in Medicine
 
-Brief for a **hardcoded mockup** for the pitch demo. Two new courses are added to the old ML tree, and the mockup
-shows how their subtopics connect to the old tree's main topics and to each other.
-
-Only the lecture slides of both courses were used.
+Brief for a **hardcoded mockup** for the pitch demo. It adds the **Human Genomics** lecture (7 lectures, slides only)
+to the old ML tree and shows how it connects to the **AI in Medicine** topics. Those topics are partly in the tree
+already (as ML methods) and partly in a new Medicine branch.
 
 ---
 
-## 1. Layout
+## 1. Roots: where everything sits
 
 ```
 Science
-├── Machine Learning            (the old tree, unchanged)
-├── AI in Medicine              (new)
-└── Human Genomics              (new)
+├── Computer Science
+│   └── Machine Learning                  the old tree (unchanged); AI in Medicine's *methods* live here (section 2)
+├── Medicine
+│   ├── AI in Medicine                    AI in Medicine's *applications* that have no ML box (section 2b)
+│   └── Human Genomics  ◄─┐               second parent: genomic medicine (disease genes, cancer genomes, cohorts)
+└── Biology               │
+    └── Genetics          │
+        └── Human Genomics ┘              first parent: genome, sequencing, assembly, variation
 ```
 
-The two new topics sit next to Machine Learning, each in its own colour. Connections are drawn as lines between the
-boxes:
+**Human Genomics has two parents: Biology and Medicine.** Draw it as one box with two parent lines, or under Biology
+with a second line to Medicine. Either way the mockup shows it belongs to both. Some of its subtopics sit closer to
+Medicine (positional cloning of disease genes, cancer genomes, cohorts) and some closer to Biology (sequencing,
+assembly, alignment, genomes beyond humans).
 
-- **solid**: the lecture itself shows the link;
-- **dashed (suggested)**: not taught in either lecture, but follows from both. These are the "new research
-  question" links for the pitch.
-
-### Main topics of the old tree (connection targets)
-
-| Main topic | Contains (examples) |
-|---|---|
-| **Classical Methods** | k-NN, decision trees, random forest, linear models, HMM, clustering, PCA, t-SNE/UMAP |
-| **Neural Networks** | CNN, ResNet, U-Net, RNN/LSTM, transformer, vision transformer, protein language models (ESM), LLMs |
-| **Generative Models** | autoencoder, VAE, masked autoencoder, GAN, diffusion |
-| **Contrastive / Self-supervised Learning** | SimCLR, MoCo, pretext tasks |
-| **Math & Inference** | probability distributions, probabilistic inference, information theory |
-| **Optimization** | gradient descent, backpropagation |
-| **Loss Functions** | cross-entropy, KL divergence |
-| **Training & Generalization** | evaluation metrics, regularization, data augmentation, transfer learning |
-| **Trustworthy ML** | explainability, uncertainty, adversarial examples, fairness, privacy |
+Colours: one for Machine Learning (as before), one for Medicine, one for Biology.
 
 ---
 
-## 2. AI in Medicine: subtopics
+## 2. Where AI in Medicine is in the old tree
+
+AI in Medicine's methods already have their own boxes in the ML tree. Each box carries the course's material
+(slide links into the AI in Medicine lectures). Highlight these boxes in the mockup with a small "AI in Medicine" tag:
+
+| Old tree main topic | Boxes with AI in Medicine material | AI in Medicine lecture |
+|---|---|---|
+| **Classical Methods** | Decision Tree, Random Forest (segmentation) | VL 4 |
+| | Principal Component Analysis | VL 6 |
+| **Neural Networks** | Multi-Layer Perceptron, CNN, Classic CNN Architectures | VL 2 |
+| | ResNet & DenseNet (CheXNet), RNN, LSTM & GRU, Transformer | VL 3 |
+| | Vision Transformer | VL 3, 4 |
+| | Fully Convolutional Network, U-Net (nnU-Net, Probabilistic U-Net) | VL 4, 9 |
+| | BERT (masked modelling) | VL 7 |
+| **Generative Models** | Generative Models, Autoencoder, Variational Autoencoder, GAN | VL 6, 8 |
+| | Masked Autoencoder | VL 7 |
+| **Contrastive / Self-supervised** | Contrastive Learning (SimCLR, MoCo), Contrastive Loss, Self-Supervised Learning | VL 7 |
+| **Learning Paradigms** | Unsupervised Learning (anomaly detection) | VL 6, 10 |
+| **Training & Generalization** | Data Splits & Evaluation (ROC/AUC, Dice, class imbalance) | VL 2, 4, 8 |
+| | Regularization (data augmentation), Transfer Learning (domain shift) | VL 8 |
+| **Trustworthy ML** | Explainability, Uncertainty | VL 9 |
+| | Adversarial Examples | VL 8, 9 |
+| | Privacy & Federated Learning | VL 11 |
+| | Fairness & Bias | VL 12 |
+
+### 2b. AI in Medicine topics with no ML box → Medicine > AI in Medicine
+
+These are about the medical domain, not about a method, so they have no box in the ML tree:
 
 ```
 AI in Medicine
-├── Medical Data
-│   ├── Imaging Modalities (X-ray, CT, MRI, ultrasound, PET/SPECT)
-│   ├── Physiological Signals (EEG, ECG, wearables)
-│   ├── Large Clinical Datasets (MIMIC, UK Biobank)
-│   └── Multimodal Clinical Data (imaging + history + labs)
-├── Medical Image Classification
-│   ├── Chest X-ray Classification (CheXpert, CheXNet)
-│   ├── Mammography / Computer-aided Diagnosis
-│   ├── Brain Age Estimation
-│   └── Medical Vision Transformers
-├── Medical Image Segmentation
-│   ├── Segmentation Challenges (noise, partial volume, artefacts)
-│   ├── Segmentation Evaluation (ground truth, Dice, precision/recall)
-│   ├── Random-Forest Segmentation
-│   ├── U-Net / nnU-Net
-│   └── Transformer Segmentation
-├── Image Registration
-│   ├── Spatial Transformations (rigid, affine, non-linear)
-│   ├── Similarity Measures (SSD, mutual information)
-│   ├── Atlas-based Segmentation
-│   └── Learning-based Registration (VoxelMorph)
-├── Learning with Limited Labels
-│   ├── Anomaly Detection
-│   ├── Self-supervised Pretraining
-│   ├── Class Imbalance
-│   ├── Data Augmentation
-│   └── Domain Shift & Adaptation
-├── Clinical Domains
-│   ├── History of Medical AI (expert systems → LLMs)
-│   ├── Neuroimaging
-│   └── Computational Pathology (multiple instance learning, foundation models)
-└── Trustworthy Medical AI
-    ├── Explainability (LIME, SHAP, saliency, CAM)
-    ├── Uncertainty (MC dropout, ensembles)
-    ├── Privacy (federated learning, differential privacy, k-anonymity)
-    ├── Attacks (model inversion, membership inference, adversarial examples)
-    ├── Bias & Fairness
-    └── Regulation (EU AI Act)
+├── Medical Data & Imaging          imaging modalities (X-ray, CT, MRI, PET), signals (EEG, ECG), datasets (MIMIC, UK Biobank)   VL 1
+├── Clinical Case Studies           chest X-ray (CheXNet), mammography, brain age estimation                                     VL 2, 3
+├── Medical Image Segmentation      challenges (noise, partial volume, artefacts), ground truth vs gold standard                VL 4
+├── Image Registration              transformations, similarity measures (mutual information), multi-atlas, VoxelMorph           VL 5
+├── Neuroimaging                    neuroradiology, anomaly detection, multimodal integration (history, labs, imaging)           VL 10
+└── Computational Pathology         digital pathology, multiple instance learning, pathology foundation models                   VL 13
 ```
+
+Each of these boxes also links to the ML methods it uses (e.g. Image Registration → U-Net, Optimization;
+Computational Pathology → Self-Supervised Learning; Neuroimaging → Unsupervised Learning).
+
+---
 
 ## 3. Human Genomics: subtopics
 
 ```
 Human Genomics
 ├── Foundations
-│   ├── Genotype × Environment → Phenotype
-│   ├── Genetic Mapping (Mendelian inheritance, markers)
-│   └── Positional Cloning of Disease Genes
+│   ├── Genotype × Environment → Phenotype, the omics approach
+│   ├── Genetic Mapping (Mendelian inheritance, linkage, RFLP markers)
+│   ├── Positional Cloning of Disease Genes                         → Medicine
+│   └── Cancer as a Disease of the Genome                           → Medicine
 ├── Human Genome Project
-│   ├── Physical Mapping (BAC clones, ESTs)
-│   ├── Public vs Private Race
+│   ├── Physical Mapping (YAC/BAC clones, ESTs)
+│   ├── Public vs Private Race (HGP vs Celera)
 │   ├── Open Science (Bermuda principles)
-│   ├── Complete Genome (telomere-to-telomere)
-│   └── Human Pangenome
+│   ├── Complete Genome (telomere-to-telomere, haplotype phasing)
+│   └── Human Pangenome (graph-based reference)
 ├── Sequencing Technologies
 │   ├── Sanger Sequencing
-│   ├── Illumina / Short-read NGS
-│   ├── Long-read Sequencing (PacBio, Nanopore)
-│   └── Base Quality (Phred scores, FASTQ)
+│   ├── Illumina / Short-read NGS (library prep, sequencing by synthesis, paired-end, indexing)
+│   ├── Other Short-read Platforms (Ion Torrent, MGI, Element, Ultima)
+│   ├── Long-range from Short Reads (linked reads, Hi-C)
+│   ├── Long-read Sequencing (PacBio HiFi, Oxford Nanopore, methylation)
+│   └── Base Quality & Formats (Phred score, FASTQ)
 ├── Genome Assembly
 │   ├── Shotgun Sequencing
 │   ├── Coverage (Poisson model)
+│   ├── Assembly Quality (N50)
 │   ├── Repeat Problem (transposons, segmental duplications)
-│   └── Assembly Algorithms (de Bruijn graphs)
+│   └── Assembly Algorithms (overlap–layout–consensus, de Bruijn graphs)
 ├── Resequencing & Variation
+│   ├── De novo vs Resequencing
 │   ├── Variant Calling (GATK)
 │   ├── Whole Genome vs Exome
 │   ├── Human Genetic Variation (SNVs, structural variants)
-│   ├── Population Cohorts (1000 Genomes, UK Biobank, cancer genomes)
-│   ├── Single-cell & Cell Atlases
-│   └── Genomic Data Ethics
+│   ├── Population Cohorts (1000 Genomes, cancer genomes, UK Biobank, All of Us)   → Medicine
+│   ├── Single-cell & Cell Atlases (Human Cell Atlas)
+│   ├── Genomic Data Ethics                                         → Medicine
+│   └── Genomes Beyond Humans (Vertebrate Genomes, Earth BioGenome)
 └── Sequence Analysis
     ├── Homology (orthologs, paralogs)
-    ├── Pairwise Alignment (Needleman–Wunsch, Smith–Waterman)
-    ├── Scoring Matrices (BLOSUM)
+    ├── Pairwise Alignment (Needleman–Wunsch, Smith–Waterman, dynamic programming)
+    ├── Scoring Matrices (BLOSUM62)
     ├── BLAST
-    └── Read Mapping (hash tables, suffix arrays, FM index)
+    ├── Read Mapping (hash tables, suffix arrays, FM index, STAR)
+    └── Alignment Formats (SAM/BAM/VCF)
 ```
 
 ---
 
-## 4. Connections
+## 4. Connections: Human Genomics → AI in Medicine topics
 
-### AI in Medicine → old tree
+**Solid** = both lectures show it. **Dashed (suggested)** = follows from both lectures, but neither teaches the link.
+The dashed ones are the "new research question" links for the pitch.
 
-| AI in Medicine subtopic | Old tree main topic | Why |
-|---|---|---|
-| Chest X-ray Classification | Neural Networks | CheXNet is a DenseNet / CNN |
-| Brain Age Estimation | Neural Networks | 3D ResNet |
-| Medical Vision Transformers | Neural Networks | vision transformer |
-| U-Net / nnU-Net | Neural Networks | U-Net, fully convolutional networks |
-| Random-Forest Segmentation | Classical Methods | random forest per voxel |
-| Segmentation Evaluation | Training & Generalization | precision, recall, F1 |
-| Learning-based Registration | Neural Networks | VoxelMorph uses a U-Net |
-| Registration (optimisation) | Optimization | gradient-based optimisation |
-| Similarity Measures | Math & Inference | mutual information, entropy |
-| Anomaly Detection | Generative Models | autoencoder / VAE / GAN trained on healthy data |
-| Self-supervised Pretraining | Contrastive / Self-supervised Learning | masked autoencoders, SimCLR, MoCo |
-| Data Augmentation | Generative Models | synthetic images with GANs / VAEs |
-| Domain Shift & Adaptation | Training & Generalization | transfer learning |
-| Pathology Foundation Models | Contrastive / Self-supervised Learning | pretrained on unlabelled slides |
-| History of Medical AI | Neural Networks | LLMs and foundation models |
-| Trustworthy Medical AI (all) | Trustworthy ML | explainability, uncertainty, adversarial examples, fairness, privacy |
+### 4a. To the Medicine > AI in Medicine boxes
 
-### Human Genomics → old tree
+| Human Genomics | AI in Medicine | Link | Line |
+|---|---|---|---|
+| Population Cohorts | Medical Data & Imaging | **UK Biobank** holds brain scans and genomes of the same people | solid |
+| Read Mapping | Image Registration | the same task: align data to a **reference** (reference genome ↔ atlas) | dashed |
+| Human Pangenome | Image Registration (multi-atlas) | many references instead of one | dashed |
+| Scoring Matrices | Image Registration (similarity measures) | both define a "good match": log-odds scores ↔ mutual information | dashed |
+| Cancer as a Disease of the Genome / cancer genomes | Computational Pathology | the same tumours are imaged (H&E) and sequenced, so mutations can be predicted from tissue | dashed |
+| Genotype × Environment | Neuroimaging (multimodal integration) | genome as one more modality next to imaging, history and labs: personalised medicine | dashed |
 
-| Human Genomics subtopic | Old tree main topic | Why |
-|---|---|---|
-| Coverage | Math & Inference | Poisson distribution |
-| Scoring Matrices | Math & Inference | log-odds scores |
-| Pairwise Alignment | Classical Methods (HMM) | *suggested:* both use dynamic programming (Needleman–Wunsch ↔ Viterbi) |
-| Single-cell & Cell Atlases | Classical Methods (clustering, t-SNE/UMAP) | *suggested:* cell types found by clustering and embeddings |
-| Long-read Sequencing | Neural Networks (RNN) | *suggested:* nanopore base calling with neural networks |
-| Homology | Neural Networks (protein language models) | *suggested:* ESM learns homology from sequences alone |
+### 4b. To the ML boxes that carry AI in Medicine material
 
-### AI in Medicine ↔ Human Genomics (the highlight of the demo)
+| Human Genomics | Old tree box (AI in Medicine lecture) | Link | Line |
+|---|---|---|---|
+| Genomic Data Ethics | Privacy & Federated Learning (VL 11) | genomes are re-identifiable: linkage attacks, federated analysis, differential privacy | dashed |
+| Human Pangenome, Population Cohorts | Fairness & Bias (VL 12) | dataset bias ↔ one Eurocentric reference genome; the pangenome and diverse cohorts address it | dashed |
+| Human Genetic Variation | Unsupervised Learning: anomaly detection (VL 6, 10) | finding deviations from a healthy / reference norm | dashed |
+| Variant Calling | Data Splits & Evaluation (VL 4) | evaluation against a truth set (gold standard ↔ benchmark genomes): precision, recall | dashed |
+| Base Quality (Phred) | Uncertainty (VL 9) | a Phred score is a calibrated per-call error probability | dashed |
+| Other Short-read Platforms, indexing | Transfer Learning: domain shift (VL 8) | platform and batch effects ↔ scanner and site shift | dashed |
+| Long-read Sequencing | RNN, LSTM & GRU (VL 3) | nanopore base calling turns signal sequences into bases with neural sequence models | dashed |
+| Single-cell & Cell Atlases | PCA (VL 6), Self-Supervised Learning (VL 7) | dimensionality reduction of cell profiles; foundation models on millions of unlabelled cells, like pathology foundation models (VL 13) | dashed |
+| Homology, Pairwise Alignment | BERT / Masked Autoencoder (VL 7) | masked modelling on sequences → protein language models (ESM) learn homology | dashed |
 
-| AI in Medicine | Human Genomics | Link |
-|---|---|---|
-| Large Clinical Datasets | Population Cohorts | **UK Biobank** holds both brain scans and genomes of the same people (in both lectures) |
-| Privacy | Genomic Data Ethics | *suggested:* genomes are re-identifiable; federated learning and differential privacy apply |
-| Bias & Fairness | Human Pangenome | *suggested:* dataset bias ↔ one reference genome for everyone; the pangenome adds diversity |
-| Image Registration | Read Mapping | *suggested:* the same task, aligning data to a reference (atlas ↔ reference genome) |
-| Atlas-based Segmentation | Human Pangenome | *suggested:* many references instead of one |
-| Similarity Measures | Scoring Matrices | *suggested:* both define what a "good match" is |
-| Anomaly Detection | Human Genetic Variation | *suggested:* finding deviations from a healthy / reference norm |
-| Segmentation Evaluation | Variant Calling | *suggested:* evaluation against a truth set with precision / recall |
-| Uncertainty | Base Quality | *suggested:* a Phred score is a per-call error probability |
-| Multimodal Clinical Data | Human Genetic Variation | *suggested:* genomics as one more modality next to imaging |
-| Computational Pathology | Population Cohorts (cancer genomes) | *suggested:* the same tumours imaged and sequenced, so mutations can be predicted from tissue slides |
+### 4c. To other ML boxes (no AI in Medicine material, but worth one line each)
+
+| Human Genomics | Old tree box | Link | Line |
+|---|---|---|---|
+| Pairwise Alignment | Hidden Markov Model | both use dynamic programming (Needleman–Wunsch ↔ Viterbi) | dashed |
+| Coverage | Probability Distributions | Poisson model of coverage | solid |
+
+### 4d. Inside Human Genomics (short arrows in the subtree)
+
+Genetic Mapping → Positional Cloning · Physical Mapping → Shotgun Sequencing → Coverage · Repeat Problem ← Long-read
+Sequencing / Long-range from Short Reads · Long-read Sequencing → Complete Genome (T2T) · Human Pangenome → Assembly
+Algorithms (graph reference) · Read Mapping → Variant Calling → Alignment Formats (VCF) · BLAST → Scoring Matrices ·
+Cancer genomes → Population Cohorts.
 
 ---
 
 ## 5. Demo click path
 
-1. **UK Biobank:** two courses from two disciplines use the same dataset, and neither mentions the other.
-2. **Aligning to a reference:** image registration and read mapping solve the same problem. Research question:
-   *can ideas from multi-atlas registration help graph-based genome references, or the other way round?*
-3. **Privacy and fairness:** what AI in Medicine teaches about bias and privacy applies directly to genomic data.
+1. **Open Human Genomics.** It hangs below Biology *and* Medicine, the first box with two parents.
+2. **UK Biobank** (Population Cohorts ↔ Medical Data & Imaging): two courses from two disciplines use the same
+   dataset, and neither mentions the other.
+3. **Aligning to a reference** (Read Mapping ↔ Image Registration, Pangenome ↔ multi-atlas): genomics and medical
+   imaging solve the same problem. Research question: *can multi-atlas and learned-deformation ideas help
+   graph-based genome references, or the other way round?*
+4. **Privacy and fairness** (Genomic Data Ethics ↔ Privacy & Federated Learning, Pangenome ↔ Fairness & Bias): the
+   ML tree's Trustworthy ML boxes light up for genomic data.
 
 The pitch argument: the map shows links that no single lecture teaches.
