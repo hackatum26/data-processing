@@ -1,31 +1,29 @@
 # Mockup: Human Genomics in the knowledge tree, connected to AI in Medicine
 
 Brief for a **hardcoded mockup** for the pitch demo. It adds the **Human Genomics** lecture (7 lectures, slides only)
-to the old ML tree and shows how it connects to the **AI in Medicine** topics. Those topics are partly in the tree
-already (as ML methods) and partly in a new Medicine branch.
+to a new Biology branch next to the old ML tree and shows how it connects to the **AI in Medicine** topics. Those
+topics are partly in the ML tree already (as methods) and partly in Biology > Medicine > AI in Medicine.
 
 ---
 
-## 1. Roots: where everything sits
+## 1. Structure
 
 ```
-Science
-├── Computer Science
-│   └── Machine Learning                  the old tree (unchanged); AI in Medicine's *methods* live here (section 2)
-├── Medicine
-│   ├── AI in Medicine                    AI in Medicine's *applications* that have no ML box (section 2b)
-│   └── Human Genomics  ◄─┐               second parent: genomic medicine (disease genes, cancer genomes, cohorts)
-└── Biology               │
-    └── Genetics          │
-        └── Human Genomics ┘              first parent: genome, sequencing, assembly, variation
+Biology                                   new branch
+├── Human Genomics                        + its subnodes (section 3)
+└── Medicine
+    └── AI in Medicine                    the medical application topics (section 2b)
+            │
+            │  connections (lines, not parent links)
+            ▼
+Machine Learning                          the old tree, unchanged: U-Net, CNN, autoencoder, uncertainty, …
 ```
 
-**Human Genomics has two parents: Biology and Medicine.** Draw it as one box with two parent lines, or under Biology
-with a second line to Medicine. Either way the mockup shows it belongs to both. Some of its subtopics sit closer to
-Medicine (positional cloning of disease genes, cancer genomes, cohorts) and some closer to Biology (sequencing,
-assembly, alignment, genomes beyond humans).
+Read it top to bottom as one chain: **Biology → Human Genomics**, **Biology → Medicine → AI in Medicine**, and AI in
+Medicine **connects to Machine Learning**. Example: Medical Image Segmentation → U-Net.
+Human Genomics connects both to Medicine / AI in Medicine and directly to ML boxes (section 4).
 
-Colours: one for Machine Learning (as before), one for Medicine, one for Biology.
+Colours: one for Biology (Human Genomics and Medicine), one for Machine Learning (as before).
 
 ---
 
@@ -54,7 +52,7 @@ AI in Medicine's methods already have their own boxes in the ML tree. Each box c
 | | Privacy & Federated Learning | VL 11 |
 | | Fairness & Bias | VL 12 |
 
-### 2b. AI in Medicine topics with no ML box → Medicine > AI in Medicine
+### 2b. AI in Medicine topics with no ML box → Biology > Medicine > AI in Medicine
 
 These are about the medical domain, not about a method, so they have no box in the ML tree:
 
@@ -68,8 +66,16 @@ AI in Medicine
 └── Computational Pathology         digital pathology, multiple instance learning, pathology foundation models                   VL 13
 ```
 
-Each of these boxes also links to the ML methods it uses (e.g. Image Registration → U-Net, Optimization;
-Computational Pathology → Self-Supervised Learning; Neuroimaging → Unsupervised Learning).
+These are the **connections from AI in Medicine to Machine Learning** (draw them as lines into the ML tree):
+
+| AI in Medicine | Machine Learning box |
+|---|---|
+| Medical Image Segmentation | **U-Net** (nnU-Net), Fully Convolutional Network, Random Forest, Vision Transformer |
+| Image Registration | **U-Net** (VoxelMorph), Gradient Descent & Optimizers |
+| Clinical Case Studies | ResNet & DenseNet (CheXNet, brain age), CNN, Explainability (Grad-CAM) |
+| Neuroimaging | Unsupervised Learning, Autoencoder / VAE / GAN (anomaly detection) |
+| Computational Pathology | Self-Supervised Learning (foundation models), CNN |
+| Medical Data & Imaging | Data Splits & Evaluation, Fairness & Bias, Privacy & Federated Learning |
 
 ---
 
@@ -80,8 +86,8 @@ Human Genomics
 ├── Foundations
 │   ├── Genotype × Environment → Phenotype, the omics approach
 │   ├── Genetic Mapping (Mendelian inheritance, linkage, RFLP markers)
-│   ├── Positional Cloning of Disease Genes                         → Medicine
-│   └── Cancer as a Disease of the Genome                           → Medicine
+│   ├── Positional Cloning of Disease Genes                         ↔ Medicine
+│   └── Cancer as a Disease of the Genome                           ↔ Medicine
 ├── Human Genome Project
 │   ├── Physical Mapping (YAC/BAC clones, ESTs)
 │   ├── Public vs Private Race (HGP vs Celera)
@@ -106,9 +112,9 @@ Human Genomics
 │   ├── Variant Calling (GATK)
 │   ├── Whole Genome vs Exome
 │   ├── Human Genetic Variation (SNVs, structural variants)
-│   ├── Population Cohorts (1000 Genomes, cancer genomes, UK Biobank, All of Us)   → Medicine
+│   ├── Population Cohorts (1000 Genomes, cancer genomes, UK Biobank, All of Us)   ↔ Medicine
 │   ├── Single-cell & Cell Atlases (Human Cell Atlas)
-│   ├── Genomic Data Ethics                                         → Medicine
+│   ├── Genomic Data Ethics                                         ↔ Medicine
 │   └── Genomes Beyond Humans (Vertebrate Genomes, Earth BioGenome)
 └── Sequence Analysis
     ├── Homology (orthologs, paralogs)
@@ -126,7 +132,7 @@ Human Genomics
 **Solid** = both lectures show it. **Dashed (suggested)** = follows from both lectures, but neither teaches the link.
 The dashed ones are the "new research question" links for the pitch.
 
-### 4a. To the Medicine > AI in Medicine boxes
+### 4a. To the Biology > Medicine > AI in Medicine boxes
 
 | Human Genomics | AI in Medicine | Link | Line |
 |---|---|---|---|
@@ -169,7 +175,7 @@ Cancer genomes → Population Cohorts.
 
 ## 5. Demo click path
 
-1. **Open Human Genomics.** It hangs below Biology *and* Medicine, the first box with two parents.
+1. **Follow the chain:** Biology → Human Genomics, Biology → Medicine → AI in Medicine → U-Net in the ML tree.
 2. **UK Biobank** (Population Cohorts ↔ Medical Data & Imaging): two courses from two disciplines use the same
    dataset, and neither mentions the other.
 3. **Aligning to a reference** (Read Mapping ↔ Image Registration, Pangenome ↔ multi-atlas): genomics and medical
