@@ -113,6 +113,7 @@ blocks: [{heading, start, end, slide_link, markdown}], fingerprint, model, …}}
 (:Concept {id, label, level: field|area|topic|concept, definition, source:'llm', created_by})-[:PART_OF]->(:Concept)
 (:Section)-[:COVERS {role: primary|mentioned, doc}]->(:Concept)
 (:Concept)-[:USES {doc}]->(:Concept)
+(:Concept)-[:RELATED {kind: extends|special_case_of|alternative_to|combines|compared_with, label, doc}]->(:Concept)
 (:Term {key, name, aliases, definition})-[:DEFINED_IN {doc}]->(:Section),  (:Term)-[:ABOUT]->(:Concept)
 (:Course {id, title, label})-[:HAS_DOCUMENT]->(:Document:Lecture|Exercise|Reading)-[:HAS_SECTION]->(:Section)
 (:Lecture)-[:HAS_MATERIAL]->(:Exercise|Reading)
@@ -135,6 +136,43 @@ blocks: [{heading, start, end, slide_link, markdown}], fingerprint, model, …}}
 - Concept calls of the same course run one after another (each sees what the previous lecture created). A course's
   first concept call, which finds or creates its field, runs alone, so two courses processed at the same time never
   create competing fields; after that, courses run in parallel.
+
+### Connections between concepts
+
+Besides the hierarchy (`PART_OF`), concepts are linked across branches:
+
+| Edge | Meaning | Example |
+|---|---|---|
+| `USES` | a method / model relies on a concept | Backpropagation → Chain Rule |
+| `RELATED {kind: extends}` | a builds on / improves b | Residual Network → Convolutional Neural Network ("adds skip connections to") |
+| `RELATED {kind: special_case_of}` | a is a special case of b | Linear Regression → Generalized Linear Model |
+| `RELATED {kind: alternative_to}` | same task, different approach | Lasso ↔ Ridge Regression |
+| `RELATED {kind: combines}` | a combines b with something else | Random Forest → Bagging |
+| `RELATED {kind: compared_with}` | the material contrasts them | k-Means ↔ Gaussian Mixture Model |
+
+The concept agent adds them for every uploaded document (`doc` = that document). For the base graph the relations
+agent (`python -m pipeline relations`, one-off, ~8 calls) added them for all concepts at once (`doc:
+"graph:relations"`).
+
+### Concept tree as JSON (for the API)
+
+`python -m pipeline tree [--root computer-science] [--out tree.json]`:
+
+```json
+{
+  "root": "computer-science",
+  "tree": {"id": "computer-science", "label": "Computer Science", "level": "field", "definition": "…",
+           "page": "concept/computer-science", "taught_in": [{"section", "title", "slide_link"}],
+           "children": [{"id": "databases", …, "children": […]}, {"id": "machine-learning", …}]},
+  "connections": [{"source": "residual-network", "target": "convolutional-neural-network", "type": "related",
+                   "kind": "extends", "label": "adds skip connections to"},
+                  {"source": "backpropagation", "target": "chain-rule", "type": "uses"}],
+  "counts": {"concepts": 384, "connections": …}
+}
+```
+
+Children are sorted by label; `taught_in` lists the lecture sections that teach the concept (primary `COVERS`);
+`page` is the id in `wiki_pages`; connections only include edges with both ends inside the tree.
 
 ## Wiki pages
 

@@ -19,6 +19,7 @@ Graph:
     (:Concept {id, label, level, definition, source:"llm", created_by})-[:PART_OF]->(:Concept)
     (:Section)-[:COVERS {role, doc}]->(:Concept)
     (:Concept)-[:USES {doc}]->(:Concept)
+    (:Concept)-[:RELATED {kind: extends|special_case_of|alternative_to|combines|compared_with, label, doc}]->(:Concept)
     (:Term {key, name, aliases, definition})-[:DEFINED_IN {definition, doc}]->(:Section), (:Term)-[:ABOUT]->(:Concept)
     (:Course)-[:IN_FIELD]->(:Concept)
 A rerun replaces what this document wrote (COVERS, DEFINED_IN, USES); concepts stay (other documents may use them).
@@ -37,7 +38,7 @@ from . import catalog, llm, work
 from .graph_seed import q, section_id
 from .summarize import summaries
 
-PROMPT_VERSION = "2026-11-28.2"
+PROMPT_VERSION = "2026-11-28.3"
 MAX_NEW = 25
 MAX_TERMS = 20
 LEVELS = ("field", "area", "topic", "concept")
@@ -67,7 +68,12 @@ Rules:
 - terms: up to {max_terms} technical terms or symbols a student needs a definition for; use the name of an existing
   glossary term when it is the same term. definition: one or two precise sentences based on the document.
   section: the index of the section that defines or first uses it; concept: id or new label it belongs to, or "".
-- uses: which methods / models rely on which concepts (ids or new labels), only where the document states or shows it."""
+- uses: which methods / models rely on which concepts (ids or new labels), only where the document states or shows it.
+- related: other connections between two concepts that the document states or shows (ids or new labels), each with a
+  kind: extends (a builds on / improves b), special_case_of (a is a special case of b), alternative_to (a and b solve
+  the same task differently), combines (a combines b with something else), compared_with (the material contrasts
+  them), and a short label (3-8 words, e.g. "adds skip connections to"). Not parent / child relations of the
+  hierarchy and not `uses`."""
 
 EXERCISE_RULE = """This document is an exercise sheet or exam: do not create concepts (new_concepts must be empty);
 map its problems onto the existing concepts."""
@@ -120,12 +126,29 @@ class Uses(BaseModel):
     used: str
 
 
+class RelKind(str, Enum):
+    extends = "extends"
+    special_case_of = "special_case_of"
+    alternative_to = "alternative_to"
+    combines = "combines"
+    compared_with = "compared_with"
+
+
+class Related(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    a: str
+    b: str
+    kind: RelKind
+    label: str
+
+
 class DocConcepts(BaseModel):
     model_config = ConfigDict(extra="forbid")
     new_concepts: list[NewConcept]
     sections: list[Cover]
     terms: list[Term]
     uses: list[Uses]
+    related: list[Related]
 
 
 class NewParent(BaseModel):
@@ -350,6 +373,9 @@ def run_one(doc: dict, cat: catalog.Catalog) -> dict | None:
         q("""UNWIND $uses AS u MATCH (a:Concept {id: u[0]}), (b:Concept {id: u[1]})
              MERGE (a)-[r:USES {doc: $d}]->(b) SET r.model = $model""", uses=[list(u) for u in uses], d=did,
           model=model)
+        related = resolve_related([r.model_dump(mode="json") for r in res.related], ids, by_key)
+        q("MATCH ()-[r:RELATED {doc: $d}]->() DELETE r", d=did)
+        write_related(related, did, model)
         q("MATCH (d:Document {id: $d}) SET d.concepts_fp = $fp", d=did, fp=fingerprint(doc, model))
         if first:  # link before releasing the field lock, so the next course sees this course's field
             link_course_field(doc["course"])
@@ -361,6 +387,24 @@ def run_one(doc: dict, cat: catalog.Catalog) -> dict | None:
           f"{len(uses)} uses" + (f", new upper levels: {', '.join(roots)}" if roots else ""))
     return {"new": [c["label"] for c in create], "new_ids": [c["id"] for c in create], "primary": primary,
             "covers": covers, "terms": len(terms), "known_terms": known, "uses": len(uses), "roots": roots}
+
+
+def resolve_related(rels: list[dict], ids: set[str], by_key: dict[str, str]) -> list[dict]:
+    """Resolve names to ids, drop self-links and duplicates (also b-a for symmetric kinds)."""
+    out: dict[tuple, dict] = {}
+    for r in rels:
+        a, b = resolve_name(r["a"], ids, by_key), resolve_name(r["b"], ids, by_key)
+        if not a or not b or a == b:
+            continue
+        key = (a, b, r["kind"]) if r["kind"] not in ("alternative_to", "compared_with") else (*sorted((a, b)), r["kind"])
+        out.setdefault(key, {"a": a, "b": b, "kind": r["kind"], "label": r["label"].strip()})
+    return list(out.values())
+
+
+def write_related(rels: list[dict], by: str, model: str) -> None:
+    q("""UNWIND $rels AS r MATCH (a:Concept {id: r.a}), (b:Concept {id: r.b})
+         MERGE (a)-[x:RELATED {kind: r.kind, doc: $d}]->(b) SET x.label = r.label, x.model = $model""",
+      rels=rels, d=by, model=model)
 
 
 def tops() -> list[dict]:

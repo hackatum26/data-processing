@@ -414,3 +414,16 @@ def test_page_writer_additions_are_merged():
     assert merged[0]["markdown"] == "a [L 1](<x>)\n\nb [L 2](<y>)"
     out = render_concept(info, "Classify by the k nearest points.", merged)
     assert "## Related\n\n- Uses: [Distance](concept/dist)" in out and out.index("### Choosing k") < out.index("## Related")
+
+
+def test_related_resolution_dedupes_symmetric_kinds():
+    from pipeline.concepts import resolve_related
+
+    ids = {"resnet", "cnn", "lasso", "ridge"}
+    rels = [{"a": "resnet", "b": "cnn", "kind": "extends", "label": "adds skip connections to"},
+            {"a": "lasso", "b": "ridge", "kind": "alternative_to", "label": "L1 instead of L2"},
+            {"a": "ridge", "b": "lasso", "kind": "alternative_to", "label": "dup"},
+            {"a": "cnn", "b": "cnn", "kind": "extends", "label": "self"},
+            {"a": "unknown", "b": "cnn", "kind": "combines", "label": "x"}]
+    out = resolve_related(rels, ids, {})
+    assert [(r["a"], r["b"], r["kind"]) for r in out] == [("resnet", "cnn", "extends"), ("lasso", "ridge", "alternative_to")]

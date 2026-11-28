@@ -48,7 +48,7 @@ mirror), indexes it in MongoDB and removes it from the queue. Files for an unkno
 |---|----------|----------|
 | 1 | **Raw DB** ([Garage](https://garagehq.deuxfleurs.fr/), S3) | Original PDFs in the `raw` bucket (`{course}/{kind}/…`); MongoDB `courses` and `documents` (index with sections) |
 | 2 | **Summary DB** (MongoDB `summaries`) | Detailed Markdown summary per section (`##` section, `###` topic, each block with its slide link like `[ML 2.1, S. 10–11](<ml/lecture/2.1_kNN.pdf#page=10>)`). Technical details and scientific accuracy first. |
-| 3 | **Graph DB** (Neo4j) | `Concept` hierarchy (field → area → topic → concept, `PART_OF`) created by the concept agent, new upper levels by the root agent; `Course → Document → Section -COVERS-> Concept`, glossary `Term`s, `USES` relations |
+| 3 | **Graph DB** (Neo4j) | `Concept` hierarchy (field → area → topic → concept, `PART_OF`) created by the concept agent, new upper levels by the root agent; connections across branches (`USES`, `RELATED` extends / special case of / alternative to / combines / compared with); `Course → Document → Section -COVERS-> Concept`, glossary `Term`s |
 | | **Wiki pages** (MongoDB `wiki_pages`, `wiki_history`) | Concept pages merged by the page-writer agent with every new document, plus lecture, course, field and glossary pages |
 
 ```
@@ -114,6 +114,10 @@ docker compose run --rm pipeline upload --course ml --lecture 2.1 --reading pape
 
 Any S3 client works as well (endpoint `http://localhost:3900`, path-style, region `garage`, keys from `.env`) with the
 key layout above.
+
+The concept tree for the API (nested hierarchy + `uses` / `related` connections between concepts) as JSON:
+`docker compose run --rm pipeline tree --root computer-science > tree.json` (format in
+[docs/pipeline.md](docs/pipeline.md#concept-tree-as-json-for-the-api)).
 
 One-off commands instead of the worker (`docker compose run --rm pipeline <command> [options]`): `all` (ingest + all
 stages once), `ingest`, `structure`, `summarize`, `stats`, `seed`, `concepts`, `wiki`, `eval`; `--dry-run` shows the

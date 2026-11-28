@@ -16,6 +16,8 @@
     wiki           wiki pages in MongoDB `wiki_pages` (concept pages by the page writer)              (LLM)
     all            ingest + all stages once (per document, sections in parallel: see flow.py)
     eval           checks of summaries, concept graph and pages (no LLM)
+    tree           concept tree as JSON for the API: nested hierarchy + uses / related connections (--root, --out)
+    relations      one-off: uses / related connections for every concept already in the graph            (LLM)
 """
 
 import argparse
@@ -35,10 +37,12 @@ TOKENS_PER_PAGE = 1750  # Phase 0: 34-page PDF ~ 59k input tokens
 def parse_args(argv=None):
     ap = argparse.ArgumentParser(prog="pipeline", description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
     ap.add_argument("command", nargs="?", default="all",
-                    choices=[*STAGES, "all", "eval", "base", "courses", "watch", "upload"])
+                    choices=[*STAGES, "all", "eval", "base", "courses", "watch", "upload", "tree", "relations"])
     ap.add_argument("path", nargs="?", help="upload: the lecture PDF (path under mock-data or absolute); "
                                             "base: load | export")
     ap.add_argument("--course", help="upload: id of an existing course (see `courses`)")
+    ap.add_argument("--root", default="computer-science", help="tree: concept id to start at (default: %(default)s)")
+    ap.add_argument("--out", help="tree: write the JSON to this file instead of stdout")
     ap.add_argument("--lecture", help="upload: number of an existing lecture to add material to (default: from the PDF)")
     ap.add_argument("--exercise", action="append", default=[], help="upload: exercise sheet / exam of this lecture")
     ap.add_argument("--solution", action="append", default=[], help="upload: solution file of an exercise")
@@ -192,6 +196,17 @@ def main(argv=None) -> int:
         return 0
     if args.command == "courses":
         return list_courses(cat)
+    if args.command == "tree":
+        from . import tree
+
+        tree.write(args.root, args.out)
+        return 0
+    if args.command == "relations":
+        from . import preflight, relations
+
+        preflight.check(["conceptualize"], None, allow_partial=True)
+        relations.run()
+        return 0
     if args.command == "watch":
         args.courses = args.kinds = "all"
         args.concurrency = max(args.concurrency, 8)
