@@ -5,6 +5,7 @@ and these databases **are** the wiki: courses, lecture sections, summaries, a co
 upload, a glossary, wiki pages and lecture statistics.
 
 **How it works in detail (stages, databases, Bedrock, reliability): [docs/pipeline.md](docs/pipeline.md).**
+**Idea, motivation, methods (and where RAG fits in) and pitch: [docs/concept-and-pitch.md](docs/concept-and-pitch.md).**
 
 ## Use case
 
