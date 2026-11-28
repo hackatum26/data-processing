@@ -2,6 +2,8 @@
 
 Data processing pipeline for our lecture wiki. Raw course material is processed into three databases.
 
+**Overview of the whole pipeline (stages, databases, Bedrock, reliability): [docs/pipeline.md](docs/pipeline.md).**
+
 ## Input
 
 Per course, up to three kinds of PDFs (configured in [`sources.toml`](sources.toml)):
@@ -115,6 +117,7 @@ Models are also tagged by task (classification, regression, segmentation, ...) a
 │   ├── runs.py            # per-call log (MongoDB `runs`): tokens, latency, status
 │   └── config.py          # settings with defaults
 ├── scripts/bedrock_spike.py  # Bedrock checks (key info, model access, PDF, caching)
+├── docs/pipeline.md       # how the pipeline works (overview)
 ├── docs/bedrock-notes.md  # what we verified about Bedrock
 ├── tests/                 # uv run pytest
 └── mock-data/             # local sample course material (gitignored)

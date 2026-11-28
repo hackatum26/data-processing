@@ -191,7 +191,9 @@ def test_stats_schemas_are_closed():
 
     from pipeline.lecture_stats import ScoreNotes
 
-    for model in (PageAudit, ConceptAudit, ScoreNotes):
+    from pipeline.lecture_stats import LectureAudit
+
+    for model in (PageAudit, ConceptAudit, ScoreNotes, LectureAudit):
         schema = model.model_json_schema()
         objects = [schema, *schema.get("$defs", {}).values()]
         assert all(o.get("additionalProperties") is False for o in objects if o.get("type") == "object")

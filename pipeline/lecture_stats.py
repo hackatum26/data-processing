@@ -39,8 +39,8 @@ from . import catalog, config, llm, raw, work
 
 logging.getLogger("pypdf").setLevel(logging.ERROR)
 
-PROMPT_VERSION = "2026-11-28.2"
-MAX_TOKENS = 12000
+PROMPT_VERSION = "2026-11-29.1"
+MAX_TOKENS = 16000  # page list (~25 tokens/page) + concepts (~2.5k) + Haiku's reasoning
 
 SYSTEM = """You review the slides of one university lecture for its lecturer. Judge only what is on the slides
 (text, formulas, figures); do not assume a spoken explanation. Be fair and concrete. Page numbers are PDF pages."""
@@ -175,6 +175,20 @@ class Concept(BaseModel):
 class ConceptAudit(BaseModel):
     model_config = ConfigDict(extra="forbid")
     concepts: list[Concept]
+
+
+class LectureAudit(BaseModel):
+    """Both audits in one call, so the slide PDF is read once."""
+    model_config = ConfigDict(extra="forbid")
+    pages: list[Page]
+    concepts: list[Concept]
+
+
+AUDIT_TASK = """Do two tasks on this PDF and return both lists.
+
+Task 1 (pages): {pages_task}
+
+Task 2 (concepts): {concepts_task}"""
 
 
 NEW_INFO = {"none": 0.0, "little": 1 / 3, "some": 2 / 3, "much": 1.0}
@@ -344,7 +358,6 @@ def markdown(stats: dict) -> str:
 def _worker(cat: catalog.Catalog):
     p = llm.provider()
     model = p.model_id("judge")
-    marker = p.cache_marker()
 
     def work_one(doc: dict, stop) -> None:
         course = cat.courses[doc["course"]]
@@ -356,24 +369,20 @@ def _worker(cat: catalog.Catalog):
             hints = (f"Hint from the extracted text (check visually): pages {signals['incremental_build_pages']} look "
                      f"like incremental builds of the next page; pages {signals['text_repeat_pages']} repeat the text "
                      "of an earlier page.")
-        results = {}
+        if stop.is_set():
+            return
+        task = AUDIT_TASK.format(pages_task=PAGES_TASK.format(pages=doc["pages"], hints=hints),
+                                 concepts_task=CONCEPTS_TASK)
         with p.pdf_parts(data, label) as blocks:
-            prefix = [*blocks, *([marker] if marker else [])]
-            for key, schema, task in (
-                ("pages", PageAudit, PAGES_TASK.format(pages=doc["pages"], hints=hints)),
-                ("concepts", ConceptAudit, CONCEPTS_TASK),
-            ):
-                if stop.is_set():
-                    return
-                try:
-                    res, _ = llm.call_structured(
-                        "stats", f"{doc['_id']}:{key}", "judge", schema,
-                        [SystemMessage(SYSTEM), HumanMessage([*prefix, {"type": "text", "text": task}])],
-                        max_tokens=MAX_TOKENS)
-                except llm.ItemError as exc:
-                    print(f"  {doc['_id']} stats ({key}): {exc.status} ({exc})")
-                    return
-                results[key] = [x.model_dump(mode="json") for x in getattr(res, key)]
+            try:
+                res, _ = llm.call_structured(
+                    "stats", f"{doc['_id']}:audit", "judge", LectureAudit,
+                    [SystemMessage(SYSTEM), HumanMessage([*blocks, {"type": "text", "text": task}])],
+                    max_tokens=MAX_TOKENS)
+            except llm.ItemError as exc:
+                print(f"  {doc['_id']} stats (audit): {exc.status} ({exc})")
+                return
+        results = {key: [x.model_dump(mode="json") for x in getattr(res, key)] for key in ("pages", "concepts")}
         skip = course.skip_pages.get(doc["pdf_path"].split("/", 1)[1], set())
         stats = {
             "_id": doc["_id"], "course": doc["course"], "lecture_no": doc["no"], "title": doc["title"], "label": label,

@@ -62,3 +62,7 @@ Exercise output keeps every problem statement, data table and solution step (che
 Every page was rated (34/34, 85/85). **Prompt caching did not hit between the two calls**: the cached prefix includes the
 structured-output schema, so a different schema means a new prefix (calls with the same schema, e.g. conceptualize,
 do hit the cache). Kept as two calls anyway for quality; ML + I2DL ≈ 15 lectures × 2 × 60–150k input tokens.
+
+Since 2026-11-29 the page ratings and the concept audit are **one call** (combined schema), so the PDF is read once:
+ML 2.1 61k input / 4.8k output / 28 s, I2DL 2 147k / 9.2k / 52 s; all pages rated (34/34, 85/85). Plus a text-only
+notes call (~3–4k input, ~2 s).
