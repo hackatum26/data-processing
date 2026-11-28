@@ -58,7 +58,7 @@ services:
 
   worker:               # watches the queue bucket and processes everything pending
     <<: *pipeline
-    command: watch
+    command: [watch, --concurrency, "8"]   # documents in parallel; Bedrock throttling is retried
     restart: unless-stopped
     profiles: []
 

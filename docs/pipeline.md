@@ -20,8 +20,8 @@
      eval ──────────────► MongoDB eval_runs (comparison with the wiki)
 ```
 
-Normally the **worker** runs it (`docker compose up -d worker`, command `watch`): every 30 s it ingests the queue,
-then runs every stage on whatever is pending. One-off: `docker compose run --rm pipeline <command> [--only ml/2.1 …]`;
+Normally the **worker** runs it (`docker compose up -d worker`, command `watch`): every 2 s it polls the queue,
+ingests new files and runs each new document through all stages at once (`pipeline/flow.py`, see "Speed" below). One-off: `docker compose run --rm pipeline <command> [--only ml/2.1 …]`;
 `all` runs ingest and every stage once (`eval` is separate). `--dry-run` shows the queue, the pending work and a token
 and time estimate. `enqueue` (development) uploads `mock-data/` into the queue the way a user would.
 
@@ -157,6 +157,47 @@ I2DL 2 (85 pages): stats 2 calls, ~151k input tokens, ~54 s.
   other correct links count as "extra".
 - Glossary: 27 terms, 24 of them already in the wiki glossary.
 - Summary checks: no problems.
+
+## Speed: per-document flow
+
+LLM latency on Bedrock is dominated by output length (~250 output tokens/s; 16k tokens ≈ 60 s, 3k ≈ 12 s), not by
+the number of calls. So the worker runs each document as a small dependency graph instead of stage after stage:
+
+```
+ingest ─┬─ stats audit + notes ───────────────────────────────────────┐
+        ├─ summary §1 ─ mapping §1 ─┐                                 │
+        ├─ summary §2 ─ mapping §2 ─┼─ joined summary ─ concepts ─────┴─ done
+        └─ summary §n ─ mapping §n ─┘
+```
+
+- All LLM calls share one pool (`PARALLEL_CALLS`, default 16); 8 documents run at once.
+- Exercises are cut into chunks of 4 pages of the solution file (+1 page so a problem can finish, + the same pages of
+  the problem sheet when both files line up); each chunk covers the problems that start in it. Reading is cut into
+  chapters of at most 20 pages. Before, an exam was one call whose full solutions hit `max_tokens` (16k).
+- Truncated / refused sections are not retried automatically (`--force` redoes them); before, the worker retried them
+  on every tick.
+- A queue file is ingested at the next poll once its ETag is unchanged (2–4 s), not after 60 s.
+
+Measured (Haiku 5.5, eu-central-1):
+
+| | before | now |
+|---|---|---|
+| ML 2.1 (34 pages), upload → all results | ~3 min | **48 s** |
+| I2DL 2 (85 pages), upload → all results | ~4 min | **58 s** (stats audit is the longest chain) |
+| 33 exams / sheets (1,180 pages) | ~60 min, 14 truncated | **~5 min**, none truncated |
+
+## Demo
+
+```bash
+docker compose up -d worker
+docker compose run --rm pipeline demo "Maschinelles Lernen (TUM)/Lectures/2.1_kNN.pdf"
+docker compose run --rm pipeline demo "I2DL/Lectures/2.Linear.pdf" --course i2dl
+```
+
+`demo` removes the lecture's earlier results, uploads the PDF into the queue like a user would and prints the
+worker's progress from MongoDB `jobs` as a timeline (upload, ingest, each section summary with its headings, each
+section's concepts, the stars, the glossary), then where to show the results (Compass, report in `reports/`, Neo4j
+query). The worker does all the work; `jobs` is also what a frontend can poll for progress.
 
 ## Worth knowing
 

@@ -16,7 +16,7 @@ queue/
     reading/bishop.pdf
 ```
 
-The worker ingests a file once it hasn't changed for 60 s (so a batch that is still uploading isn't split), copies
+The worker ingests a file at its next poll (every 2 s) once it is completely uploaded, copies
 it to the **`raw`** bucket under the same key (the done mirror), indexes it in MongoDB and removes it from the queue.
 Files outside this layout stay in the queue and are reported in the log.
 
@@ -146,9 +146,12 @@ Requirements: Docker, [uv](https://docs.astral.sh/uv/), the wiki repo checked ou
 cp .env.example .env                 # fill in secrets, incl. AWS_BEARER_TOKEN_BEDROCK
 docker compose up -d garage mongo neo4j
 ./docker/garage/init.sh              # once: node layout, S3 key, buckets queue / raw / reports
-docker compose up -d worker          # watches the queue every 30 s and processes everything pending
+docker compose up -d worker          # polls the queue every 2 s and processes new documents (all stages in parallel)
 docker compose logs -f worker
 ```
+
+Live demo (one lecture, ~50 s from upload to all results, see [docs/pipeline.md](docs/pipeline.md#demo)):
+`docker compose run --rm pipeline demo "Maschinelles Lernen (TUM)/Lectures/2.1_kNN.pdf"`.
 
 Upload into the `queue` bucket with any S3 client (endpoint `http://localhost:3900`, path-style, region `garage`,
 keys from `.env`). For development, `docker compose run --rm pipeline enqueue --only ml/2.1` uploads files from

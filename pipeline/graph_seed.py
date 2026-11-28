@@ -9,6 +9,7 @@
     (:Section)-[:COVERS {source:"wiki"}]->(:Concept)          gold links from method pages
 """
 
+import logging
 from functools import cache
 
 from neo4j import GraphDatabase
@@ -16,6 +17,8 @@ from neo4j import GraphDatabase
 from . import catalog, config, raw
 
 ROOT = {"id": "cs", "label": "Computer Science", "kind": "root"}
+
+logging.getLogger("neo4j").setLevel(logging.ERROR)  # transient deadlocks between parallel writers are retried
 
 
 @cache

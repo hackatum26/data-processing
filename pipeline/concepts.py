@@ -25,7 +25,7 @@ from .summarize import summaries
 
 PROMPT_VERSION = "2026-11-29.1"
 KINDS = ("lecture", "reading")  # where concepts are taught; exercises only apply them
-MAX_TERMS = 30
+MAX_TERMS = 20  # output length is what costs time (~250 tokens/s)
 
 SYSTEM = """You extend the concept graph of a machine learning course wiki from one lecture's notes.
 Return three lists:

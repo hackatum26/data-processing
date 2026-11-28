@@ -310,3 +310,41 @@ def test_documents_from_keys_match_wiki():
     sheet = next(d for d in docs if d.kind == "exercise")
     assert sheet.raw_key == "ml/exercise/sheet_03.pdf" and sheet.solution_raw_key == "ml/exercise/sheet_03_solution.pdf"
     assert any(d.course == "robotics" and d.kind == "reading" for d in docs)
+
+
+def test_exercise_chunks():
+    from pipeline import raw
+
+    secs = catalog.outline_sections("Exam", 20, [], single_max=raw.EXERCISE_CHUNK + 1, max_pages=raw.EXERCISE_CHUNK)
+    assert [(s.start, s.end) for s in secs] == [(1, 4), (5, 8), (9, 12), (13, 16), (17, 20)]
+    short = catalog.outline_sections("Sheet", 5, [], single_max=raw.EXERCISE_CHUNK + 1, max_pages=raw.EXERCISE_CHUNK)
+    assert [(s.start, s.end) for s in short] == [(1, 5)]
+
+
+def test_queue_settles_by_etag(monkeypatch):
+    from datetime import UTC, datetime, timedelta
+
+    from pipeline import ingest
+
+    old = datetime.now(UTC) - timedelta(hours=1)
+    listing = [{"Key": "ml/lecture/a.pdf", "ETag": "1", "Size": 10, "LastModified": old}]
+    monkeypatch.setattr(ingest, "list_keys", lambda bucket, prefix="": [dict(o) for o in listing])
+    monkeypatch.setattr(ingest.time, "sleep", lambda s: None)
+    ingest._seen.clear()
+    assert ingest.pending(0)[0] == ["ml/lecture/a.pdf"]  # first poll looks twice
+    listing.append({"Key": "ml/lecture/b.pdf", "ETag": "2", "Size": 5, "LastModified": old})
+    ready, settling, _ = ingest.pending(0)
+    assert ready == ["ml/lecture/a.pdf"] and settling == ["ml/lecture/b.pdf"]  # new: next poll
+    listing[1]["ETag"] = "3"  # changed again
+    assert ingest.pending(0)[1] == ["ml/lecture/b.pdf"]
+    assert ingest.pending(0)[0] == ["ml/lecture/a.pdf", "ml/lecture/b.pdf"]
+
+
+@wiki
+def test_exercise_prompt_covers_problems_starting_in_chunk():
+    from pipeline.summarize import _prompt
+
+    cat = catalog.load()
+    doc = {"course": "ml", "kind": "exercise", "no": "x", "title": "Exam", "pdf_path": "x/y.pdf", "problem": {"pages": 4}}
+    text = _prompt(cat, doc, catalog.Section(2, "Exam (pages 5–8)", 5, 8), 5)
+    assert "pages 1–4" in text and "page 5 is only there" in text and "official solution file" in text

@@ -72,37 +72,53 @@ def plan(docs: list[catalog.Document], force: bool = False) -> list[tuple[dict, 
     return out
 
 
+class Mapper:
+    """Map single sections onto wiki concepts (thread-safe); used by the stage command and by flow.py."""
+
+    KIND = {"lecture": "Lecture {no}", "exercise": "Exercise / exam", "reading": "Reading"}
+
+    def __init__(self, cat: catalog.Catalog):
+        self.schema, self.vocab = _schema(cat), _vocabulary(cat)
+        self.model = llm.provider().model_id("conceptualize")
+        self.marker = llm.provider().cache_marker()
+
+    def section(self, doc: dict, sec: dict) -> int | None:
+        """doc: summary document (kind, title, no); sec: section dict with id, title, markdown, fingerprint."""
+        kind = self.KIND[doc["kind"]].format(no=doc.get("no"))
+        content = [{"type": "text", "text": f"Allowed concept ids:\n{self.vocab}"},
+                   *([self.marker] if self.marker else []),
+                   {"type": "text", "text": f"{kind}: {doc['title']}\nSection: {sec['title']}\n\n{sec['markdown']}"}]
+        try:
+            res, _ = llm.call_structured("conceptualize", sec["id"], "conceptualize", self.schema,
+                                         [("system", SYSTEM), ("human", content)])
+        except llm.ItemError as exc:
+            print(f"  {sec['id']}: {exc.status} ({exc})")
+            return None
+        links = {}
+        for link in res.links:  # dedupe; primary wins
+            cid, role = link.concept_id.value, link.role.value
+            links[cid] = "primary" if "primary" in (role, links.get(cid)) else role
+        q("""MATCH (s:Section {id: $sid})
+             OPTIONAL MATCH (s)-[old:COVERS {source: 'llm'}]->() DELETE old
+             WITH DISTINCT s
+             UNWIND $links AS l MATCH (c:Concept {id: l.id})
+             MERGE (s)-[r:COVERS {source: 'llm'}]->(c) SET r.role = l.role, r.model = $model, r.prompt_version = $pv""",
+          sid=sec["id"], links=[{"id": k, "role": v} for k, v in links.items()], model=self.model, pv=PROMPT_VERSION)
+        q("MATCH (s:Section {id: $sid}) SET s.concept_fp = $fp", sid=sec["id"],
+          fp=fingerprint(sec["fingerprint"], self.model))
+        print(f"  {sec['id']} {sec['title']}: {len(links)} concepts")
+        return len(links)
+
+
 def _worker(cat: catalog.Catalog):
-    schema, vocab = _schema(cat), _vocabulary(cat)
-    model = llm.provider().model_id("conceptualize")
-    marker = llm.provider().cache_marker()
+    mapper = Mapper(cat)
 
     def work_one(item, stop) -> None:
         doc, sections = item
-        kind = {"lecture": f"Lecture {doc.get('no')}", "exercise": "Exercise / exam", "reading": "Reading"}[doc["kind"]]
         for sec in sections:
             if stop.is_set():
                 return
-            content = [{"type": "text", "text": f"Allowed concept ids:\n{vocab}"}, *([marker] if marker else []),
-                       {"type": "text", "text": f"{kind}: {doc['title']}\nSection: {sec['title']}\n\n{sec['markdown']}"}]
-            try:
-                res, _ = llm.call_structured("conceptualize", sec["id"], "conceptualize", schema,
-                                             [("system", SYSTEM), ("human", content)])
-            except llm.ItemError as exc:
-                print(f"  {sec['id']}: {exc.status} ({exc})")
-                continue
-            links = {}
-            for link in res.links:  # dedupe; primary wins
-                cid, role = link.concept_id.value, link.role.value
-                links[cid] = "primary" if "primary" in (role, links.get(cid)) else role
-            q("""MATCH (s:Section {id: $sid})
-                 OPTIONAL MATCH (s)-[old:COVERS {source: 'llm'}]->() DELETE old
-                 WITH DISTINCT s
-                 UNWIND $links AS l MATCH (c:Concept {id: l.id})
-                 MERGE (s)-[r:COVERS {source: 'llm'}]->(c) SET r.role = l.role, r.model = $model, r.prompt_version = $pv""",
-              sid=sec["id"], links=[{"id": k, "role": v} for k, v in links.items()], model=model, pv=PROMPT_VERSION)
-            q("MATCH (s:Section {id: $sid}) SET s.concept_fp = $fp", sid=sec["id"], fp=fingerprint(sec["fingerprint"], model))
-            print(f"  {sec['id']} {sec['title']}: {len(links)} concepts")
+            mapper.section(doc, sec)
 
     return work_one
 

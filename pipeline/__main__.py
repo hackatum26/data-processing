@@ -8,19 +8,18 @@
     seed           (3) Graph DB: wiki taxonomy + course/document/section skeleton                     (no LLM)
     conceptualize  (3) Graph DB: sections -> wiki concepts (COVERS)                                   (LLM)
     concepts       (3) Graph DB: glossary terms, `uses` relations, new concepts                       (LLM)
-    all            ingest + all stages once, in this order
+    all            ingest + all stages once (per document, sections in parallel: see flow.py)
     eval           compare with the wiki (concept F1, summary checks; --judge adds an LLM check)
     enqueue        development: upload local course folders (mock-data) into the queue bucket
+    demo PDF       live demo: upload one lecture (path under mock-data) and print the worker's timeline
 """
 
 import argparse
-import hashlib
-import os
 import sys
 import time
 from datetime import timedelta
 
-from . import catalog, config, llm
+from . import catalog, config, llm, raw
 
 STAGES = ["ingest", "summarize", "stats", "seed", "conceptualize", "concepts"]
 LLM_STAGES = {"summarize": "summarize", "stats": "judge", "conceptualize": "conceptualize", "concepts": "conceptualize"}
@@ -30,7 +29,10 @@ TOKENS_PER_PAGE = 1750  # Phase 0: 34-page PDF ~ 59k input tokens
 
 def parse_args(argv=None):
     ap = argparse.ArgumentParser(prog="pipeline", description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
-    ap.add_argument("command", nargs="?", default="all", choices=[*STAGES, "all", "eval", "enqueue", "watch"])
+    ap.add_argument("command", nargs="?", default="all", choices=[*STAGES, "all", "eval", "enqueue", "watch", "demo"])
+    ap.add_argument("path", nargs="?", help="demo: PDF under mock-data, e.g. 'Maschinelles Lernen (TUM)/Lectures/2.1_kNN.pdf'")
+    ap.add_argument("--course", default="ml", help="demo: course folder in the queue (default: %(default)s)")
+    ap.add_argument("--reindex", action="store_true", help="ingest: rebuild the documents index from the raw bucket")
     ap.add_argument("--courses", default=",".join(config.COURSES),
                     help="course ids, e.g. ml,i2dl, or 'all' (default: %(default)s; watch: all)")
     ap.add_argument("--kinds", default=",".join(config.KINDS),
@@ -69,19 +71,18 @@ def estimate(docs, args) -> tuple[int, int, timedelta]:
 
     calls = tokens = 0
     for p in summarize.plan(docs, args.force):
-        pages = p.doc["pages"] + ((p.doc.get("solution") or {}).get("pages") or 0)
         calls += len(p.sections)
-        if p.doc["kind"] == "exercise" and pages <= raw.MAX_PAGES_PER_CALL:  # whole sheet + solution per call
-            tokens += pages * TOKENS_PER_PAGE * len(p.sections)
-        else:  # only the section's pages per call
-            tokens += sum(s.end - s.start + 1 for s in p.sections) * TOKENS_PER_PAGE
+        for s in p.sections:  # the section's pages (+ 1 overlap page and the aligned problem pages for exercises)
+            n = s.end - s.start + 1
+            tokens += (n + 1) * (2 if p.doc.get("problem") else 1) * TOKENS_PER_PAGE if p.doc["kind"] == "exercise" \
+                else n * TOKENS_PER_PAGE
     model = llm.provider().model_id("summarize")
     secs = calls * (runs.avg_latency("summarize", model, DEFAULT_LATENCY["summarize"])
                     + runs.avg_latency("conceptualize", model, DEFAULT_LATENCY["conceptualize"]))
     stats_todo = len(lecture_stats.plan(docs, args.force))
     secs += stats_todo * 35
     print(f"  pending: {calls} sections, {stats_todo} lecture reports; ~{tokens / 1e6:.1f} M input tokens (summaries)")
-    return calls, tokens, timedelta(seconds=secs / max(1, args.concurrency))
+    return calls, tokens, timedelta(seconds=secs / max(1, config.PARALLEL_CALLS))
 
 
 def run_stages(cat: catalog.Catalog, docs: list[catalog.Document], stages: list[str], args) -> None:
@@ -113,38 +114,42 @@ def run_stages(cat: catalog.Catalog, docs: list[catalog.Document], stages: list[
             concepts.run(concepts.plan(docs, args.force), cat, args.concurrency)
 
 
-def has_llm_work(docs: list[catalog.Document]) -> bool:
-    from . import concepts, conceptualize, lecture_stats, summarize
-
-    return (any(p.sections for p in summarize.plan(docs)) or bool(lecture_stats.plan(docs))
-            or bool(conceptualize.plan(docs)) or bool(concepts.plan(docs)))
-
-
 def watch(cat: catalog.Catalog, args) -> int:
-    """Worker loop: ingest the queue, then process all pending work. Without a usable Bedrock key it keeps
-    ingesting and pauses the LLM stages (refresh the key in .env, then `docker compose up -d pipeline`)."""
-    from . import graph_seed, ingest, preflight
+    """Worker loop: poll the queue every WATCH_INTERVAL s, ingest new files and process every document through
+    flow.py (all its stages, sections in parallel). Documents already in the Raw DB are checked once at start.
+    Without a usable Bedrock key it keeps ingesting and pauses the LLM work (refresh the key in .env, then
+    `docker compose up -d worker`)."""
+    from . import flow, graph_seed, ingest, preflight
 
-    paused_key = None  # hash of the key that failed preflight
-    preflight_ok_until = 0.0
-    seeded = False
-    print(f"Watching s3://{config.QUEUE_BUCKET}/ every {config.WATCH_INTERVAL} s")
+    print(f"Watching s3://{config.QUEUE_BUCKET}/ every {config.WATCH_INTERVAL:g} s, "
+          f"{config.PARALLEL_CALLS} LLM calls in parallel")
+    graph_seed.seed_taxonomy(cat)
+    fl = flow.Flow(cat, parallel_docs=args.concurrency)
+    llm_ok, checked_at, first = False, 0.0, True
     while True:
         try:
             stored = ingest.ingest(cat)
-            docs = select(cat, args)
-            if docs and (stored or not seeded):  # taxonomy + skeleton of the new documents (all on the first tick)
-                graph_seed.run([d for d in docs if d.id in stored] if seeded else docs, cat)
-                seeded = True
-            key_hash = hashlib.sha256(os.environ.get("AWS_BEARER_TOKEN_BEDROCK", "").encode()).hexdigest()
-            if paused_key != key_hash and has_llm_work(docs):
-                if time.time() > preflight_ok_until:
+            for doc_id in stored:
+                d = raw.documents().find_one({"_id": doc_id}, {"pages": 1, "sections": 1, "problem": 1})
+                flow.event(doc_id, "ingest", "ok", f"{d['pages']} pages, {len(d['sections'])} sections"
+                           + (" (solution file)" if d.get("problem") else ""))
+            if stored or first:
+                docs = select(cat, args)
+                todo = [d for d in docs if d.id in stored] + ([d for d in docs if d.id not in stored] if first else [])
+                if todo and time.time() - checked_at > 600 and not fl.stop.is_set():
                     preflight.check(list(dict.fromkeys(LLM_STAGES.values())), None, allow_partial=True)
-                    preflight_ok_until = time.time() + 600
-                run_stages(cat, docs, ["summarize", "stats", "conceptualize", "concepts"], args)
+                    llm_ok, checked_at = True, time.time()
+                if llm_ok:
+                    for d in todo:  # newest uploads first
+                        fl.submit(d)
+                first = False
+            if fl.fatal and llm_ok:
+                llm_ok = False
+                print(f"\n{fl.fatal}\nLLM work paused; ingesting continues. After updating .env: "
+                      "docker compose up -d worker\n", file=sys.stderr)
         except llm.FatalLLMError as exc:
-            paused_key = hashlib.sha256(os.environ.get("AWS_BEARER_TOKEN_BEDROCK", "").encode()).hexdigest()
-            print(f"\n{exc}\nLLM stages paused; ingesting continues. After updating .env: docker compose up -d pipeline\n",
+            llm_ok, checked_at, first = False, time.time() + 1e9, False  # paused until restart
+            print(f"\n{exc}\nLLM work paused; ingesting continues. After updating .env: docker compose up -d worker\n",
                   file=sys.stderr)
         except Exception as exc:  # noqa: BLE001 - keep the worker alive (DB restart, network); retried next tick
             print(f"  watch: {type(exc).__name__}: {llm.scrub(exc)}", file=sys.stderr)
@@ -163,7 +168,14 @@ def main(argv=None) -> int:
         return 0
     if args.command == "watch":
         args.courses = args.kinds = "all"
+        args.concurrency = max(args.concurrency, 8)
         return watch(cat, args)
+    if args.command == "demo":
+        from . import demo
+
+        if not args.path:
+            raise SystemExit("demo needs a PDF path under mock-data, e.g. 'Maschinelles Lernen (TUM)/Lectures/2.1_kNN.pdf'")
+        return demo.run(cat, args.path, args.course)
     if args.command == "eval":
         from . import evaluate
 
@@ -187,6 +199,9 @@ def main(argv=None) -> int:
         if args.dry_run:
             ready, settling, bad = ingest.pending()
             print(f"queue: {len(ready)} files ready, {len(settling)} still uploading, {len(bad)} with unknown layout")
+        elif args.reindex:
+            print(f"(1) Raw DB: rebuilding the documents index from s3://{config.S3_BUCKET}/")
+            ingest.reindex(cat)
         else:
             print(f"(1) Raw DB: s3://{config.QUEUE_BUCKET}/ -> s3://{config.S3_BUCKET}/ + documents index")
             ingest.ingest(cat)
@@ -202,7 +217,7 @@ def main(argv=None) -> int:
     est = None
     if llm_tasks:
         _, _, est = estimate(docs, args)
-        print(f"  ~{est.total_seconds() / 60:.0f} min with concurrency {args.concurrency}")
+        print(f"  ~{est.total_seconds() / 60:.0f} min with {config.PARALLEL_CALLS} parallel calls")
     if args.dry_run:
         for doc in docs:
             print(f"    {doc.id:50} {doc.kind:8} {doc.raw_key}")
@@ -212,7 +227,13 @@ def main(argv=None) -> int:
             from . import preflight
 
             preflight.check(llm_tasks, est, args.allow_partial)
-        run_stages(cat, docs, stages, args)
+        if args.command == "all":  # per document, all stages, sections in parallel
+            from . import flow, graph_seed
+
+            graph_seed.seed_taxonomy(cat)
+            flow.Flow(cat, parallel_docs=args.concurrency).run_all(docs)
+        else:
+            run_stages(cat, docs, stages, args)
     except llm.FatalLLMError as exc:
         print(f"\n{exc}", file=sys.stderr)
         return 2

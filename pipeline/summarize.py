@@ -1,8 +1,9 @@
 """(2) Summary DB: PDFs from the Raw DB -> one detailed Markdown summary per document section in MongoDB (`summaries`).
 
 Sections come from the Raw DB index (wiki "§" sections for lectures, PDF outline for exercises / reading).
-Each call gets only the section's pages (exercise sheets: the whole sheet + its solution), so the model cannot drift
-into neighbouring sections. Every "###" block ends with its pages ({p. a–b} in the excerpt's numbering), which the
+Each call gets only the section's pages (exercises: chunks of <= 4 pages of the solution file, + 1 page so a problem
+can finish, + the same pages of the problem sheet when both files line up), so the model cannot drift into
+neighbouring sections and sections run in parallel. Every "###" block ends with its pages ({p. a–b} in the excerpt's numbering), which the
 code turns into a wiki slide link per block. The wiki's own topic names for these pages are passed as heading hints.
 Every finished section is saved right away with a fingerprint, so a rerun (e.g. after a key refresh) continues where it
 stopped and never repeats finished sections.
@@ -26,9 +27,10 @@ from pypdf import PdfReader, PdfWriter
 
 from . import catalog, config, llm, raw, work
 
-PROMPT_VERSIONS = {"lecture": "2026-11-29.1", "exercise": "2026-11-29.2", "reading": "2026-11-29.1"}  # per kind:
+PROMPT_VERSIONS = {"lecture": "2026-11-29.1", "exercise": "2026-11-29.3", "reading": "2026-11-29.1"}  # per kind:
 # a prompt change only redoes the documents of that kind
 GENERATED_LABEL = "Generated solution (not official)"
+FINAL = ("ok", "truncated", "refused")  # not retried while the fingerprint is unchanged (--force redoes them)
 
 _RULES = """- Keep every definition, formula, algorithm step, assumption and result. Write formulas in LaTeX ($...$ inline, $$...$$ display).
 - Describe figures and plots when they carry information (e.g. decision boundaries, loss curves).
@@ -47,8 +49,10 @@ SYSTEM = {
 You get the slides of one section of a lecture as a PDF. Summarize all of it.
 {_RULES}""",
     "exercise": f"""You write worked exercise notes in Markdown for a university wiki about machine learning.
-You get an exercise sheet or exam as a PDF, and its solution as a second PDF if one exists. Cover only the given pages.
-For every problem: a ### heading with the problem number and topic (page tag = pages of the problem in the first PDF),
+You get a few pages of an exercise sheet or exam as a PDF. It may be the official solution file, which restates the
+problems; a second PDF with the same pages of the problem sheet may follow. Cover exactly the problems (or sub-problems)
+that start on the pages you are told to cover, including their continuation on the following page.
+For every problem: a ### heading with the problem number and topic (page tag = its pages in the first PDF),
 the full problem statement (with all given data and formulas), which concepts it tests, and the solution:
 - If an official solution is given (the second PDF, or solutions inside the PDF itself), write every solution step
   and the final result under a bold line "**Official solution**".
@@ -93,7 +97,7 @@ def plan(docs: list[catalog.Document], force: bool = False) -> list[Pending]:
     for doc in raw.indexed(docs):
         done = (summaries().find_one({"_id": doc["_id"]}, {"sections": 1}) or {}).get("sections", {})
         todo = [s for s in _sections(doc)
-                if force or done.get(section_key(s), {}).get("status") != "ok"
+                if force or done.get(section_key(s), {}).get("status") not in FINAL
                 or done[section_key(s)].get("fingerprint") != fingerprint(doc, s, model)]
         out.append(Pending(doc, todo))
     return out
@@ -113,15 +117,19 @@ def _label(cat: catalog.Catalog, doc: dict) -> str:
     return f"{course.label} {doc['no']}" if doc["kind"] == "lecture" else f"{course.label} {doc['title']}"
 
 
-def _prompt(cat: catalog.Catalog, doc: dict, s: catalog.Section, excerpt: bool) -> str:
+def _prompt(cat: catalog.Catalog, doc: dict, s: catalog.Section, excerpt: int) -> str:
+    """excerpt = number of pages in the attached PDF (section pages + overlap)."""
     course = cat.courses[doc["course"]]
     kind = {"lecture": f"Lecture {doc['no']}: {doc['title']}", "exercise": f"Exercise / exam: {doc['title']}",
             "reading": f"Reading: {doc['title']}"}[doc["kind"]]
-    if excerpt:
-        where = f"The attached PDF is this section only ({s.end - s.start + 1} pages)."
+    n = s.end - s.start + 1
+    if doc["kind"] == "exercise":
+        extra = excerpt - n
+        where = (f"The attached PDF has {excerpt} pages. Cover the problems that start on its pages 1–{n}"
+                 + (f"; page {n + 1} is only there so a problem can finish, do not start problems on it." if extra else "."))
     else:
-        where = f"Cover PDF pages {s.start}–{s.end}."
-    solution = " The second PDF is the official solution." if doc.get("solution") else ""
+        where = f"The attached PDF is this section only ({n} pages)."
+    solution = (" The PDF is the official solution file." if doc.get("problem") else "")
     hints = ""
     boxes = catalog.section_boxes(cat, doc["pdf_path"], s.start, s.end)
     if boxes:
@@ -189,12 +197,15 @@ def _finish(doc: dict, cat: catalog.Catalog) -> str:
     model = llm.provider().model_id("summarize")
     saved = (summaries().find_one({"_id": doc["_id"]}, {"sections": 1}) or {}).get("sections", {})
     sections = _sections(doc)
-    ok = [saved[section_key(s)] for s in sections
-          if saved.get(section_key(s), {}).get("status") == "ok"
-          and saved[section_key(s)].get("fingerprint") == fingerprint(doc, s, model)]
-    status = "done" if len(ok) == len(sections) else "partial"
-    fields = {"status": status, "sections_done": len(ok), "sections_total": len(sections)}
-    if status == "done":
+    current = [saved[section_key(s)] for s in sections
+               if saved.get(section_key(s), {}).get("fingerprint") == fingerprint(doc, s, model)
+               and saved[section_key(s)].get("status") in FINAL]
+    ok = [x for x in current if x["status"] == "ok"]
+    status = ("done" if len(ok) == len(sections) else "incomplete" if len(current) == len(sections) and ok
+              else "partial")
+    fields = {"status": status, "sections_done": len(ok), "sections_total": len(sections),
+              "sections_failed": len(current) - len(ok)}
+    if status in ("done", "incomplete"):  # incomplete: some sections truncated / refused, see sections.*.error
         body = "\n\n".join(f"## {x['title']}\n\n{x['markdown']}" for x in ok)
         title = f"{_label(cat, doc)}: {doc['title']}" if doc["kind"] == "lecture" else _label(cat, doc)
         fields["markdown"] = f"# {title}\n\n{body}\n"
@@ -205,57 +216,71 @@ def _finish(doc: dict, cat: catalog.Catalog) -> str:
     return status
 
 
-def _worker(cat: catalog.Catalog):
-    p = llm.provider()
-    model = p.model_id("summarize")
+class Summarizer:
+    """Summarize single sections (thread-safe); used by the stage command and by flow.py (sections in parallel)."""
 
-    def call(doc: dict, s: catalog.Section, pdf_blocks: list[dict], excerpt: bool) -> list[dict]:
-        content = [*pdf_blocks, {"type": "text", "text": _prompt(cat, doc, s, excerpt)}]
-        text, _ = llm.call("summarize", f"{doc['_id']}#{section_key(s)}", "summarize",
-                           [SystemMessage(SYSTEM[doc["kind"]]), HumanMessage(content)])
-        blocks = parse_blocks(text, s.start - 1 if excerpt else 0, s.start, s.end)
-        course, link_doc = cat.courses[doc["course"]], _link_doc(doc)
+    def __init__(self, cat: catalog.Catalog):
+        self.cat, self.p = cat, llm.provider()
+        self.model = self.p.model_id("summarize")
+
+    def pdf(self, doc: dict) -> tuple[bytes, bytes | None]:
+        """(document PDF, problem sheet PDF if it lines up page by page with the solution file)."""
+        data = raw.get(doc["raw_key"])
+        prob = doc.get("problem")
+        aligned = raw.get(prob["raw_key"]) if prob and prob["pages"] == doc["pages"] else None
+        return data, aligned
+
+    def section(self, doc: dict, s: catalog.Section, data: bytes, problem: bytes | None = None) -> str:
+        """Summarize one section and save it. Returns its status (ok / truncated / refused / ...)."""
+        overlap = 1 if doc["kind"] == "exercise" and s.end < doc["pages"] else 0
+        label = _label(self.cat, doc)
+        try:
+            with ExitStack() as stack:
+                parts = list(stack.enter_context(self.p.pdf_parts(_pages_pdf(data, s.start, s.end + overlap), label)))
+                if problem is not None:
+                    parts += stack.enter_context(
+                        self.p.pdf_parts(_pages_pdf(problem, s.start, s.end + overlap), f"{label} problems"))
+                prompt = _prompt(self.cat, doc, s, s.end - s.start + 1 + overlap)
+                text, _ = llm.call("summarize", f"{doc['_id']}#{section_key(s)}", "summarize",
+                                   [SystemMessage(SYSTEM[doc["kind"]]),
+                                    HumanMessage([*parts, {"type": "text", "text": prompt}])])
+        except llm.ItemError as exc:
+            print(f"  {doc['_id']} §{s.index} {s.title}: {exc.status} ({exc})")
+            _save_section(doc, self.cat, s, self.model, status=exc.status, error=str(exc), markdown=None, blocks=[])
+            return exc.status
+        blocks = parse_blocks(text, s.start - 1, s.start, s.end)
+        course, link_doc = self.cat.courses[doc["course"]], _link_doc(doc)
         for blk in blocks:
             blk["slide_link"] = catalog.slide_link(course, link_doc, blk["start"], blk["end"])
-        return blocks
+        _save_section(doc, self.cat, s, self.model, status="ok", markdown=render_blocks(blocks), blocks=blocks,
+                      error=None)
+        untagged = sum(1 for b in blocks if not b["tagged"])
+        print(f"  {doc['_id']} §{s.index} {s.title} (pages {s.start}–{s.end}): {len(blocks)} blocks"
+              + (f", {untagged} without page tag" if untagged else ""))
+        return "ok"
 
-    def work_one(item: Pending, stop) -> None:
-        doc = item.doc
+    def start(self, doc: dict) -> None:
         summaries().update_one({"_id": doc["_id"]}, {"$set": {
             k: doc.get(k) for k in ("course", "kind", "no", "title", "pdf_path", "raw_key", "pages", "content_sha256")
         }}, upsert=True)
+
+    def finish(self, doc: dict) -> str:
+        return _finish(doc, self.cat)
+
+
+def _worker(cat: catalog.Catalog):
+    sm = Summarizer(cat)
+
+    def work_one(item: Pending, stop) -> None:
+        doc = item.doc
+        sm.start(doc)
         if item.sections:
-            data = raw.get(doc["raw_key"])
-            label = _label(cat, doc)
-            sol_pages = doc["solution"]["pages"] if doc.get("solution") else 0
-            # exercise sheets go whole (with their solution); everything else as the section's pages only
-            whole = doc["kind"] == "exercise" and doc["pages"] + sol_pages <= raw.MAX_PAGES_PER_CALL
-            with ExitStack() as stack:
-                sheet: list[dict] = []
-                if whole:
-                    sheet = list(stack.enter_context(p.pdf_parts(data, label)))
-                    if doc.get("solution"):
-                        sol = raw.get(doc["solution"]["raw_key"])
-                        sheet += stack.enter_context(p.pdf_parts(sol, f"{label} solution"))
-                for s in item.sections:
-                    if stop.is_set():
-                        break
-                    try:
-                        if whole:
-                            blocks = call(doc, s, sheet, excerpt=False)
-                        else:
-                            with p.pdf_parts(_pages_pdf(data, s.start, s.end), label) as part:
-                                blocks = call(doc, s, part, excerpt=True)
-                    except llm.ItemError as exc:
-                        print(f"  {doc['_id']} §{s.index} {s.title}: {exc.status} ({exc})")
-                        _save_section(doc, cat, s, model, status=exc.status, error=str(exc), markdown=None, blocks=[])
-                        continue
-                    _save_section(doc, cat, s, model, status="ok", markdown=render_blocks(blocks), blocks=blocks,
-                                  error=None)
-                    untagged = sum(1 for b in blocks if not b["tagged"])
-                    print(f"  {doc['_id']} §{s.index} {s.title} (pages {s.start}–{s.end}): {len(blocks)} blocks"
-                          + (f", {untagged} without page tag" if untagged else ""))
-        print(f"  {doc['_id']}: {_finish(doc, cat)}")
+            data, problem = sm.pdf(doc)
+            for s in item.sections:
+                if stop.is_set():
+                    break
+                sm.section(doc, s, data, problem)
+        print(f"  {doc['_id']}: {sm.finish(doc)}")
 
     return work_one
 

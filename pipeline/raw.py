@@ -4,7 +4,9 @@ Users upload into the `queue` bucket ({course}/{lecture|exercise|reading}/…pdf
 stored under the same key in the `raw` bucket (the done mirror), metadata sha256 + pages + kind.
 `documents` (one per lecture / exercise / reading document) is what the later stages read, never the input folders:
     {_id: "ml/2.1" | "ml/exercise/exam-2019", course, kind, no, title, pdf_path, pdf_rel, raw_key, sha256, pages,
-     solution: {raw_key, sha256, pages, pdf_path} | null, content_sha256, sections: [{index, title, start, end}], box_ids}
+     problem: {raw_key, sha256, pages, pdf_path} | null, content_sha256, sections: [{index, title, start, end}], box_ids}
+An exercise with a solution file is indexed by its solution file (it restates the problems, checked on all ML / I2DL
+exams); `problem` points to the problem sheet, which is stored in the raw bucket too.
 """
 
 import hashlib
@@ -24,7 +26,9 @@ from . import catalog, config
 
 logging.getLogger("pypdf").setLevel(logging.ERROR)  # lecture PDFs trigger many harmless parser warnings
 
-MAX_PAGES_PER_CALL = 100  # Claude on Bedrock: PDF pages per request (problem + solution together)
+MAX_PAGES_PER_CALL = 100  # Claude on Bedrock: PDF pages per request
+READING_CHUNK = 20  # pages per reading call
+EXERCISE_CHUNK = 4  # pages per exercise call: full worked solutions are long, one call per exam would hit max_tokens
 
 
 @cache
@@ -96,9 +100,11 @@ def sections_for(doc: catalog.Document, course: catalog.Course, reader: PdfReade
     pages = len(reader.pages)
     if doc.kind == "lecture" and doc.sections:
         return catalog.with_ranges(doc, pages, course.skip_pages.get(doc.pdf_rel))
-    if doc.kind == "exercise":  # a whole sheet / exam in one call, split only if it is very long
-        return catalog.outline_sections(doc.title, pages, outline(reader), single_max=MAX_PAGES_PER_CALL, max_pages=40)
-    return catalog.outline_sections(doc.title, pages, outline(reader))
+    if doc.kind == "exercise":  # fixed chunks of <= 4 pages, summarized in parallel; exam bookmarks are per
+        # sub-question (1-2 pages), the prompt assigns each problem to the chunk where it starts instead
+        return catalog.outline_sections(doc.title, pages, [], single_max=EXERCISE_CHUNK + 1, max_pages=EXERCISE_CHUNK)
+    # reading: outline chapters, at most READING_CHUNK pages (a 40-page chapter summary hit max_tokens)
+    return catalog.outline_sections(doc.title, pages, outline(reader), single_max=READING_CHUNK, max_pages=READING_CHUNK)
 
 
 def _sha(data: bytes) -> str:
@@ -110,29 +116,24 @@ def store(doc: catalog.Document, cat: catalog.Catalog, data: bytes, sol_data: by
     course = cat.courses[doc.course]
     reader = PdfReader(BytesIO(data))
     pages, sha = len(reader.pages), _sha(data)
-    solution = None
-    if sol_data is not None:
-        sol_pages = len(PdfReader(BytesIO(sol_data)).pages)
-        if pages + sol_pages > MAX_PAGES_PER_CALL:  # too long for one request: the solution repeats the questions
-            print(f"  {doc.id}: problem + solution > {MAX_PAGES_PER_CALL} pages, using only the solution file")
-            _put(doc.raw_key, data, sha, pages, doc)  # keep the problem file in the mirror anyway
-            doc.pdf_rel, doc.raw_key = doc.solution_rel, doc.solution_raw_key
-            doc.solution_rel = doc.solution_raw_key = None
-            data, reader, pages, sha = sol_data, PdfReader(BytesIO(sol_data)), sol_pages, _sha(sol_data)
-        else:
-            solution = {"raw_key": doc.solution_raw_key, "sha256": _sha(sol_data), "pages": sol_pages,
-                        "pdf_path": cat.path(doc, doc.solution_rel)}
-            _put(doc.solution_raw_key, sol_data, solution["sha256"], sol_pages, doc)
-    changed = _put(doc.raw_key, data, sha, pages, doc)
+    problem = None
+    if sol_data is not None:  # the solution file restates the problems: it becomes the document
+        changed_problem = _put(doc.raw_key, data, sha, pages, doc)
+        problem = {"raw_key": doc.raw_key, "sha256": sha, "pages": pages, "pdf_path": cat.path(doc)}
+        doc.pdf_rel, doc.raw_key = doc.solution_rel, doc.solution_raw_key
+        doc.solution_rel = doc.solution_raw_key = None
+        data, reader = sol_data, PdfReader(BytesIO(sol_data))
+        pages, sha = len(reader.pages), _sha(sol_data)
+    changed = _put(doc.raw_key, data, sha, pages, doc) or (problem is not None and changed_problem)
     sections = sections_for(doc, course, reader)
     documents().update_one({"_id": doc.id}, {"$set": {
         "course": doc.course, "kind": doc.kind, "no": doc.no, "title": doc.title, "pdf_path": cat.path(doc),
-        "pdf_rel": doc.pdf_rel, "raw_key": doc.raw_key, "sha256": sha, "pages": pages, "solution": solution,
-        "content_sha256": _sha(f"{sha}|{solution['sha256'] if solution else ''}".encode()),
+        "pdf_rel": doc.pdf_rel, "raw_key": doc.raw_key, "sha256": sha, "pages": pages, "solution": None,
+        "problem": problem, "content_sha256": _sha(f"{sha}|{problem['sha256'] if problem else ''}".encode()),
         "sections": [{"index": s.index, "title": s.title, "start": s.start, "end": s.end} for s in sections],
         "box_ids": doc.box_ids, "updated_at": datetime.now(UTC),
     }}, upsert=True)
-    extra = f" + solution ({solution['pages']} p.)" if solution else ""
+    extra = f" (solution file; problem sheet {problem['pages']} p.)" if problem else ""
     status = "stored" if changed else "unchanged"
     print(f"  {status} {doc.id}: {pages} pages{extra}, {len(sections)} sections")
     return status

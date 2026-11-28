@@ -30,8 +30,9 @@ S3_ENDPOINT = _env("S3_ENDPOINT", "http://localhost:3900")
 QUEUE_BUCKET = _env("QUEUE_BUCKET", "queue")  # uploads: {course}/{lecture|exercise|reading}/…pdf
 S3_BUCKET = _env("S3_BUCKET", "raw")  # done mirror of the queue (same keys)
 REPORTS_BUCKET = _env("REPORTS_BUCKET", "reports")  # lecture statistics: {course}/{lecture}.json / .md
-QUEUE_SETTLE_SECONDS = int(_env("QUEUE_SETTLE_SECONDS", "60"))  # ingest files only after they stopped changing
-WATCH_INTERVAL = int(_env("WATCH_INTERVAL", "30"))
+QUEUE_SETTLE_SECONDS = int(_env("QUEUE_SETTLE_SECONDS", "0"))  # extra minimum age of a queue file before ingest
+WATCH_INTERVAL = float(_env("WATCH_INTERVAL", "2"))  # seconds between queue polls (a listing costs ~10 ms)
+PARALLEL_CALLS = int(_env("PARALLEL_CALLS", "16"))  # LLM calls in flight (all documents together)
 
 # (2) Summary DB
 MONGO_URI = _env("MONGO_URI", "mongodb://localhost:27017")
