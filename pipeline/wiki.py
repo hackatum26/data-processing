@@ -7,9 +7,10 @@
 Page ids: "concept/{concept id}", "course/{course id}", "lecture/{document id}" (also exercise / reading documents),
 "glossary".
 
-Concept pages are written by the page-writer agent (LLM, text): it gets the current page and the new summary blocks
-of this document that cover the concept (with their slide links) and returns the merged page — material from other
-documents stays, new material is merged in, nothing is duplicated. Only concepts the document covers as primary (and
+Concept pages are written by the page-writer agent (LLM, structured): it gets the current page and the new summary
+blocks of this document that cover the concept (with their slide links) and returns only the additions (definition
+if new, new key points per ### topic); the code merges them into the stored topics and renders the page, so material
+from other documents always stays and the output stays short. Only concepts the document covers as primary (and
 its new concepts) are rewritten; upper levels (field / area) and concepts without new material get a generated page
 (children, sections that cover them). Course, document and glossary pages are generated (no LLM).
 """
@@ -20,28 +21,26 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime
 
 from langchain_core.messages import HumanMessage, SystemMessage
+from pydantic import BaseModel, ConfigDict
 
 from . import catalog, llm, raw
 from .graph_seed import q
 from .summarize import summaries
 
-PROMPT_VERSION = "2026-11-28.1"
+PROMPT_VERSION = "2026-11-28.2"
 MAX_BLOCK_CHARS = 30000  # new material per page and call
 _page_locks: dict[str, threading.Lock] = defaultdict(threading.Lock)
 
-WRITER_SYSTEM = """You write and update one concept page of a university course wiki in Markdown. The wiki is
-built only from the uploaded course material; every statement must come from the given material or the current page.
-Page layout:
-  # <label>
-  <definition: 1-3 sentences>
-  ## Key points
-  ### <topic>            (one per aspect: intuition, definition / formula, algorithm, properties, pitfalls, examples)
-  <short paragraphs, LaTeX in $...$ / $$...$$; end each paragraph with the slide link(s) it comes from>
-  ## Related
-  - <related concept labels from the given list, as plain text>
-Rules: keep every point of the current page (with its slide links) unless the new material corrects it; merge the new
-material into the fitting ### topics or add topics; never repeat the same point twice; keep slide links exactly as
-given (Markdown links); no material, slide links or concepts that are not given. Output only the page."""
+WRITER_SYSTEM = """You add new material to one concept page of a university course wiki. The wiki is built only
+from the uploaded course material; every statement must come from the given material.
+The page has a definition and key points grouped under ### topics (intuition, definition / formula, algorithm,
+properties, pitfalls, examples, ...). You get the current page and new material from one document. Return only what
+is new:
+- definition: 1-3 sentences if the page has none yet or the new material defines the concept more precisely; else "".
+- add: new key points. topic = the exact heading of an existing ### topic where it fits, or a new short heading.
+  markdown = short paragraphs, LaTeX in $...$ / $$...$$, each paragraph ending with the slide link(s) it comes from
+  (copy them exactly). Only what the page does not already say; nothing already there in other words. Only material
+  about this concept. Empty list if the document adds nothing new."""
 
 
 def pages():
@@ -133,8 +132,58 @@ def material(doc: dict, section_ids: set[str]) -> str:
     return "\n\n".join(out)[:MAX_BLOCK_CHARS]
 
 
+class Addition(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    topic: str
+    markdown: str
+
+
+class PageUpdate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    definition: str
+    add: list[Addition]
+
+
+def parse_topics(markdown: str) -> list[dict]:
+    """### topics of the '## Key points' part of a page -> [{heading, markdown}]."""
+    body = markdown.split("## Key points", 1)[1] if "## Key points" in markdown else ""
+    body = body.split("\n## ", 1)[0]
+    topics = []
+    for part in body.split("\n### ")[1:]:
+        head, _, text = part.partition("\n")
+        topics.append({"heading": head.strip(), "markdown": text.strip()})
+    return topics
+
+
+def merge_topics(topics: list[dict], additions: list[dict]) -> list[dict]:
+    """Append each addition to the topic with the same (normalized) heading, or as a new topic at the end."""
+    out = [dict(t) for t in topics]
+    for a in additions:
+        text = a["markdown"].strip()
+        if not text:
+            continue
+        t = next((t for t in out if catalog.term_key(t["heading"]) == catalog.term_key(a["topic"])), None)
+        if t:
+            t["markdown"] = f"{t['markdown']}\n\n{text}".strip()
+        else:
+            out.append({"heading": a["topic"].strip() or "Notes", "markdown": text})
+    return out
+
+
+def render_concept(info: dict, definition: str, topics: list[dict]) -> str:
+    out = [f"# {info['label']}", "", definition or info.get("definition") or ""]
+    if topics:
+        out += ["", "## Key points"]
+        for t in topics:
+            out += ["", f"### {t['heading']}", "", t["markdown"]]
+    if related := related_section(info):
+        out += ["", "## Related", "", related]
+    return "\n".join(out).strip() + "\n"
+
+
 def write_concept(cid: str, doc: dict, section_ids: set[str]) -> str | None:
-    """Page-writer agent for one concept page. Returns "created" / "updated" / None."""
+    """Page-writer agent for one concept page: it returns only the additions, the code merges and renders the page.
+    Returns "created" / "updated" / None."""
     info = concept_info(cid)
     if not info:
         return None
@@ -142,27 +191,29 @@ def write_concept(cid: str, doc: dict, section_ids: set[str]) -> str | None:
     page_id = f"concept/{cid}"
     with _page_locks[page_id]:
         old = pages().find_one({"_id": page_id}) or {}
-        if not new:
-            md = generated_concept_page(cid, info) if not old.get("written") else old["markdown"]
-            written = bool(old.get("written"))
-        else:
-            related = ", ".join(sorted({x["label"] for x in info["uses"] + info["used_by"] + info["children"]}))
-            prompt = (f"Concept: {info['label']} (level: {info['level']}). Definition in the graph: "
-                      f"{info.get('definition') or '-'}\nPath: "
-                      f"{' > '.join(x['label'] for x in breadcrumb(cid))}\nRelated concepts: {related or 'none'}\n\n"
-                      f"Current page:\n{old['markdown'] if old.get('written') else '(none yet)'}\n\n"
+        topics = old.get("topics") if "topics" in old else parse_topics(old.get("markdown") or "") if old.get(
+            "written") else []
+        definition = old.get("definition") or ""
+        if new:
+            current = render_concept(info, definition, topics) if old.get("written") else "(no page yet)"
+            prompt = (f"Concept: {info['label']} (level: {info['level']}), path: "
+                      f"{' > '.join(x['label'] for x in breadcrumb(cid))}\n\nCurrent page:\n{current}\n\n"
                       f"New material from {doc['title']} ({doc['_id']}):\n{new}")
             try:
-                md, _ = llm.call("wiki", f"{page_id}@{doc['_id']}", "summarize",
-                                 [SystemMessage(WRITER_SYSTEM), HumanMessage(prompt)])
+                res, _ = llm.call_structured("wiki", f"{page_id}@{doc['_id']}", "summarize", PageUpdate,
+                                             [SystemMessage(WRITER_SYSTEM), HumanMessage(prompt)], max_tokens=8000)
             except llm.ItemError as exc:
                 print(f"  wiki {page_id}: {exc.status} ({exc})")
                 return None
-            md, written = md.strip() + "\n", True
+            definition = res.definition.strip() or definition
+            topics = merge_topics(topics, [a.model_dump() for a in res.add])
+        written = bool(topics) or bool(old.get("written"))
+        md = render_concept(info, definition, topics) if written else generated_concept_page(cid, info)
         sources = sorted({s["id"] for s in info["sections"]})
         changed = save(page_id, "concept", info["label"], md, doc["_id"], breadcrumb=breadcrumb(cid),
                        sources=sources, links=[f"concept/{x['id']}" for x in info["children"] + info["uses"]],
-                       level=info["level"], written=written, prompt_version=PROMPT_VERSION)
+                       level=info["level"], written=written, definition=definition, topics=topics,
+                       prompt_version=PROMPT_VERSION)
     if not changed:
         return None
     return "updated" if old else "created"
@@ -193,6 +244,15 @@ def document_page(doc_id: str, cat: catalog.Catalog) -> None:
     course = cat.courses[doc["course"]]
     kind = {"lecture": f"Lecture {doc.get('no')}", "exercise": "Exercise", "reading": "Reading"}[doc["kind"]]
     out = [f"# {course.label} {kind}: {doc['title']}", "", f"Course: [{course.title}](course/{course.id})", ""]
+    meta = raw.documents().find_one({"_id": doc_id}, {"lecture": 1}) or {}
+    if meta.get("lecture"):
+        lec = raw.documents().find_one({"_id": meta["lecture"]}, {"no": 1, "title": 1})
+        if lec:
+            out += [f"Lecture: [{lec['no']}. {lec['title']}](lecture/{lec['_id']})", ""]
+    material = list(raw.documents().find({"lecture": doc_id}, {"kind": 1, "title": 1})) if doc["kind"] == "lecture" else []
+    if material:
+        out += ["## Exercises and reading", "", *[f"- {'Exercise' if m['kind'] == 'exercise' else 'Reading'}: "
+                                                   f"[{m['title']}](lecture/{m['_id']})" for m in material], ""]
     for key, sec in sorted((doc.get("sections") or {}).items()):
         if sec.get("status") != "ok":
             continue
@@ -207,13 +267,19 @@ def document_page(doc_id: str, cat: catalog.Catalog) -> None:
 
 def course_page(course_id: str, cat: catalog.Catalog, by: str) -> None:
     course = cat.courses[course_id]
-    docs = list(raw.documents().find({"course": course_id}, {"kind": 1, "no": 1, "title": 1, "sections": 1}))
+    docs = list(raw.documents().find({"course": course_id},
+                                     {"kind": 1, "no": 1, "title": 1, "sections": 1, "lecture": 1}))
+    material: dict[str, list[dict]] = defaultdict(list)
+    for d in docs:
+        if d.get("lecture"):
+            material[d["lecture"]].append(d)
     field = q("MATCH (:Course {id: $c})-[:IN_FIELD]->(f:Concept) RETURN f.id AS id, f.label AS label", c=course_id)
     out = [f"# {course.title} ({course.label})", ""]
     if field:
         out += [f"Field: [{field[0]['label']}](concept/{field[0]['id']})", ""]
-    for kind, head in (("lecture", "Lectures"), ("exercise", "Exercises"), ("reading", "Additional reading")):
-        rows = [d for d in docs if d["kind"] == kind]
+    for kind, head in (("lecture", "Lectures"), ("exercise", "Exercises (whole course)"),
+                       ("reading", "Additional reading (whole course)")):
+        rows = [d for d in docs if d["kind"] == kind and not d.get("lecture")]
         if not rows:
             continue
         out += [f"## {head}", ""]
@@ -221,6 +287,8 @@ def course_page(course_id: str, cat: catalog.Catalog, by: str) -> None:
             name = f"{d['no']}. {d['title']}" if kind == "lecture" else d["title"]
             secs = "; ".join(s["title"] for s in d.get("sections") or []) if kind == "lecture" else ""
             out.append(f"- [{name}](lecture/{d['_id']})" + (f" — {secs}" if secs else ""))
+            for m in material.get(d["_id"], []):
+                out.append(f"  - {'Exercise' if m['kind'] == 'exercise' else 'Reading'}: [{m['title']}](lecture/{m['_id']})")
         out.append("")
     save(f"course/{course_id}", "course", course.title, "\n".join(out).strip() + "\n", by, course=course_id,
          links=[f"lecture/{d['_id']}" for d in docs])

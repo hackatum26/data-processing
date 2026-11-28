@@ -6,17 +6,22 @@ external wiki, concept tree or glossary is used.
 1. **Base wiki:** the material in `mock-data/` (ML, I2DL, Datenbanksysteme, as listed in `base.toml`) is uploaded
    once with `python -m pipeline base`. The worker builds the base wiki from it: courses, lecture sections, summaries,
    the concept hierarchy, glossary, wiki pages and lecture statistics. These are the wiki's courses.
-2. **Adding material:** a professor picks an existing course by its id (`ml`, `i2dl`, `dbs`; `python -m pipeline
-   courses`) and uploads one new lecture, exercise (sheet + solution) or additional reading (book chapter, related
-   publication) to `queue/{course id}/{lecture|exercise|reading}/…pdf`. The worker adds it to that course: its
-   sections and summaries, its concepts placed into the existing hierarchy, the concept pages it teaches updated, the
-   course page regenerated.
+2. **Adding a lecture:** a professor picks an existing course by its id (`ml`, `i2dl`, `dbs`; `python -m pipeline
+   courses`) and uploads one lecture through three upload sections: **lecture** (slides), **exercise / exam** (sheet +
+   solution, optional) and **additional reading** (book chapter, related publication, optional). The exercise and
+   reading belong to that lecture. The worker adds everything to that course: sections and summaries, lecture
+   statistics for the slides, concepts placed into the existing hierarchy, the concept pages it teaches updated, the
+   lecture and course pages regenerated.
+
+Both are **the same pipeline**: one worker, one per-document flow. They differ only in who puts files into the queue
+(`base` all of mock-data at once, a professor one lecture at a time); every document is added to whatever wiki
+exists at that moment.
 
 ```
- base material (mock-data, base.toml)          professor: one lecture / exercise / reading for course id X
+ base material (mock-data, base.toml)          professor: lecture + exercise/exam + reading for course id X
                  └───────────────┬──────────────────────┘
                                  ▼
-             Garage bucket queue/{course id}/{lecture|exercise|reading}/…pdf
+             Garage bucket queue/{course id}/lecture/…pdf, exercise/{lecture no}/…pdf, reading/{lecture no}/…pdf
                                  │ ingest (no LLM; unknown course id → queue/_rejected/)
                                  ▼
  (1) Raw DB   Garage raw/ (same key) + MongoDB documents, courses
@@ -35,12 +40,14 @@ external wiki, concept tree or glossary is used.
         │                wiki pages: concept pages (page writer) + generated pages ──────── Bedrock
         │                        ▼
         │                 MongoDB wiki_pages (+ wiki_history)
+        │                        ▼
+        │                eval: checks of this document (no LLM) ─► MongoDB eval_runs + jobs
         ▼
  MongoDB lecture_stats + Garage reports/{course}/{no}.json/.md
 ```
 
 The **worker** (`docker compose up -d worker`, command `watch`) polls the queue every 2 s and runs each new document
-through all stages at once (`pipeline/flow.py`). Progress events go to MongoDB `jobs`, which `demo` prints as a
+through all stages at once (`pipeline/flow.py`). Progress events go to MongoDB `jobs`, which `upload` prints as a
 timeline and a frontend can poll.
 
 ## Infrastructure (Docker Compose)
@@ -50,19 +57,28 @@ timeline and a frontend can poll.
 | **Garage** v2.6.0 | Raw DB, S3-compatible object storage | Port 3900 (S3 API), path-style, buckets `queue` (uploads), `raw` (done mirror), `reports` (lecture statistics). `docker/garage/init.sh` sets the node layout, imports the S3 key from `.env` and creates the buckets. |
 | **MongoDB** 8.0 | Summary DB, wiki pages, metadata | Database `wiki`: `courses`, `documents`, `summaries`, `wiki_pages`, `wiki_history`, `lecture_stats`, `jobs`, `runs`, `eval_runs` |
 | **Neo4j** 2026.10 | Graph DB | Bolt 7687, browser at http://localhost:7474 |
-| **worker** / **pipeline** | Python 3.13 + uv + LangChain | `worker` = long-running `watch`; `pipeline` = one-off commands. `mock-data/` is mounted read-only (base material, demo uploads). Secrets come from `.env` and are never baked into the image. |
+| **worker** / **pipeline** | Python 3.13 + uv + LangChain | `worker` = long-running `watch`; `pipeline` = one-off commands. `mock-data/` is mounted read-only (base material, `upload`). Secrets come from `.env` and are never baked into the image. |
 
 ## Courses and the queue layout
 
 - The base courses are registered from `base.toml` (id, folder in `mock-data/`, globs per kind) in MongoDB
   `courses` `{_id, folder, title, label}`. The structure agent names each course from its first lecture (title as on
   the slides, short label for slide links like "ML 2.1" or "DBS 3").
-- Uploads go to `queue/{course id}/{kind}/…pdf` (`lectures` / `exercises` are accepted too). Files for an unknown
-  course id are moved to `queue/_rejected/…` with a `jobs` event (`status: rejected`).
+- The three upload sections map to three folders (`lectures` / `exercises` are accepted too):
+
+  | Upload section | Queue key | Document |
+  |---|---|---|
+  | lecture | `queue/ml/lecture/2.1_kNN.pdf` | `ml/2.1` (lecture statistics run on it) |
+  | exercise / exam | `queue/ml/exercise/2.1/sheet.pdf` (+ `sheet_solution.pdf`) | `ml/exercise/2-1-sheet`, belongs to `ml/2.1` |
+  | additional reading | `queue/ml/reading/2.1/bishop_ch2.pdf` | `ml/reading/2-1-bishop-ch2`, belongs to `ml/2.1` |
+
+  The `{lecture no}/` folder is set by the client (frontend, `upload`); material without it belongs to the whole
+  course (e.g. the base's old exams). Files for an unknown course id are moved to `queue/_rejected/…` with a `jobs`
+  event (`status: rejected`).
 - **lecture:** the number comes from the file name (`2.1_kNN.pdf` → 2.1, `2.Linear.pdf` → 2, `dbs1_03.pdf` → 3);
   document id `{course}/{no}`.
-- **exercise:** sheets, old or mock exams; each is paired with its solution file by name (also when the solution is
-  uploaded later). Id `{course}/exercise/{slug}`. Cut into 4-page chunks of the solution file.
+- **exercise:** sheets, old or mock exams; each is paired with its solution file by name within the same lecture
+  folder (also when the solution is uploaded later). Cut into 4-page chunks of the solution file.
 - **reading:** books, book chapters, notes, publications; split by the PDF outline into parts of at most 20 pages.
 
 ## (1) Raw DB: ingest, no LLM
@@ -102,6 +118,7 @@ blocks: [{heading, start, end, slide_link, markdown}], fingerprint, model, …}}
 (:Concept)-[:USES {doc}]->(:Concept)
 (:Term {key, name, aliases, definition})-[:DEFINED_IN {doc}]->(:Section),  (:Term)-[:ABOUT]->(:Concept)
 (:Course {id, title, label})-[:HAS_DOCUMENT]->(:Document:Lecture|Exercise|Reading)-[:HAS_SECTION]->(:Section)
+(:Lecture)-[:HAS_MATERIAL]->(:Exercise|Reading)
 (:Course)-[:IN_FIELD]->(:Concept {level: 'field'})
 ```
 
@@ -146,7 +163,10 @@ lecture is rated once.
 
 ## eval (no LLM)
 
-`python -m pipeline eval`: summary checks (math delimiters, empty sections, page tags and ranges, duplicate headings),
+Runs automatically as the last step of every uploaded document (`evaluate.document_checks`): its summary checks,
+its sections without concepts, its missing pages and the global graph checks (a new upload must not break the single
+root). Result in `eval_runs` (`scope: "document"`) and as a `jobs` event (`ok`, or `warning` with the first issues),
+shown in the `upload` timeline. `python -m pipeline eval` runs the same for all documents: summary checks (math delimiters, empty sections, page tags and ranges, duplicate headings),
 graph checks (one root, no duplicate labels, levels decrease downwards, every section covers a concept) and page
 checks (every taught concept and every document has a page). Stored in `eval_runs`.
 
@@ -169,19 +189,21 @@ checks (every taught concept and every document has a page). Stored in `eval_run
   keeps ingesting and pauses the LLM work; after updating `.env`, `docker compose up -d worker` continues.
 - Every LLM call is logged in `runs` (tokens, latency, status); prompts, answers and keys are never stored.
 
-## Demo: add one lecture to an existing course
+## Upload: add one lecture to an existing course
+
+`upload` does what the frontend will do later: it takes the files of the three upload sections, checks the course id,
+puts them into the queue like any client would and prints the worker's progress. It processes nothing itself.
 
 ```bash
 docker compose up -d worker
 docker compose run --rm pipeline courses
-docker compose run --rm pipeline demo "I2DL/Lectures/2.Linear.pdf" --course i2dl
-docker compose run --rm pipeline demo paper.pdf --course ml --kind reading
-docker compose run --rm pipeline demo sheet.pdf --solution solution.pdf --course dbs --kind exercise
+docker compose run --rm pipeline upload "Maschinelles Lernen (TUM)/Lectures/2.1_kNN.pdf" --course ml \
+    --exercise sheet_02.pdf --solution sheet_02_solution.pdf --reading bishop_ch2.pdf
+docker compose run --rm pipeline upload --course ml --lecture 2.1 --reading paper.pdf   # more material later
 ```
 
-`demo` checks the course id, uploads the file(s) to `queue/{course}/{kind}/` like any client would and prints the
-worker's timeline from `jobs`: ingest, structure (sections), each section summary, stats, concepts (new concepts,
-new upper levels), wiki pages created / updated, then where to look (Compass, `reports/`, Neo4j).
+The timeline comes from `jobs`: ingest, structure (sections), each section summary, stats, concepts (new concepts,
+new upper levels), wiki pages created / updated, eval checks, then where to look (Compass, `reports/`, Neo4j).
 
 ## Worth knowing
 

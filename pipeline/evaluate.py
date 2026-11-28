@@ -79,6 +79,26 @@ def page_checks() -> list[str]:
     return problems
 
 
+def document_checks(doc_id: str) -> dict:
+    """Checks for one document, run by the worker after its wiki pages: its summaries, its part of the graph and
+    its pages, plus the global graph checks (a new upload can break the single root). Stored in `eval_runs`."""
+    doc = summaries().find_one({"_id": doc_id}) or {}
+    summary = checks(doc) if doc else ["no summary"]
+    graph = [f"§{r['s'].split('#')[-1]}: section covers no concept" for r in q(
+        """MATCH (:Document {id: $d})-[:HAS_SECTION]->(s:Section) WHERE NOT (s)-[:COVERS]->() RETURN s.id AS s""",
+        d=doc_id)]
+    graph += [p for p in graph_checks() if "sections without concepts" not in p]
+    have = {p["_id"] for p in pages().find({}, {"_id": 1})}
+    page = [f"lecture/{doc_id}: no page"] if f"lecture/{doc_id}" not in have else []
+    page += [f"concept/{r['id']}: no page" for r in q(
+        """MATCH (:Document {id: $d})-[:HAS_SECTION]->(:Section)-[:COVERS {role: 'primary'}]->(c:Concept)
+           RETURN DISTINCT c.id AS id""", d=doc_id) if f"concept/{r['id']}" not in have]
+    res = {"doc": doc_id, "checks": summary, "graph": graph, "pages": page,
+           "issues": len(summary) + len(graph) + len(page)}
+    runs.db()["eval_runs"].insert_one({"run_id": runs.RUN_ID, "at": datetime.now(UTC), "scope": "document", **res})
+    return res
+
+
 def run(docs: list[catalog.Document], cat: catalog.Catalog) -> None:
     results = []
     for d in docs:

@@ -2,7 +2,7 @@
 
     ingest ─ graph skeleton ─┬─ stats audit + notes (lectures only) ──────────────────────────────────┐
                              └─ structure (lectures: title + sections) ─┬─ summary §1 ─┐              │
-                                                                        ├─ summary §2 ─┼─ concepts ─ wiki pages ┴─ done
+                                                                        ├─ summary §2 ─┼─ concepts ─ wiki pages ┴─ eval ─ done
                                                                         └─ summary §n ─┘  (+ root agent)
 
 LLM latency is dominated by output length (~250 tokens/s), not by the number of calls, so a document finishes in about
@@ -10,7 +10,7 @@ the time of its slowest chain instead of the sum of all its calls. All LLM calls
 pool (PARALLEL_CALLS); Bedrock throttling is retried by botocore. Every step reuses the stage modules (same prompts,
 same fingerprints), so a rerun skips finished work.
 
-Progress goes to MongoDB `jobs` (one event per step: {doc, stage, section, status, text, at}), which the demo command
+Progress goes to MongoDB `jobs` (one event per step: {doc, stage, section, status, text, at}), which the upload command
 prints as a timeline and a frontend can poll.
 """
 
@@ -25,6 +25,7 @@ from pymongo import MongoClient
 from . import (
     catalog,
     config,
+    evaluate,
     graph_seed,
     lecture_stats,
     llm,
@@ -139,6 +140,7 @@ class Flow:
         if stats_job:
             stats_job.result()
         if not self.stop.is_set():
+            self._guard(d.id, "eval", self._eval, d.id)
             event(d.id, "done", "ok", "all results stored")
 
     def _structure(self, doc: dict) -> bool:
@@ -185,6 +187,13 @@ class Flow:
               + (f"; new upper levels: {', '.join(r['roots'])}" if r["roots"] else ""),
               new=r["new"], roots=r["roots"])
         return r
+
+    def _eval(self, doc_id: str) -> None:
+        r = evaluate.document_checks(doc_id)
+        first = (r["checks"] + r["graph"] + r["pages"])[:3]
+        event(doc_id, "eval", "ok" if not r["issues"] else "warning",
+              f"{len(r['checks'])} summary, {len(r['graph'])} graph, {len(r['pages'])} page issues"
+              + (f": {'; '.join(first)}" if first else ""), issues=r["issues"])
 
     def _wiki(self, doc_id: str, result: dict | None) -> None:
         event(doc_id, "wiki", "running", "updating the wiki pages")

@@ -3,7 +3,8 @@
     watch          worker: ingest the queue bucket and process everything pending, every WATCH_INTERVAL seconds
     base           upload the wiki's base material (mock-data, see base.toml) into the queue; the worker builds it
     courses        list the wiki's courses (ids for uploads)
-    demo PDF       upload one lecture / exercise / reading to an existing course and print the worker's timeline
+    upload PDF     add one lecture (+ its exercises / reading) to an existing course, like the frontend will;
+                   prints the worker's timeline
     ingest         (1) Raw DB: queue bucket -> raw bucket (done mirror) + `documents` index in MongoDB  (no LLM)
     structure      (1) lecture title + main sections from the slides -> `documents`                   (LLM)
     summarize      (2) Summary DB: section summaries -> MongoDB `summaries`                            (LLM)
@@ -33,11 +34,13 @@ TOKENS_PER_PAGE = 1750  # Phase 0: 34-page PDF ~ 59k input tokens
 def parse_args(argv=None):
     ap = argparse.ArgumentParser(prog="pipeline", description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
     ap.add_argument("command", nargs="?", default="all",
-                    choices=[*STAGES, "all", "eval", "base", "courses", "watch", "demo"])
-    ap.add_argument("path", nargs="?", help="demo: PDF (path under mock-data or absolute)")
-    ap.add_argument("--course", help="demo: id of an existing course (see `courses`)")
-    ap.add_argument("--kind", default="lecture", choices=catalog.KINDS, help="demo: kind of material (default: %(default)s)")
-    ap.add_argument("--solution", help="demo, exercise: the solution PDF to the uploaded sheet")
+                    choices=[*STAGES, "all", "eval", "base", "courses", "watch", "upload"])
+    ap.add_argument("path", nargs="?", help="upload: the lecture PDF (path under mock-data or absolute)")
+    ap.add_argument("--course", help="upload: id of an existing course (see `courses`)")
+    ap.add_argument("--lecture", help="upload: number of an existing lecture to add material to (default: from the PDF)")
+    ap.add_argument("--exercise", action="append", default=[], help="upload: exercise sheet / exam of this lecture")
+    ap.add_argument("--solution", action="append", default=[], help="upload: solution file of an exercise")
+    ap.add_argument("--reading", action="append", default=[], help="upload: book chapter / publication for this lecture")
     ap.add_argument("--reindex", action="store_true", help="ingest: rebuild the documents index from the raw bucket")
     ap.add_argument("--courses", default="all", help="course ids, e.g. ml,i2dl, or 'all' (default: %(default)s)")
     ap.add_argument("--kinds", default="all", help="lecture,exercise,reading or 'all' (default: %(default)s)")
@@ -186,12 +189,13 @@ def main(argv=None) -> int:
         args.courses = args.kinds = "all"
         args.concurrency = max(args.concurrency, 8)
         return watch(cat, args)
-    if args.command == "demo":
-        from . import demo
+    if args.command == "upload":
+        from . import upload
 
-        if not args.path or not args.course:
-            raise SystemExit("demo needs a PDF and --course, e.g. demo 'I2DL/Lectures/2.Linear.pdf' --course i2dl")
-        return demo.run(cat, args.path, args.course, args.kind, args.solution)
+        if not args.course or not (args.path or args.lecture):
+            raise SystemExit("upload needs --course and a lecture PDF (or --lecture NO), e.g. "
+                             "upload 'I2DL/Lectures/2.Linear.pdf' --course i2dl")
+        return upload.run(cat, args.course, args.path, args.lecture, args.exercise, args.solution, args.reading)
     if args.command == "eval":
         from . import evaluate
 

@@ -288,6 +288,7 @@ def test_root_agent_only_with_several_top_nodes():
 
     assert not needs_root([]) and not needs_root([{"id": "machine-learning"}])
     assert needs_root([{"id": "machine-learning"}, {"id": "databases"}])
+    assert needs_root([{"id": "computer-science"}], new_field=True)  # review where a new field belongs
 
 
 def test_graph_text_is_a_tree_listing():
@@ -366,3 +367,50 @@ def test_queue_settles_by_etag(monkeypatch):
     assert ingest.pending(0)[0] == ["ml/lecture/a.pdf", "ml/lecture/b.pdf"]
 
 
+
+
+def test_material_belongs_to_its_lecture():
+    cat = catalog.Catalog({"ml": catalog.Course("ml", "Machine Learning", "ml", "ML")})
+    docs = catalog.documents_from_keys(cat, [
+        "ml/lecture/2.1_kNN.pdf",
+        "ml/exercise/2.1/sheet.pdf", "ml/exercise/2.1/sheet_solution.pdf",   # exercise box, uploaded with 2.1
+        "ml/exercise/3/sheet.pdf",                                           # same file name, other lecture
+        "ml/reading/2.1/bishop_ch2.pdf",                                     # reading box
+        "ml/exercise/Old exams/exam_2019.pdf"])                              # course-wide (base material)
+    by_id = {d.id: d for d in docs}
+    assert by_id["ml/exercise/2-1-sheet"].lecture == "ml/2.1"
+    assert by_id["ml/exercise/2-1-sheet"].solution_raw_key == "ml/exercise/2.1/sheet_solution.pdf"
+    assert by_id["ml/exercise/3-sheet"].lecture == "ml/3" and by_id["ml/exercise/3-sheet"].solution_raw_key is None
+    assert by_id["ml/reading/2-1-bishop-ch2"].lecture == "ml/2.1"
+    assert by_id["ml/exercise/exam-2019"].lecture is None
+
+
+def test_upload_plan_uses_the_three_sections(tmp_path, monkeypatch):
+    from pipeline import upload as demo
+
+    for name in ("2.1_kNN.pdf", "sheet.pdf", "sheet_solution.pdf", "ch2.pdf"):
+        (tmp_path / name).write_bytes(b"%PDF")
+    monkeypatch.setattr(config, "DATA_DIR", tmp_path)
+    cat = catalog.Catalog({"ml": catalog.Course("ml", "Machine Learning", "ml", "ML")})
+    keys = [k for _, k in demo.upload_plan(cat, "ml", "2.1_kNN.pdf", None, ["sheet.pdf"], ["sheet_solution.pdf"],
+                                           ["ch2.pdf"])]
+    assert keys == ["ml/lecture/2.1_kNN.pdf", "ml/exercise/2.1/sheet.pdf", "ml/exercise/2.1/sheet_solution.pdf",
+                    "ml/reading/2.1/ch2.pdf"]
+    with pytest.raises(SystemExit):
+        demo.upload_plan(cat, "ml", None, None, [], [], ["ch2.pdf"])  # reading needs its lecture
+
+
+def test_page_writer_additions_are_merged():
+    from pipeline.wiki import merge_topics, parse_topics, render_concept
+
+    info = {"label": "k-NN", "definition": "", "children": [], "uses": [{"id": "dist", "label": "Distance"}],
+            "used_by": [], "sections": []}
+    md = render_concept(info, "Classify by the k nearest points.", [{"heading": "Algorithm", "markdown": "a [L 1](<x>)"}])
+    topics = parse_topics(md)
+    assert topics == [{"heading": "Algorithm", "markdown": "a [L 1](<x>)"}]
+    merged = merge_topics(topics, [{"topic": "algorithm", "markdown": "b [L 2](<y>)"},
+                                   {"topic": "Choosing k", "markdown": "c"}, {"topic": "Empty", "markdown": " "}])
+    assert [t["heading"] for t in merged] == ["Algorithm", "Choosing k"]
+    assert merged[0]["markdown"] == "a [L 1](<x>)\n\nb [L 2](<y>)"
+    out = render_concept(info, "Classify by the k nearest points.", merged)
+    assert "## Related\n\n- Uses: [Distance](concept/dist)" in out and out.index("### Choosing k") < out.index("## Related")

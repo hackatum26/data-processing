@@ -54,6 +54,7 @@ class Document:
     solution_rel: str | None = None  # exercise: paired solution PDF
     raw_key: str = ""  # key in the queue / raw buckets ({course folder}/{kind}/{file})
     solution_raw_key: str | None = None
+    lecture: str | None = None  # exercise / reading: the lecture it belongs to ("ml/2.1"); None = whole course
 
     @property
     def id(self) -> str:
@@ -149,6 +150,12 @@ def _tokens(rel: str) -> set[str]:
         re.findall(r"\d+", stem))
 
 
+def _base(rel: str) -> str:
+    """'2.1/sheet_solution.pdf' -> '2.1/sheet' (name without the solution word)."""
+    p = Path(rel)
+    return str(p.parent / re.sub(r"[\s_-]+$|^[\s_-]+", "", _SOLUTION.sub("", p.stem)).lower())
+
+
 def is_solution(rel: str) -> bool:
     return any(_SOLUTION.search(part) for part in Path(rel).with_suffix("").parts[-2:])
 
@@ -167,8 +174,10 @@ def pair_solutions(files: list[str]) -> list[tuple[str, str | None]]:
 
     for sol in solutions:
         ts = _tokens(sol)
-        candidates = [p for p in problems if p not in paired and digits(p) <= digits(sol) and _tokens(p) & ts]
-        best = max(candidates, key=lambda p: len(_tokens(p) & ts) / len(_tokens(p) | ts), default=None)
+        candidates = [p for p in problems if p not in paired and digits(p) <= digits(sol)
+                      and (_tokens(p) & ts or _base(p) == _base(sol))]
+        best = max(candidates, key=lambda p: (_base(p) == _base(sol), len(_tokens(p) & ts) / max(1, len(_tokens(p) | ts))),
+                   default=None)
         if best:
             paired[best] = sol
         else:
@@ -176,11 +185,29 @@ def pair_solutions(files: list[str]) -> list[tuple[str, str | None]]:
     return sorted([(p, paired.get(p)) for p in problems] + [(s, None) for s in alone])
 
 
+_LECTURE_DIR = re.compile(r"^\d+(?:\.\d+)*$")
+
+
+def lecture_of(rel: str) -> str | None:
+    """Exercise / reading path '2.1/sheet.pdf' -> lecture number '2.1'; course-wide material -> None."""
+    first = rel.split("/")[0]
+    return first if "/" in rel and _LECTURE_DIR.match(first) else None
+
+
 def documents_from_files(course: str, kind: str, files: list[str]) -> list[Document]:
-    """Exercise / reading documents from file paths (exercises paired with their solutions)."""
-    pairs = pair_solutions(files) if kind == "exercise" else [(f, None) for f in files]
-    return [Document(course, slug(Path(f).stem), Path(f).stem.replace("_", " "), f, kind=kind, solution_rel=sol)
-            for f, sol in pairs]
+    """Exercise / reading documents from file paths (exercises paired with their solutions, within the same lecture
+    folder). Material in a folder named after a lecture number ({kind}/2.1/…) belongs to that lecture."""
+    by_lecture: dict[str | None, list[str]] = {}
+    for f in files:
+        by_lecture.setdefault(lecture_of(f), []).append(f)
+    out = []
+    for no, group in sorted(by_lecture.items(), key=lambda kv: kv[0] or ""):
+        pairs = pair_solutions(group) if kind == "exercise" else [(f, None) for f in group]
+        for f, sol in pairs:
+            stem = Path(f).stem
+            out.append(Document(course, slug(f"{no}-{stem}" if no else stem), stem.replace("_", " "), f, kind=kind,
+                                solution_rel=sol, lecture=f"{course}/{no}" if no else None))
+    return out
 
 
 # ---------- documents from the queue bucket ----------

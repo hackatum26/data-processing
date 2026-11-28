@@ -11,19 +11,24 @@ upload, a glossary, wiki pages and lecture statistics.
 1. **Base wiki from `mock-data/`:** Maschinelles Lernen (`ml`), I2DL (`i2dl`) and Datenbanksysteme (`dbs`), as listed
    in [`base.toml`](base.toml). `python -m pipeline base` uploads it and the worker builds the wiki. The concept
    hierarchy emerges on the fly: e.g. "Machine Learning" and "Databases" as fields with "Computer Science" above them.
-2. **A professor adds material to an existing course:** select the course by its id and upload one new lecture,
-   exercise (sheet + solution) or additional reading (book chapter, related publication). The worker adds it to that
-   course's part of the wiki: sections, summaries, concepts in the hierarchy, updated concept pages, the course page.
+2. **A professor adds a lecture to an existing course:** select the course by its id and fill in the three upload
+   sections: **lecture** (slides), **exercise / exam** (sheet + solution, optional), **additional reading** (book
+   chapter, publication, optional). The worker adds it to that course's part of the wiki: sections, summaries,
+   lecture statistics for the slides, concepts in the hierarchy, updated concept pages, lecture and course pages.
+
+Both use **the same pipeline** (one worker, one per-document flow); only who uploads differs: `base` puts all of
+mock-data into the queue once, a professor one lecture at a time.
 
 ## Input: the queue bucket
 
 ```
 queue/
-  ml/                          course id (an existing course: python -m pipeline courses)
-    lecture/8_svm.pdf          lecture number from the file name (8_svm → ml/8)
-    exercise/sheet_03.pdf      solutions are paired by name (…_solution.pdf), also when uploaded later
-    exercise/sheet_03_solution.pdf
-    reading/bishop_ch4.pdf     additional reading: book chapters, publications, notes
+  ml/                              course id (an existing course: python -m pipeline courses)
+    lecture/8_svm.pdf              upload section "lecture": number from the file name (8_svm → ml/8)
+    exercise/8/sheet.pdf           upload section "exercise / exam" of lecture 8
+    exercise/8/sheet_solution.pdf  solutions are paired by name, also when uploaded later
+    reading/8/bishop_ch7.pdf       upload section "additional reading" of lecture 8
+    exercise/Old exams/…           no lecture folder: material of the whole course (base)
 ```
 
 The worker ingests a file at its next poll (every 2 s), copies it to the **`raw`** bucket under the same key (the done
@@ -46,7 +51,7 @@ mirror), indexes it in MongoDB and removes it from the queue. Files for an unkno
 | | **Wiki pages** (MongoDB `wiki_pages`, `wiki_history`) | Concept pages merged by the page-writer agent with every new document, plus lecture, course, field and glossary pages |
 
 ```
-queue ─ingest─► (1) Raw DB ─structure─► sections ─summarize─► (2) Summary DB ─concepts─► (3) Graph DB ─► wiki pages
+queue ─ingest─► (1) Raw DB ─structure─► sections ─summarize─► (2) Summary DB ─concepts─► (3) Graph DB ─► wiki pages ─► eval
                     └─stats─► MongoDB lecture_stats + reports bucket
 ```
 
@@ -71,8 +76,8 @@ including formulas and figures. Gemini is an optional fallback (`LLM_PROVIDER=ge
 │   ├── wiki.py            # wiki pages (page-writer agent + generated pages)
 │   ├── lecture_stats.py   # per-lecture informativity + self-containedness report
 │   ├── flow.py            # per-document DAG used by the worker, progress events in `jobs`
-│   ├── demo.py            # add one file to an existing course and print the timeline
-│   ├── evaluate.py        # checks of summaries, graph and pages
+│   ├── upload.py          # add one lecture (+ exercise / reading) like the frontend will, print the timeline
+│   ├── evaluate.py        # checks of summaries, graph and pages (per document after every upload, or all)
 │   ├── llm/               # provider interface: bedrock.py (default), gemini.py (fallback)
 │   ├── preflight.py, runs.py, config.py
 ├── scripts/bedrock_spike.py  # Bedrock checks (key info, model access, PDF, caching)
@@ -94,17 +99,18 @@ docker compose run --rm pipeline base            # once: upload the base materia
 docker compose logs -f worker
 ```
 
-Add material to an existing course (prints the worker's timeline):
+Add a lecture to an existing course (`upload` does what the frontend will do: it puts the files of the three upload
+sections into the queue and prints the worker's timeline; it processes nothing itself):
 
 ```bash
 docker compose run --rm pipeline courses
-docker compose run --rm pipeline demo "I2DL/Lectures/2.Linear.pdf" --course i2dl
-docker compose run --rm pipeline demo chapter.pdf --course ml --kind reading
-docker compose run --rm pipeline demo sheet.pdf --solution solution.pdf --course dbs --kind exercise
+docker compose run --rm pipeline upload "Maschinelles Lernen (TUM)/Lectures/2.1_kNN.pdf" --course ml \
+    --exercise sheet_02.pdf --solution sheet_02_solution.pdf --reading bishop_ch2.pdf
+docker compose run --rm pipeline upload --course ml --lecture 2.1 --reading paper.pdf   # more material later
 ```
 
-Any S3 client works as well (endpoint `http://localhost:3900`, path-style, region `garage`, keys from `.env`):
-upload to `queue/{course id}/{kind}/{file}.pdf`.
+Any S3 client works as well (endpoint `http://localhost:3900`, path-style, region `garage`, keys from `.env`) with the
+key layout above.
 
 One-off commands instead of the worker (`docker compose run --rm pipeline <command> [options]`): `all` (ingest + all
 stages once), `ingest`, `structure`, `summarize`, `stats`, `seed`, `concepts`, `wiki`, `eval`; `--dry-run` shows the

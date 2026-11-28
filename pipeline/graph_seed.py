@@ -2,6 +2,7 @@
 
     (:Course {id, title, label})-[:HAS_DOCUMENT]->(:Document:Lecture|Exercise|Reading {id, kind, no, title, pages})
     (:Document)-[:HAS_SECTION]->(:Section {id, index, title, start, end, slide_link})
+    (:Lecture)-[:HAS_MATERIAL]->(:Exercise|Reading)        material uploaded for one lecture
 
 The concepts (hierarchy, COVERS, terms, uses) are created by the concept agent (concepts.py); nothing is seeded from
 outside the uploaded material.
@@ -51,6 +52,9 @@ def seed_documents(docs: list[catalog.Document], cat: catalog.Catalog) -> None:
               MERGE (c)-[:HAS_DOCUMENT]->(d)""",
           course=course.id, course_title=course.title, label=course.label, id=doc["_id"], kind=doc["kind"],
           no=doc["no"], title=doc["title"], path=doc["raw_key"], pages=doc["pages"], prob=bool(doc.get("problem")))
+        if doc.get("lecture"):  # exercise / reading of one lecture
+            q("""MATCH (d:Document {id: $id}) OPTIONAL MATCH (d)<-[old:HAS_MATERIAL]-() DELETE old
+                 WITH d MERGE (l:Document {id: $lec}) MERGE (l)-[:HAS_MATERIAL]->(d)""", id=doc["_id"], lec=doc["lecture"])
         secs = [{"id": section_id(doc["_id"], s["index"]), "title": s["title"], "index": s["index"],
                  "start": s["start"], "end": s["end"], "link": link(cat, doc, s["start"], s["end"])}
                 for s in doc["sections"]]

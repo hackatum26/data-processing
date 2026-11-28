@@ -65,13 +65,15 @@ Rules:
 EXERCISE_RULE = """This document is an exercise sheet or exam: do not create concepts (new_concepts must be empty);
 map its problems onto the existing concepts."""
 
-ROOT_SYSTEM = """You keep the concept graph of a university course wiki connected under a single root.
-You get its current top nodes (nodes without a parent) with some of their children. Return:
-- parents: new upper nodes that group top nodes, named as established disciplines (e.g. "Computer Science" above
-  "Machine Learning" and "Databases"; "Mathematics" above "Linear Algebra"). children = ids of top nodes or labels of
-  other new parents. Nest them if needed: after your change exactly one top node must remain.
-- attach: a top node that belongs under an existing node that is not a top node (child = its id, parent = that id).
-Use level "field" for disciplines; reuse the label of an existing node instead of creating a duplicate."""
+ROOT_SYSTEM = """You keep the upper levels of the concept graph of a university course wiki consistent.
+You get the current top nodes (no parent) and every field-level node with its parent and some children. Return:
+- attach: nodes that belong below another existing node, e.g. a field that is a sub-discipline of another field
+  ("Deep Learning" below "Machine Learning") or a top node below an existing node. child / parent = ids. This also
+  moves a node that already has a parent. Only where the sub-discipline relation is standard in the field.
+- parents: new upper nodes that group nodes which are separate disciplines, named as established disciplines (e.g.
+  "Computer Science" above "Machine Learning" and "Databases"; "Mathematics" above "Linear Algebra"). children = ids of
+  existing nodes or labels of other new parents. Reuse an existing node instead of creating a duplicate.
+After your change exactly one top node must remain. Empty lists if everything is already consistent."""
 
 
 class Level(str, Enum):
@@ -341,7 +343,7 @@ def run_one(doc: dict, cat: catalog.Catalog) -> dict | None:
              MERGE (a)-[r:USES {doc: $d}]->(b) SET r.model = $model""", uses=[list(u) for u in uses], d=did,
           model=model)
         q("MATCH (d:Document {id: $d}) SET d.concepts_fp = $fp", d=did, fp=fingerprint(doc, model))
-    roots = fix_roots()
+    roots = fix_roots(new_field=any(c["level"] == "field" for c in create))
     link_course_field(doc["course"])
     primary = sorted({c["c"] for c in covers if c["role"] == "primary"})
     known = sum(1 for t in terms if t["known"])
@@ -358,20 +360,39 @@ def tops() -> list[dict]:
                                   RETURN t.id AS id, t.label AS label, t.level AS level, children""")]
 
 
-def needs_root(top: list[dict]) -> bool:
-    return len(top) > 1
+def fields() -> list[dict]:
+    return [dict(r) for r in q("""MATCH (t:Concept {level: 'field'}) OPTIONAL MATCH (t)-[:PART_OF]->(p:Concept)
+                                  OPTIONAL MATCH (c:Concept)-[:PART_OF]->(t)
+                                  WITH t, p, collect(c.label)[..8] AS children
+                                  RETURN t.id AS id, t.label AS label, p.id AS parent, children""")]
 
 
-def fix_roots(max_rounds: int = 3) -> list[str]:
-    """Root agent: while the graph has more than one top node, create common upper levels. Returns new labels."""
+def needs_root(top: list[dict], new_field: bool = False) -> bool:
+    """Root agent runs when the graph has several top nodes or a document created a new field."""
+    return len(top) > 1 or (new_field and len(top) >= 1)
+
+
+def reparent(edges: list[dict]) -> None:
+    """Move child under parent (replacing its PART_OF) unless that would create a cycle."""
+    q("""UNWIND $e AS e MATCH (c:Concept {id: e.c}), (p:Concept {id: e.p})
+         WHERE NOT (p)-[:PART_OF*0..]->(c)
+         OPTIONAL MATCH (c)-[old:PART_OF]->() DELETE old
+         WITH DISTINCT c, p MERGE (c)-[:PART_OF]->(p)""", e=edges)
+
+
+def fix_roots(new_field: bool = False, max_rounds: int = 3) -> list[str]:
+    """Root agent: keep the upper levels consistent (sub-fields under their field, one root). Returns new labels."""
     created: list[str] = []
     with _root_lock:
-        for _ in range(max_rounds):
+        for round_ in range(max_rounds):
             top = tops()
-            if not needs_root(top):
+            if not needs_root(top, new_field and round_ == 0):
                 break
-            text = "Top nodes (id | label | level | some children):\n" + "\n".join(
+            text = ("Top nodes (id | label | level | some children):\n" + "\n".join(
                 f"{t['id']} | {t['label']} | {t['level']} | {', '.join(t['children']) or '-'}" for t in top)
+                + "\n\nField-level nodes (id | label | parent id | some children):\n" + "\n".join(
+                f"{f['id']} | {f['label']} | {f['parent'] or '-'} | {', '.join(f['children']) or '-'}"
+                for f in fields()))
             try:
                 res, _ = llm.call_structured("concepts", "graph:roots", "conceptualize", RootFix,
                                              [SystemMessage(ROOT_SYSTEM), HumanMessage(text)], max_tokens=4000)
@@ -379,21 +400,25 @@ def fix_roots(max_rounds: int = 3) -> list[str]:
                 print(f"  root agent: {exc.status} ({exc})")
                 break
             nodes = concepts_now()
+            ids = set(nodes)
+            by_key = {catalog.term_key(n["label"]): i for i, n in nodes.items()}
+            reparent([{"c": cid, "p": pid} for a in res.attach
+                      if (cid := resolve_name(a.child, ids, by_key)) and (pid := resolve_name(a.parent, ids, by_key))
+                      and cid != pid])
             new = [{"label": p.label, "level": p.level.value, "parent": "", "definition": p.definition}
                    for p in res.parents]
-            create, by_key = plan_new(new, nodes)
-            ids = set(nodes) | {c["id"] for c in create}
+            create, by_key = plan_new(new, concepts_now())
+            ids = ids | {c["id"] for c in create}
             _create(create, "root agent")
             edges = []
             for p in res.parents:
                 pid = resolve_name(p.label, ids, by_key)
                 edges += [{"c": cid, "p": pid} for ch in p.children
                           if pid and (cid := resolve_name(ch, ids, by_key)) and cid != pid]
-            edges += [{"c": cid, "p": pid} for a in res.attach
-                      if (cid := resolve_name(a.child, ids, by_key)) and (pid := resolve_name(a.parent, ids, by_key))
-                      and cid != pid]
-            _part_of(edges)
+            _part_of(edges)  # only nodes without a parent are grouped
             created += [c["label"] for c in create]
+            if not res.attach and not res.parents:
+                break
     return created
 
 
