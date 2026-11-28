@@ -49,8 +49,8 @@ Users upload into `queue/{course}/{kind}/…pdf`. The course folder is the wiki 
 
 ## (1) Raw DB: ingest, no LLM
 
-- A queue file is taken once it hasn't changed for 60 s (`QUEUE_SETTLE_SECONDS`), so a batch still uploading isn't
-  split. Keys outside the layout stay in the queue and are reported.
+- A queue file is taken at the next poll (every 2 s) once its ETag is unchanged between two polls; keys outside
+  the layout stay in the queue and are reported. `QUEUE_SETTLE_SECONDS` adds a minimum age if needed (default 0).
 - Each PDF is stored unchanged in the `raw` bucket under the same key, with its SHA-256 hash and page count as
   metadata, then deleted from the queue. Identical content is not stored twice, and a crash between storing and
   deleting is harmless (the next ingest finds the same content).
