@@ -41,3 +41,13 @@ expiry check covers it, and `ExpiredTokenException` / `UnrecognizedClientExcepti
   LangChain's `usage_metadata` showed `cache_creation=0` on the 1st call → read raw usage from `response_metadata` instead.
 - Structured output: `with_structured_output(Model, method="json_schema")` with a 119-value enum of wiki ids works,
   ~5 s per call, no noticeable schema compile delay. Pydantic `extra="forbid"` → `additionalProperties: false`.
+
+## End-to-end check (pipeline code, 2026-11-28, Haiku 5.5)
+
+| Call | Input | Output | Latency |
+|---|---|---|---|
+| summarize lecture ML 2.1 §1 (PDF pages 2–15 of 34) | 59.5k | 4.0k | 17 s |
+| summarize exercise 02 (3-page sheet + 9-page solution, 2 PDFs) | 25.3k | 8.0k | 30 s |
+| conceptualize (119-id enum, vocabulary cached) | 6.5–9.5k | 0.3–0.9k | 3–6 s |
+
+Exercise output keeps every problem statement, data table and solution step (checked against the PDF).

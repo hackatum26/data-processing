@@ -1,0 +1,152 @@
+"""Unit tests without network or databases. Catalog tests need the wiki (WIKI_DIR, default ../ML-resources/content)."""
+
+import base64
+from datetime import UTC, datetime
+
+import pytest
+from botocore.exceptions import ClientError
+
+from pipeline import catalog, config
+from pipeline.llm import base
+from pipeline.llm.bedrock import BedrockProvider, key_info
+
+wiki = pytest.mark.skipif(not (config.WIKI_DIR / "tree.txt").exists(), reason="wiki not available")
+
+
+def fake_key(region="eu-central-1", date="20261128T092200Z", expires=43200) -> str:
+    url = ("bedrock.amazonaws.com/?Action=CallWithBearerToken&X-Amz-Algorithm=AWS4-HMAC-SHA256"
+           f"&X-Amz-Credential=AKIAEXAMPLE%2F20261128%2F{region}%2Fbedrock%2Faws4_request"
+           f"&X-Amz-Date={date}&X-Amz-Expires={expires}&X-Amz-SignedHeaders=host&Version=1")
+    return "bedrock-api-key-" + base64.b64encode(url.encode()).decode()
+
+
+def client_error(code: str, message: str, status: int) -> ClientError:
+    return ClientError({"Error": {"Code": code, "Message": message}, "ResponseMetadata": {"HTTPStatusCode": status}},
+                       "Converse")
+
+
+# ---------- key handling ----------
+
+def test_key_info_decodes_expiry_and_region():
+    info = key_info(fake_key())
+    assert info.region == "eu-central-1"
+    assert info.issued == datetime(2026, 11, 28, 9, 22, tzinfo=UTC)
+    assert (info.expires - info.issued).total_seconds() == 43200
+
+
+def test_key_info_garbage_is_none():
+    assert key_info("not-a-key") is None
+
+
+def test_scrub_removes_keys():
+    assert "bedrock-api-key-" not in base.scrub(f"failed with {fake_key()} in header")
+
+
+@pytest.mark.parametrize("err, expected", [
+    (client_error("AccessDeniedException", "Authentication failed: Please make sure your API Key is valid.", 403),
+     base.AuthKeyError),
+    (client_error("AccessDeniedException", "Missing required parameters in the API Key", 403), base.AuthKeyError),
+    (client_error("ExpiredTokenException", "The security token included in the request is expired", 403),
+     base.AuthKeyError),
+    (client_error("UnrecognizedClientException", "The security token is invalid", 403), base.AuthKeyError),
+    (client_error("AccessDeniedException", "User: x is not authorized to perform: bedrock:InvokeModel", 403),
+     base.ModelAccessError),
+    (client_error("ValidationException", "bad request", 400), base.ItemError),
+])
+def test_classify(err, expected):
+    assert isinstance(BedrockProvider().classify(err), expected)
+
+
+def test_throttling_is_not_fatal():
+    err = client_error("ThrottlingException", "Too many requests", 429)
+    assert BedrockProvider().classify(err) is err  # botocore already retried; not mapped to a key error
+
+
+def test_key_error_message():
+    assert "rerun the same command" in base.KEY_EXPIRED_MSG
+
+
+# ---------- input kinds ----------
+
+def test_pair_solutions():
+    files = ["exercises/exercise_02_knn_dt.pdf", "exercises/solutions/solution_02_exercise_knn_dt.pdf",
+             "Old exams/Problems/exam_2018.pdf", "Old exams/Problems/repeat_exam_2018.pdf",
+             "Old exams/Solutions/exam-solution-2018.pdf", "Old exams/Solutions/repeat-solution-2018.pdf",
+             "Theoretical_Tutorials/02_AIinMed_Registration_turorial.pdf",
+             "Theoretical_Tutorials/Solutions/02_AIM_Registration_Tutorial_2024.pdf",
+             "Stanford/cs230_fall18_soln.pdf"]
+    pairs = dict(catalog.pair_solutions(files))
+    assert pairs["exercises/exercise_02_knn_dt.pdf"] == "exercises/solutions/solution_02_exercise_knn_dt.pdf"
+    assert pairs["Old exams/Problems/exam_2018.pdf"] == "Old exams/Solutions/exam-solution-2018.pdf"
+    assert pairs["Old exams/Problems/repeat_exam_2018.pdf"] == "Old exams/Solutions/repeat-solution-2018.pdf"
+    assert pairs["Theoretical_Tutorials/02_AIinMed_Registration_turorial.pdf"].endswith("Tutorial_2024.pdf")
+    assert pairs["Stanford/cs230_fall18_soln.pdf"] is None  # solution without problem file stays alone
+
+
+def test_outline_sections_short_doc_is_one_section():
+    assert [(s.start, s.end) for s in catalog.outline_sections("Sheet", 12, [])] == [(1, 12)]
+
+
+def test_outline_sections_uses_outline_and_skips_front_matter():
+    outline = [(0, 1, "Cover"), (0, 3, "Contents"), (0, 5, "1 Intro"), (0, 40, "2 Probability"), (1, 40, "2.1 Rules"),
+               (1, 70, "2.2 Bayes"), (0, 110, "Index")]
+    secs = catalog.outline_sections("Book", 120, outline)
+    titles = [s.title for s in secs]
+    assert titles == ["1 Intro", "2.1 Rules", "2.2 Bayes"]  # 2 Probability (70 p.) split into its subsections
+    assert all(s.end - s.start + 1 <= 40 for s in secs)
+
+
+def test_outline_sections_chunks_without_outline():
+    secs = catalog.outline_sections("Notes", 100, [])
+    assert [(s.start, s.end) for s in secs] == [(1, 40), (41, 80), (81, 100)]
+
+
+def test_document_ids():
+    lec = catalog.Document("ml", "2.1", "k-NN", "Lectures/2.1_kNN.pdf", [])
+    ex = catalog.Document("ml", "exam-2019", "exam 2019", "Old exams/exam_2019.pdf", [], kind="exercise")
+    assert (lec.id, ex.id) == ("ml/2.1", "ml/exercise/exam-2019")
+
+
+# ---------- wiki catalog ----------
+
+@wiki
+def test_catalog_lectures_and_sections():
+    cat = catalog.load()
+    lec = next(d for d in cat.lectures if d.id == "ml/2.1")
+    assert [s.start for s in lec.sections] == [2, 16, 20, 28]
+    ranges = catalog.with_ranges(lec, 34)
+    assert (ranges[0].start, ranges[0].end, ranges[-1].end) == (2, 15, 34)
+
+
+@wiki
+def test_catalog_tree():
+    cat = catalog.load()
+    assert len(cat.nodes) == 119
+    assert cat.nodes["knn"].parent == "cml" and cat.nodes["ce"].parent == "loss"
+
+
+@wiki
+def test_catalog_gold_links():
+    cat = catalog.load()
+    lec = next(d for d in cat.lectures if d.id == "ml/2.1")
+    knn = [sorted(g.pages) for g in cat.gold_for(lec) if g.box_id == "knn"]
+    assert [4, 5, 6, 7, 8] in knn and [10, 11, 12, 13] in knn
+
+
+def test_slide_link_format():
+    course = catalog.Course("ml", "Maschinelles Lernen", "Maschinelles Lernen (TUM)")
+    lec = catalog.Document("ml", "2.1", "k-NN", "Lectures/2.1_kNN.pdf", [])
+    assert catalog.slide_link(course, lec, 10, 13) == \
+        "[ML 2.1, S. 10–13](<Maschinelles Lernen (TUM)/Lectures/2.1_kNN.pdf#page=10>)"
+
+
+# ---------- schemas ----------
+
+@wiki
+def test_concept_schema_is_closed():
+    from pipeline.conceptualize import _schema
+
+    schema = _schema(catalog.load()).model_json_schema()
+    objects = [schema, *schema.get("$defs", {}).values()]
+    assert all(o.get("additionalProperties") is False for o in objects if o.get("type") == "object")
+    assert len(schema["$defs"]["ConceptId"]["enum"]) == 119

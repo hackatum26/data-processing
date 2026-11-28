@@ -1,9 +1,11 @@
 # Start everything:   docker compose up -d garage mongo neo4j
 #                     ./docker/garage/init.sh            (once: layout, key, bucket)
-#                     docker compose run --rm pipeline    (upload -> summarize -> conceptualize)
+#                     docker compose run --rm pipeline   (upload -> summarize -> seed -> conceptualize)
+#                     docker compose run --rm pipeline summarize --only ml/2.1 --dry-run
+# After a Bedrock key refresh in .env just rerun the same command: .env is read at every `run`, no rebuild needed.
 
 services:
-  # (1) Raw DB: S3 buckets for the lecture PDFs
+  # (1) Raw DB: S3 bucket for the PDFs (lectures, exercises, reading); index in MongoDB `documents`
   garage:
     image: dxflrs/garage:v2.6.0
     environment:
@@ -17,7 +19,7 @@ services:
       - "3900:3900"   # S3 API
       - "3903:3903"   # admin API
 
-  # (2) Summary DB: Markdown summaries per lecture
+  # (2) Summary DB: Markdown summaries per document section
   mongo:
     image: mongo:8.0
     volumes:
@@ -36,7 +38,7 @@ services:
       - "7474:7474"   # browser UI
       - "7687:7687"   # bolt
 
-  # Processing pipeline (Python + uv + LangChain + Gemini)
+  # Processing pipeline (Python + uv + LangChain + Amazon Bedrock)
   pipeline:
     build: .
     depends_on: [garage, mongo, neo4j]
@@ -46,9 +48,11 @@ services:
       MONGO_URI: mongodb://mongo:27017
       NEO4J_URI: bolt://neo4j:7687
       DATA_DIR: /data
+      WIKI_DIR: /wiki
       AWS_REGION: eu-central-1
     volumes:
       - ./mock-data:/data:ro
+      - ../ML-resources/content:/wiki:ro   # wiki: courses, lectures + sections, concept tree
 
 volumes:
   garage-meta:

@@ -6,12 +6,25 @@ dependencies = [
     "boto3>=1.40",
     "langchain-aws>=1.10.0",
     "langchain-core>=1.0",
-    "langchain-google-genai>=4.5.3",
     "neo4j>=6.0",
     "pydantic>=2.11",
     "pymongo>=4.15",
     "pypdf>=7.2.0",
 ]
 
+[project.optional-dependencies]
+gemini = [
+    "langchain-google-genai>=4.5.3",
+]
+
 [tool.uv]
 package = false
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

@@ -283,6 +283,13 @@ def discover(course: str, kind: str, globs: list[str], folder: Path) -> list[Doc
             for f, sol in pairs]
 
 
+_SKIP_TITLES = re.compile(
+    r"^(cover|title page|copyright|preface|foreword|vorwort.*|acknowledg.*|(table of )?contents|inhalt(sverzeichnis)?|"
+    r"mathematical notation|index|sachverzeichnis|stichwortverzeichnis|bibliography|references|literatur(verzeichnis)?)$",
+    re.I,
+)
+
+
 def outline_sections(title: str, pages: int, outline: list[tuple[int, int, str]],
                      single_max: int = 30, max_pages: int = 40) -> list[Section]:
     """Sections for an exercise / reading PDF. outline = [(depth, start_page, title)] from the PDF bookmarks.
@@ -314,7 +321,10 @@ def outline_sections(title: str, pages: int, outline: list[tuple[int, int, str]]
     starts = sorted({p: t for p, t in reversed(starts)}.items())
     for i, (p, t) in enumerate(starts):
         end = starts[i + 1][0] - 1 if i + 1 < len(starts) else pages
-        name = re.sub(r"\s+", " ", t).strip() or title
+        name = re.sub(r"\s+", " ", t).strip()
+        if _SKIP_TITLES.match(re.sub(r"^(?:[\d.]+|[IVX]+\.?)\s+", "", name)) or (not name and i == 0 and end - p < 4 and outline):
+            continue  # front / back matter
+        name = name or title
         for a in range(p, end + 1, max_pages):  # chunk long entries
             b = min(a + max_pages - 1, end)
             out.append(Section(len(out) + 1, name if (a, b) == (p, end) else f"{name} (pages {a}–{b})", a, b))

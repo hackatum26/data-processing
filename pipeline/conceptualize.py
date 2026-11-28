@@ -17,10 +17,11 @@ from .summarize import summaries
 
 PROMPT_VERSION = "2026-11-28.1"
 
-SYSTEM = """You map one lecture section of a machine learning course onto the concepts of a wiki.
+SYSTEM = """You map one section of a machine learning course (lecture, exercise / exam or additional reading) onto the
+concepts of a wiki.
 You get the list of allowed concept ids (with label and parent) and the section summary.
-- links: every concept the section explains. role "primary" = the section teaches it in depth (definitions, formulas,
-  algorithm); role "mentioned" = used or referred to, but not explained. Use only ids from the list.
+- links: every concept the section covers. role "primary" = the section teaches it in depth (definitions, formulas,
+  algorithm) or, for exercises, a problem is mainly about it; role "mentioned" = used or referred to, but not explained. Use only ids from the list.
   Prefer the most specific fitting id; do not add a parent just because a child fits.
 - proposals: at most 3 important concepts of this section that have no fitting id, each with the closest parent id.
   Leave empty if everything fits."""
@@ -58,22 +59,24 @@ def fingerprint(section_fp: str, model: str) -> str:
     return hashlib.sha1(f"{section_fp}|{PROMPT_VERSION}|{model}".encode()).hexdigest()
 
 
-def plan(lectures: list[catalog.Lecture], force: bool = False) -> list[tuple[str, list[dict]]]:
-    """[(lecture_id, [section dicts to (re)map])] for sections whose summary is ok and changed since the last mapping."""
+def plan(docs: list[catalog.Document], force: bool = False) -> list[tuple[dict, list[dict]]]:
+    """[(summary doc, [section dicts to (re)map])] for sections whose summary is ok and changed since the last mapping."""
     model = llm.provider().model_id("conceptualize")
     done = {r["id"]: r["fp"] for r in q("MATCH (s:Section) RETURN s.id AS id, s.concept_fp AS fp")}
     out = []
-    for lec in lectures:
-        doc = summaries().find_one({"_id": lec.id}, {"sections": 1}) or {}
+    for d in docs:
+        doc = summaries().find_one({"_id": d.id}, {"sections": 1, "kind": 1, "title": 1, "no": 1})
+        if not doc:
+            continue
         todo = []
         for key, sec in sorted((doc.get("sections") or {}).items()):
-            sid = f"{lec.id}#{key}"
+            sid = f"{d.id}#{key}"
             if sec.get("status") != "ok" or sid not in done:
                 continue
             if force or done[sid] != fingerprint(sec["fingerprint"], model):
                 todo.append({"id": sid, **sec})
         if todo:
-            out.append((lec.id, todo))
+            out.append((doc, todo))
     return out
 
 
@@ -83,13 +86,13 @@ def _worker(cat: catalog.Catalog):
     marker = llm.provider().cache_marker()
 
     def work_one(item, stop) -> None:
-        lecture_id, sections = item
-        lec = cat.lecture(lecture_id)
+        doc, sections = item
+        kind = {"lecture": f"Lecture {doc.get('no')}", "exercise": "Exercise / exam", "reading": "Reading"}[doc["kind"]]
         for sec in sections:
             if stop.is_set():
                 return
             content = [{"type": "text", "text": f"Allowed concept ids:\n{vocab}"}, *([marker] if marker else []),
-                       {"type": "text", "text": f"Lecture {lec.no}: {lec.title}\nSection: {sec['title']}\n\n{sec['markdown']}"}]
+                       {"type": "text", "text": f"{kind}: {doc['title']}\nSection: {sec['title']}\n\n{sec['markdown']}"}]
             try:
                 res, _ = llm.call_structured("conceptualize", sec["id"], "conceptualize", schema,
                                              [("system", SYSTEM), ("human", content)])

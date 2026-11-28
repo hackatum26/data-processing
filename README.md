@@ -1,20 +1,32 @@
 # data-processing
 
-Data processing pipeline for our lecture wiki. Raw lecture material is processed into three databases.
+Data processing pipeline for our lecture wiki. Raw course material is processed into three databases.
+
+## Input
+
+Per course, up to three kinds of PDFs (configured in [`sources.toml`](sources.toml)):
+
+| Kind | Contents | Sections |
+|------|----------|----------|
+| `lecture` | lecture slides | from the wiki's `lectures.txt` (`§` lines) |
+| `exercise` (optional) | exercise sheets, old / mock exams; solution files are paired with their problem file automatically | whole sheet / exam |
+| `reading` (optional) | scripts, student notes, books (e.g. Bishop, Jurafsky & Martin) | PDF outline (chapters, ≤ 40 pages); front/back matter skipped |
+
+Courses, lecture sections and the concept tree come from the wiki repo ([ML-resources](../ML-resources) `content/`).
 
 ## Pipeline
 
-| # | Database | Contents | Format |
-|---|----------|----------|--------|
-| 1 | **Raw DB** ([Garage](https://garagehq.deuxfleurs.fr/), S3) | Original lecture PDFs, stored unchanged | `.pdf` |
-| 2 | **Summary DB** (MongoDB) | Detailed lecture summaries generated with LangChain. Technical details and scientific accuracy come first; the summaries condense the material but don't simplify it. | `.md` |
-| 3 | **Graph DB** (Neo4j) | Concept graph built with LangChain from the summaries, mapping lecture contents onto broader computer science topics as a tree/graph | graph |
+| # | Database | Contents |
+|---|----------|----------|
+| 1 | **Raw DB** ([Garage](https://garagehq.deuxfleurs.fr/), S3) | Original PDFs, stored unchanged under `raw/{course}/{kind}/…`; index with kind, hashes, page counts and sections in MongoDB `documents` |
+| 2 | **Summary DB** (MongoDB `summaries`) | Detailed Markdown summary per document section, generated with LangChain. Technical details and scientific accuracy come first; the summaries condense the material but don't simplify it. Each section ends with a wiki slide link like `[ML 2.1, S. 2–15](<…/2.1_kNN.pdf#page=2>)`. |
+| 3 | **Graph DB** (Neo4j) | The wiki's concept tree (`tree.txt`) plus `Course → Document (:Lecture / :Exercise / :Reading) → Section`, and `Section -COVERS-> Concept` edges from LangChain (`source: "llm"`) and from the wiki's own slide links (`source: "wiki"`). New concepts the LLM suggests are stored as `ProposedConcept` for review. |
 
-Both LangChain steps use Gemini (`gemini-3.5-flash-lite`, set via `GEMINI_MODEL`). Gemini reads the lecture PDFs directly, including formulas and figures, so no text extraction is needed.
+Both LangChain steps use **Amazon Bedrock** (Converse API, `eu-central-1`, default model `eu.anthropic.claude-haiku-5-5`, the only one our key may use; see [docs/bedrock-notes.md](docs/bedrock-notes.md)). Claude reads the PDFs directly, including formulas and figures, so no text extraction is needed. Gemini is an optional fallback (`LLM_PROVIDER=gemini`, `uv sync --extra gemini`).
 
 ```
-Lecture PDFs ──► (1) Raw DB (.pdf) ──LangChain──► (2) Summary DB (.md) ──LangChain──► (3) Graph DB (concept graph)
-                                    summarize                           conceptualize
+PDFs ──upload──► (1) Raw DB ──summarize──► (2) Summary DB ──conceptualize──► (3) Graph DB
+                 Garage + index            MongoDB (.md per section)          Neo4j (wiki concept ids)
 ```
 
 ## Example
@@ -87,34 +99,67 @@ Models are also tagged by task (classification, regression, segmentation, ...) a
 ```
 ├── docker-compose.yml     # Garage, MongoDB, Neo4j and the pipeline container
 ├── Dockerfile             # pipeline image (Python 3.13 + uv)
-├── docker/
-│   └── garage/            # garage.toml and one-time init script (layout, key, bucket)
-├── pipeline/              # python -m pipeline [upload|summarize|conceptualize|all]
-│   ├── raw.py             # (1) PDFs -> Garage bucket
-│   ├── summarize.py       # (2) Garage -> Gemini (LangChain) -> MongoDB
-│   ├── conceptualize.py   # (3) MongoDB -> Gemini (LangChain) -> Neo4j
-│   ├── llm.py             # Gemini model, PDF upload, retry policy
-│   └── config.py          # settings from environment variables
-├── pyproject.toml, uv.lock
-└── mock-data/             # local sample lectures (gitignored)
+├── sources.toml           # which PDFs per course are exercises / reading
+├── docker/garage/         # garage.toml and one-time init script (layout, key, bucket)
+├── pipeline/              # python -m pipeline [upload|summarize|seed|conceptualize|all]
+│   ├── catalog.py         # wiki content + sources.toml -> documents and sections
+│   ├── raw.py             # (1) PDFs -> Garage + documents index
+│   ├── summarize.py       # (2) Raw DB -> Bedrock (LangChain) -> MongoDB
+│   ├── graph_seed.py      # (3) wiki taxonomy + document/section skeleton -> Neo4j (no LLM)
+│   ├── conceptualize.py   # (3) summaries -> Bedrock (LangChain) -> COVERS edges in Neo4j
+│   ├── llm/               # provider interface: bedrock.py (default), gemini.py (fallback)
+│   ├── preflight.py       # key / region / expiry / model check before LLM stages
+│   ├── runs.py            # per-call log (MongoDB `runs`): tokens, latency, status
+│   └── config.py          # settings with defaults
+├── scripts/bedrock_spike.py  # Bedrock checks (key info, model access, PDF, caching)
+├── docs/bedrock-notes.md  # what we verified about Bedrock
+├── tests/                 # uv run pytest
+└── mock-data/             # local sample course material (gitignored)
 ```
 
 ## Running
 
-Requirements: Docker, [uv](https://docs.astral.sh/uv/), and a Gemini API key (`GEMINI_API_KEY` in `.env`).
+Requirements: Docker, [uv](https://docs.astral.sh/uv/), the wiki repo checked out next to this one (`../ML-resources`), and a Bedrock API key.
 
 ```bash
-cp .env.example .env                 # fill in secrets
+cp .env.example .env                 # fill in secrets, incl. AWS_BEARER_TOKEN_BEDROCK
 docker compose up -d garage mongo neo4j
 ./docker/garage/init.sh              # once: node layout, S3 key, "raw" bucket
-docker compose run --rm pipeline     # upload -> summarize -> conceptualize
+docker compose run --rm pipeline all --dry-run   # what would run, estimated tokens and time
+docker compose run --rm pipeline     # upload -> summarize -> seed -> conceptualize
 ```
 
-Run a single stage with `docker compose run --rm pipeline uv run python -m pipeline summarize`.
-`.env` holds secrets only; settings have defaults in `pipeline/config.py` (bucket, model, PDF selection) or `docker-compose.yml` (endpoints, region). To override one locally, add it to `.env`, e.g. `LECTURE_GLOB` selects which PDFs are processed (default: the Maschinelles Lernen lecture slides).
+Options (`docker compose run --rm pipeline <stage> [options]`):
+
+| Option | |
+|---|---|
+| `--courses ml,i2dl` | courses (default `ml`, setting `COURSES`) |
+| `--kinds lecture,exercise,reading` | input kinds (default `lecture,exercise`; `reading` is opt-in, books have 600–1000 pages) |
+| `--only ml/2.1`, `--only ml/exercise` | single documents or id prefixes |
+| `--limit N`, `--force`, `--concurrency N` | first N documents, redo finished sections, parallel documents (default 2) |
+| `--dry-run` | pending sections, token and time estimate; no writes, no LLM calls |
+| `--allow-partial` | start even if the key would expire before the run ends |
+
+### 12-hour Bedrock keys
+
+Bedrock short-term API keys are valid for 12 h and only in the region they were generated in (`eu-central-1`).
+Before an LLM stage the pipeline checks the key (expiry and region are read from the key itself, then one tiny call
+per model) and refuses to start if the run would outlast the key (override with `--allow-partial`).
+Every finished section is saved immediately, so when a key expires mid-run the pipeline stops with
+
+    Bedrock API key expired: generate a new one in the console (eu-central-1), put it in .env, rerun the same command
+
+and the rerun continues where it stopped, without repeating finished sections. No rebuild is needed: `.env` is read at
+every `docker compose run`. The key is never baked into the image, logged or stored in MongoDB.
+
+### Settings
+
+`.env` holds secrets only. Settings have defaults in `pipeline/config.py` (`LLM_PROVIDER`, `BEDROCK_MODEL_ID`,
+`BEDROCK_MODEL_ID_SUMMARIZE` / `_CONCEPTUALIZE`, `BEDROCK_EFFORT`, `COURSES`, `KINDS`, `S3_BUCKET`, ...) or in
+`docker-compose.yml` (endpoints, `AWS_REGION`, `WIKI_DIR`). To override one locally, add it to `.env`.
 
 - Neo4j browser: http://localhost:7474 (user `neo4j`, password from `.env`)
-- MongoDB: `mongodb://localhost:27017`, database `wiki`, collection `summaries`
+- MongoDB: `mongodb://localhost:27017`, database `wiki`, collections `documents`, `summaries`, `runs`
 - Garage S3: `http://localhost:3900`, bucket `raw`
 
-`mock-data/` holds local sample lecture material for development. It is gitignored and not committed.
+`mock-data/` holds local sample course material for development. It is gitignored and not committed.

@@ -1,0 +1,8 @@
+.env
+.env.*
+!.env.example
+mock-data/
+.venv/
+.git/
+.idea/
+**/__pycache__/
