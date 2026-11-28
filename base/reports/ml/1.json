@@ -1,0 +1,595 @@
+{
+ "_id": "ml/1",
+ "course": "ml",
+ "lecture_no": "1",
+ "title": "introduction",
+ "label": "ML 1",
+ "pdf_path": "ml/lecture/1_introduction.pdf",
+ "model": "eu.anthropic.claude-haiku-5-5",
+ "prompt_version": "2026-11-29.1",
+ "fingerprint": "b195f22fee0051821de9a7405d6abbdcabd44078",
+ "computed_at": "2026-11-28T14:12:13+00:00",
+ "informativity": {
+  "stars": 5.0,
+  "raw": 0.941,
+  "pages_total": 27,
+  "pages_counted": 17,
+  "pages_excluded_organizational": 10,
+  "pages_unrated": [],
+  "pages_by_category": {
+   "organizational": 10,
+   "structure": 0,
+   "content": 7,
+   "example": 10,
+   "recap": 0
+  },
+  "pages_without_new_information": [],
+  "note": "Of the 17 counted pages, all 7 content pages and all 10 example pages add new information. Seven example pages (2, 3, 4, 5, 7, 14, 15) add much and three (9, 10, 17) add some. The 10 organizational pages are excluded from the count."
+ },
+ "self_containedness": {
+  "stars": 3.5,
+  "raw": 0.612,
+  "concepts": [
+   {
+    "name": "Machine learning (learning from data)",
+    "first_page": 11,
+    "last_page": 11,
+    "role": "core",
+    "defined": "partly",
+    "motivated": "yes",
+    "derivation": "not_applicable",
+    "notation": "not_applicable",
+    "example": "yes",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "probabilistic notation P(a|b) shown in figure"
+    ],
+    "gap": "No formal definition of learning from data is given, and the P(b|a)P(a) annotation in the figure is never explained.",
+    "stars": 4.0,
+    "raw": 0.75
+   },
+   {
+    "name": "Supervised learning",
+    "first_page": 13,
+    "last_page": 13,
+    "role": "core",
+    "defined": "yes",
+    "motivated": "partly",
+    "derivation": "not_applicable",
+    "notation": "defined",
+    "example": "yes",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "loss function",
+     "generalization"
+    ],
+    "gap": "The slides do not say what f(x_i) ≈ y_i means quantitatively or how f is found.",
+    "stars": 4.0,
+    "raw": 0.8
+   },
+   {
+    "name": "Classification",
+    "first_page": 14,
+    "last_page": 14,
+    "role": "supporting",
+    "defined": "yes",
+    "motivated": "partly",
+    "derivation": "not_applicable",
+    "notation": "defined",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "How a classifier turns scores into a category decision is not shown.",
+    "stars": 4.5,
+    "raw": 0.9
+   },
+   {
+    "name": "Regression",
+    "first_page": 15,
+    "last_page": 15,
+    "role": "supporting",
+    "defined": "yes",
+    "motivated": "partly",
+    "derivation": "not_applicable",
+    "notation": "defined",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "No regression model or fitting procedure is shown.",
+    "stars": 4.5,
+    "raw": 0.9
+   },
+   {
+    "name": "Unsupervised learning",
+    "first_page": 16,
+    "last_page": 17,
+    "role": "core",
+    "defined": "yes",
+    "motivated": "partly",
+    "derivation": "not_applicable",
+    "notation": "not_applicable",
+    "example": "yes",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "embedding methods such as t-SNE"
+    ],
+    "gap": "The objective of finding structure in unlabeled data is not formalized.",
+    "stars": 4.0,
+    "raw": 0.75
+   },
+   {
+    "name": "Clustering",
+    "first_page": 16,
+    "last_page": 16,
+    "role": "supporting",
+    "defined": "partly",
+    "motivated": "partly",
+    "derivation": "not_applicable",
+    "notation": "not_applicable",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "No clustering algorithm or similarity measure is given.",
+    "stars": 4.0,
+    "raw": 0.75
+   },
+   {
+    "name": "Dimensionality reduction",
+    "first_page": 16,
+    "last_page": 16,
+    "role": "supporting",
+    "defined": "partly",
+    "motivated": "partly",
+    "derivation": "not_applicable",
+    "notation": "not_applicable",
+    "example": "yes",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "projection and PCA"
+    ],
+    "gap": "No mapping or projection objective is shown; only a plot is given.",
+    "stars": 3.5,
+    "raw": 0.625
+   },
+   {
+    "name": "Generative modeling",
+    "first_page": 17,
+    "last_page": 17,
+    "role": "supporting",
+    "defined": "partly",
+    "motivated": "partly",
+    "derivation": "not_applicable",
+    "notation": "not_applicable",
+    "example": "yes",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "probability distributions over data"
+    ],
+    "gap": "The model of the data distribution is not defined; only generated images are shown.",
+    "stars": 3.5,
+    "raw": 0.625
+   },
+   {
+    "name": "Topic models",
+    "first_page": 17,
+    "last_page": 17,
+    "role": "supporting",
+    "defined": "partly",
+    "motivated": "partly",
+    "derivation": "not_applicable",
+    "notation": "not_applicable",
+    "example": "no",
+    "self_contained": "no",
+    "missing_prerequisites": [
+     "latent variable models",
+     "bag-of-words representation"
+    ],
+    "gap": "Only a one-line description is given with no model or example.",
+    "stars": 2.0,
+    "raw": 0.25
+   },
+   {
+    "name": "Reinforcement learning",
+    "first_page": 18,
+    "last_page": 18,
+    "role": "supporting",
+    "defined": "partly",
+    "motivated": "partly",
+    "derivation": "not_applicable",
+    "notation": "not_applicable",
+    "example": "no",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "Markov decision process",
+     "reward function"
+    ],
+    "gap": "No agent, environment, or reward formalism is shown.",
+    "stars": 2.5,
+    "raw": 0.375
+   },
+   {
+    "name": "Semi-supervised learning",
+    "first_page": 18,
+    "last_page": 18,
+    "role": "supporting",
+    "defined": "partly",
+    "motivated": "partly",
+    "derivation": "not_applicable",
+    "notation": "not_applicable",
+    "example": "no",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "unlabeled-data assumptions"
+    ],
+    "gap": "No method or underlying assumption is described.",
+    "stars": 2.5,
+    "raw": 0.375
+   },
+   {
+    "name": "Active learning",
+    "first_page": 18,
+    "last_page": 18,
+    "role": "supporting",
+    "defined": "partly",
+    "motivated": "partly",
+    "derivation": "not_applicable",
+    "notation": "not_applicable",
+    "example": "no",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "query strategies",
+     "oracle labeling"
+    ],
+    "gap": "No criterion for choosing which samples to query is given.",
+    "stars": 2.5,
+    "raw": 0.375
+   },
+   {
+    "name": "Learning to learn (meta-learning)",
+    "first_page": 18,
+    "last_page": 18,
+    "role": "supporting",
+    "defined": "partly",
+    "motivated": "partly",
+    "derivation": "not_applicable",
+    "notation": "not_applicable",
+    "example": "no",
+    "self_contained": "no",
+    "missing_prerequisites": [
+     "model selection",
+     "hyperparameter optimization"
+    ],
+    "gap": "The mechanism by which a model constructs better models is not explained.",
+    "stars": 2.0,
+    "raw": 0.25
+   },
+   {
+    "name": "Learning to rank",
+    "first_page": 18,
+    "last_page": 18,
+    "role": "supporting",
+    "defined": "partly",
+    "motivated": "partly",
+    "derivation": "not_applicable",
+    "notation": "not_applicable",
+    "example": "no",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "ranking evaluation metrics"
+    ],
+    "gap": "No ranking objective or worked example is shown beyond the query question.",
+    "stars": 2.5,
+    "raw": 0.375
+   }
+  ],
+  "weakest": [
+   {
+    "name": "Topic models",
+    "first_page": 17,
+    "last_page": 17,
+    "role": "supporting",
+    "defined": "partly",
+    "motivated": "partly",
+    "derivation": "not_applicable",
+    "notation": "not_applicable",
+    "example": "no",
+    "self_contained": "no",
+    "missing_prerequisites": [
+     "latent variable models",
+     "bag-of-words representation"
+    ],
+    "gap": "Only a one-line description is given with no model or example.",
+    "stars": 2.0,
+    "raw": 0.25
+   },
+   {
+    "name": "Learning to learn (meta-learning)",
+    "first_page": 18,
+    "last_page": 18,
+    "role": "supporting",
+    "defined": "partly",
+    "motivated": "partly",
+    "derivation": "not_applicable",
+    "notation": "not_applicable",
+    "example": "no",
+    "self_contained": "no",
+    "missing_prerequisites": [
+     "model selection",
+     "hyperparameter optimization"
+    ],
+    "gap": "The mechanism by which a model constructs better models is not explained.",
+    "stars": 2.0,
+    "raw": 0.25
+   },
+   {
+    "name": "Reinforcement learning",
+    "first_page": 18,
+    "last_page": 18,
+    "role": "supporting",
+    "defined": "partly",
+    "motivated": "partly",
+    "derivation": "not_applicable",
+    "notation": "not_applicable",
+    "example": "no",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "Markov decision process",
+     "reward function"
+    ],
+    "gap": "No agent, environment, or reward formalism is shown.",
+    "stars": 2.5,
+    "raw": 0.375
+   },
+   {
+    "name": "Semi-supervised learning",
+    "first_page": 18,
+    "last_page": 18,
+    "role": "supporting",
+    "defined": "partly",
+    "motivated": "partly",
+    "derivation": "not_applicable",
+    "notation": "not_applicable",
+    "example": "no",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "unlabeled-data assumptions"
+    ],
+    "gap": "No method or underlying assumption is described.",
+    "stars": 2.5,
+    "raw": 0.375
+   },
+   {
+    "name": "Active learning",
+    "first_page": 18,
+    "last_page": 18,
+    "role": "supporting",
+    "defined": "partly",
+    "motivated": "partly",
+    "derivation": "not_applicable",
+    "notation": "not_applicable",
+    "example": "no",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "query strategies",
+     "oracle labeling"
+    ],
+    "gap": "No criterion for choosing which samples to query is given.",
+    "stars": 2.5,
+    "raw": 0.375
+   }
+  ],
+  "assumed_prerequisites": [
+   "probabilistic notation P(a|b) shown in figure",
+   "loss function",
+   "generalization",
+   "embedding methods such as t-SNE",
+   "projection and PCA",
+   "probability distributions over data",
+   "latent variable models",
+   "bag-of-words representation",
+   "Markov decision process",
+   "reward function",
+   "unlabeled-data assumptions",
+   "query strategies",
+   "oracle labeling",
+   "model selection",
+   "hyperparameter optimization",
+   "ranking evaluation metrics"
+  ],
+  "criteria": {
+   "defined": {
+    "fully_met": 4,
+    "applicable": 14
+   },
+   "motivated": {
+    "fully_met": 1,
+    "applicable": 14
+   },
+   "derivation": {
+    "fully_met": 0,
+    "applicable": 0
+   },
+   "notation": {
+    "fully_met": 3,
+    "applicable": 3
+   },
+   "example": {
+    "fully_met": 8,
+    "applicable": 14
+   },
+   "self_contained": {
+    "fully_met": 3,
+    "applicable": 14
+   }
+  },
+  "note": "Defined and motivated criteria are met on few concepts: only 4 of 14 applicable definitions and 1 of 14 motivations are fully met. The weakest concepts are topic models (page 17) and reinforcement learning (page 18), which have no worked example and no formal model."
+ },
+ "text_signals": {
+  "incremental_build_pages": [],
+  "text_repeat_pages": []
+ },
+ "page_ratings": [
+  {
+   "page": 1,
+   "category": "organizational",
+   "new_information": "none",
+   "note": "Title page with course and lecturer details"
+  },
+  {
+   "page": 2,
+   "category": "example",
+   "new_information": "much",
+   "note": "Examples of NLP applications: code, translation, ChatGPT"
+  },
+  {
+   "page": 3,
+   "category": "example",
+   "new_information": "much",
+   "note": "Generated images of lecture hall and stadium"
+  },
+  {
+   "page": 4,
+   "category": "example",
+   "new_information": "much",
+   "note": "Game playing examples: AlphaGo, Dota 2, StarCraft AlphaStar"
+  },
+  {
+   "page": 5,
+   "category": "example",
+   "new_information": "much",
+   "note": "Music recommendations, Netflix, Google AdSense examples"
+  },
+  {
+   "page": 6,
+   "category": "content",
+   "new_information": "much",
+   "note": "Data science pipeline from question to actionable insight"
+  },
+  {
+   "page": 7,
+   "category": "example",
+   "new_information": "much",
+   "note": "Physics, protein structure and medical image examples"
+  },
+  {
+   "page": 8,
+   "category": "content",
+   "new_information": "much",
+   "note": "Fields listed all unified by machine learning use"
+  },
+  {
+   "page": 9,
+   "category": "example",
+   "new_information": "some",
+   "note": "Course participation growth and ML popularity trends"
+  },
+  {
+   "page": 10,
+   "category": "example",
+   "new_information": "some",
+   "note": "Generated images showing progress over the last decade"
+  },
+  {
+   "page": 11,
+   "category": "content",
+   "new_information": "much",
+   "note": "Defines machine learning versus handcrafted rule-based approaches"
+  },
+  {
+   "page": 12,
+   "category": "content",
+   "new_information": "much",
+   "note": "Taxonomy of machine learning problem types"
+  },
+  {
+   "page": 13,
+   "category": "content",
+   "new_information": "much",
+   "note": "Formal supervised learning setup with training and test data"
+  },
+  {
+   "page": 14,
+   "category": "example",
+   "new_information": "much",
+   "note": "Classification examples with digit and object images"
+  },
+  {
+   "page": 15,
+   "category": "example",
+   "new_information": "much",
+   "note": "Regression examples with stock market charts"
+  },
+  {
+   "page": 16,
+   "category": "content",
+   "new_information": "much",
+   "note": "Unsupervised learning definition with clustering and dimensionality reduction"
+  },
+  {
+   "page": 17,
+   "category": "example",
+   "new_information": "some",
+   "note": "Generative modeling and topic model examples"
+  },
+  {
+   "page": 18,
+   "category": "content",
+   "new_information": "much",
+   "note": "Overview of other ML categories like reinforcement learning"
+  },
+  {
+   "page": 19,
+   "category": "organizational",
+   "new_information": "none",
+   "note": "Staff, website, and course credit details"
+  },
+  {
+   "page": 20,
+   "category": "organizational",
+   "new_information": "none",
+   "note": "Piazza registration and communication instructions"
+  },
+  {
+   "page": 21,
+   "category": "organizational",
+   "new_information": "none",
+   "note": "Weekly schedule of lectures, Q&A, and exercises"
+  },
+  {
+   "page": 22,
+   "category": "organizational",
+   "new_information": "none",
+   "note": "Exam format and conditions"
+  },
+  {
+   "page": 23,
+   "category": "organizational",
+   "new_information": "none",
+   "note": "Planned topics by week and date"
+  },
+  {
+   "page": 24,
+   "category": "organizational",
+   "new_information": "little",
+   "note": "Course scope and prerequisite role for advanced courses"
+  },
+  {
+   "page": 25,
+   "category": "organizational",
+   "new_information": "little",
+   "note": "Courses this lecture is not about, with alternatives"
+  },
+  {
+   "page": 26,
+   "category": "organizational",
+   "new_information": "none",
+   "note": "Recommended textbooks for the course"
+  },
+  {
+   "page": 27,
+   "category": "organizational",
+   "new_information": "little",
+   "note": "Preparation reading and exercise for next steps"
+  }
+ ]
+}

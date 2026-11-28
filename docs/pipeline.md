@@ -1,25 +1,23 @@
 # How the pipeline works
 
-The three databases **are** the wiki. Everything in them is created by the agents from uploaded course material; no
-external wiki, concept tree or glossary is used.
+The three databases **are** the wiki. Nothing comes from an external wiki, concept tree or glossary.
 
-1. **Base wiki:** the material in `mock-data/` (ML, I2DL, Datenbanksysteme, as listed in `base.toml`) is uploaded
-   once with `python -m pipeline base`. The worker builds the base wiki from it: courses, lecture sections, summaries,
-   the concept hierarchy, glossary, wiki pages and lecture statistics. These are the wiki's courses.
-2. **Adding a lecture:** a professor picks an existing course by its id (`ml`, `i2dl`, `dbs`; `python -m pipeline
+1. **Base wiki (loaded, not built by the pipeline):** ML, I2DL and Datenbanksysteme from `mock-data/`, generated once
+   by the agents and curated by hand, stored as a snapshot in `base/` (see "Base wiki" below). `python -m pipeline
+   base load` puts it into empty databases. These are the wiki's courses.
+2. **Adding a lecture (the pipeline):** a professor picks an existing course by its id (`ml`, `i2dl`, `dbs`; `python -m pipeline
    courses`) and uploads one lecture through three upload sections: **lecture** (slides), **exercise / exam** (sheet +
    solution, optional) and **additional reading** (book chapter, related publication, optional). The exercise and
    reading belong to that lecture. The worker adds everything to that course: sections and summaries, lecture
    statistics for the slides, concepts placed into the existing hierarchy, the concept pages it teaches updated, the
    lecture and course pages regenerated.
 
-Both are **the same pipeline**: one worker, one per-document flow. They differ only in who puts files into the queue
-(`base` all of mock-data at once, a professor one lecture at a time); every document is added to whatever wiki
-exists at that moment.
+The pipeline only handles case 2: each uploaded document is added to the wiki that exists at that moment.
 
 ```
- base material (mock-data, base.toml)          professor: lecture + exercise/exam + reading for course id X
-                 └───────────────┬──────────────────────┘
+ base/ snapshot ──base load──► databases        professor: lecture + exercise/exam + reading for course id X
+                                                                 │
+                                 ┌───────────────────────────────┘
                                  ▼
              Garage bucket queue/{course id}/lecture/…pdf, exercise/{lecture no}/…pdf, reading/{lecture no}/…pdf
                                  │ ingest (no LLM; unknown course id → queue/_rejected/)
@@ -61,9 +59,8 @@ timeline and a frontend can poll.
 
 ## Courses and the queue layout
 
-- The base courses are registered from `base.toml` (id, folder in `mock-data/`, globs per kind) in MongoDB
-  `courses` `{_id, folder, title, label}`. The structure agent names each course from its first lecture (title as on
-  the slides, short label for slide links like "ML 2.1" or "DBS 3").
+- The courses come with the base wiki: MongoDB `courses` `{_id, folder, title, label}` (`ml` Machine Learning,
+  `i2dl` Introduction to Deep Learning, `dbs` Datenbanksysteme; label for slide links like "ML 2.1" or "DBS 3").
 - The three upload sections map to three folders (`lectures` / `exercises` are accepted too):
 
   | Upload section | Queue key | Document |
@@ -153,9 +150,9 @@ previous versions in `wiki_history`. Page ids: `concept/{id}`, `course/{id}`, `l
 
 ## Lecture statistics (stats)
 
-Feedback for the professor on the lecture **they upload**: computed only for uploaded lectures (`documents.source:
-"upload"`), from that lecture's slides only, once per lecture. The base material from mock-data gets none (`base`
-marks its files with S3 metadata `source=base`). Two measures, each 1–5 stars in half steps with a short "why" note:
+Feedback for the professor on the lecture **they upload**: computed for uploaded lectures (`documents.source:
+"upload"`), from that lecture's slides only, once per lecture. The base wiki keeps the reports it was built with
+(`source: "base"` documents are never rated again). Two measures, each 1–5 stars in half steps with a short "why" note:
 
 - **Informativity** (= 1 − redundancy): how much of the slides carries new information; organizational pages
   (logistics, exam info, title page) are excluded.
@@ -165,6 +162,26 @@ marks its files with S3 metadata `source=base`). Two measures, each 1–5 stars 
 Page audit ∥ concept audit (each on the whole PDF), then a short text call for the notes. Scores are computed in code
 (r ∈ [0, 1] → 1 + 4r, rounded to half stars). Stored in `lecture_stats` and `reports/{course}/{no}.json/.md`. Each
 lecture is rated once.
+
+## Base wiki
+
+`base/` is a snapshot of the curated base, in the repo:
+
+| File | Contents |
+|---|---|
+| `base/mongo/{courses,documents,summaries,wiki_pages,lecture_stats}.json` | MongoDB collections (extended JSON) |
+| `base/graph.json` | Neo4j nodes (labels, properties) and relationships |
+| `base/reports/` | lecture reports (reports bucket) |
+| `base/raw_files.json` | raw bucket key → PDF under `mock-data/` (the PDFs are not in the repo) |
+
+- `python -m pipeline base load` wipes the databases (only with `--force` if the wiki already has documents; the
+  `runs` cost log is kept) and loads the snapshot, including the PDFs into the raw bucket.
+- How it was made: the ML, I2DL and Datenbanksysteme files were run through the pipeline once
+  ([timing-test-2026-11-28.md](timing-test-2026-11-28.md)), then curated by hand: Deep Learning moved below Machine
+  Learning (it was created as a parallel field because ML and I2DL were processed at the same time), duplicate
+  concepts merged ("Random Forest" / "Random Forests"), Linear Algebra and Predicate Calculus placed under a
+  Mathematics field, all documents marked `source: "base"`. `python -m pipeline base export` writes the current
+  databases back to `base/` after such changes.
 
 ## eval (no LLM)
 

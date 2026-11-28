@@ -1,0 +1,833 @@
+{
+ "_id": "dbs/3",
+ "course": "dbs",
+ "lecture_no": "3",
+ "title": "dbs1 03",
+ "label": "DBS 3",
+ "pdf_path": "dbs/lecture/dbs1_03.pdf",
+ "model": "eu.anthropic.claude-haiku-5-5",
+ "prompt_version": "2026-11-29.1",
+ "fingerprint": "6888578939cd98119a14e05a074809b0831079da",
+ "computed_at": "2026-11-28T14:26:55+00:00",
+ "informativity": {
+  "stars": 4.5,
+  "raw": 0.869,
+  "pages_total": 57,
+  "pages_counted": 56,
+  "pages_excluded_organizational": 1,
+  "pages_unrated": [],
+  "pages_by_category": {
+   "organizational": 1,
+   "structure": 2,
+   "content": 26,
+   "example": 28,
+   "recap": 0
+  },
+  "pages_without_new_information": [],
+  "note": "38 of 56 counted pages add much new information, and 11 example pages add some. The lowest-scoring pages are example pages 36, 50 and 55, which add little, plus structure page 20."
+ },
+ "self_containedness": {
+  "stars": 4.5,
+  "raw": 0.847,
+  "concepts": [
+   {
+    "name": "Relationale Algebra as algebra with closure",
+    "first_page": 3,
+    "last_page": 4,
+    "role": "core",
+    "defined": "partly",
+    "motivated": "yes",
+    "derivation": "not_applicable",
+    "notation": "partly",
+    "example": "yes",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "Algebra as operand set with operations"
+    ],
+    "gap": "Closure is stated, but the link from abstract algebra examples to relations as operands is only sketched.",
+    "stars": 4.0,
+    "raw": 0.7
+   },
+   {
+    "name": "Vereinigung (union) and Differenz (difference)",
+    "first_page": 6,
+    "last_page": 7,
+    "role": "core",
+    "defined": "yes",
+    "motivated": "partly",
+    "derivation": "not_applicable",
+    "notation": "defined",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [
+     "Set-builder notation"
+    ],
+    "gap": "Cardinality bounds are given without proof, though the example illustrates duplicate elimination.",
+    "stars": 4.5,
+    "raw": 0.9
+   },
+   {
+    "name": "Kartesisches Produkt (Cartesian product)",
+    "first_page": 8,
+    "last_page": 9,
+    "role": "core",
+    "defined": "yes",
+    "motivated": "partly",
+    "derivation": "not_applicable",
+    "notation": "defined",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "Motivation is limited to the question whether the result is intuitive, which is left open.",
+    "stars": 4.5,
+    "raw": 0.9
+   },
+   {
+    "name": "Selektion (selection)",
+    "first_page": 10,
+    "last_page": 11,
+    "role": "core",
+    "defined": "yes",
+    "motivated": "yes",
+    "derivation": "not_applicable",
+    "notation": "defined",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "",
+    "stars": 5.0,
+    "raw": 1.0
+   },
+   {
+    "name": "Projektion (projection) and its cardinality bound",
+    "first_page": 13,
+    "last_page": 14,
+    "role": "core",
+    "defined": "yes",
+    "motivated": "yes",
+    "derivation": "not_applicable",
+    "notation": "defined",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "",
+    "stars": 5.0,
+    "raw": 1.0
+   },
+   {
+    "name": "Duplikat-Elimination and its complexity",
+    "first_page": 15,
+    "last_page": 15,
+    "role": "supporting",
+    "defined": "partly",
+    "motivated": "yes",
+    "derivation": "steps_missing",
+    "notation": "not_applicable",
+    "example": "no",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "Sorting algorithms",
+     "Big-O notation"
+    ],
+    "gap": "The O(n log n) sorting-based algorithm is stated without the algorithm or derivation.",
+    "stars": 3.0,
+    "raw": 0.5
+   },
+   {
+    "name": "Beispiel-Anfragen (algebra queries on cities and states)",
+    "first_page": 16,
+    "last_page": 17,
+    "role": "supporting",
+    "defined": "yes",
+    "motivated": "partly",
+    "derivation": "not_applicable",
+    "notation": "defined",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "",
+    "stars": 4.5,
+    "raw": 0.9
+   },
+   {
+    "name": "Mengendifferenz pitfall for filtered relations (Bundesländer)",
+    "first_page": 18,
+    "last_page": 19,
+    "role": "supporting",
+    "defined": "partly",
+    "motivated": "yes",
+    "derivation": "not_applicable",
+    "notation": "partly",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "Explains why difference over whole tuples fails, but the general rule for projecting before difference is only shown by example.",
+    "stars": 4.0,
+    "raw": 0.8
+   },
+   {
+    "name": "Durchschnitt (intersection)",
+    "first_page": 21,
+    "last_page": 22,
+    "role": "supporting",
+    "defined": "yes",
+    "motivated": "yes",
+    "derivation": "steps_missing",
+    "notation": "defined",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "The identity A ∩ B = A − (A − B) is stated without a worked proof.",
+    "stars": 4.5,
+    "raw": 0.917
+   },
+   {
+    "name": "Quotient (division) operator",
+    "first_page": 23,
+    "last_page": 23,
+    "role": "supporting",
+    "defined": "no",
+    "motivated": "partly",
+    "derivation": "result_only",
+    "notation": "partly",
+    "example": "yes",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "Universal quantifier",
+     "Formal definition of division"
+    ],
+    "gap": "No formal definition of R1 ÷ R2 is given; only an example and a description as inverse of product.",
+    "stars": 2.5,
+    "raw": 0.417
+   },
+   {
+    "name": "Join (theta, equi, natural) and its implementation via selection over product",
+    "first_page": 24,
+    "last_page": 25,
+    "role": "core",
+    "defined": "yes",
+    "motivated": "partly",
+    "derivation": "not_applicable",
+    "notation": "defined",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "",
+    "stars": 4.5,
+    "raw": 0.9
+   },
+   {
+    "name": "SQL SELECT-FROM-WHERE as algebra mapping",
+    "first_page": 26,
+    "last_page": 29,
+    "role": "core",
+    "defined": "yes",
+    "motivated": "yes",
+    "derivation": "not_applicable",
+    "notation": "defined",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "",
+    "stars": 5.0,
+    "raw": 1.0
+   },
+   {
+    "name": "Relational completeness of SQL",
+    "first_page": 27,
+    "last_page": 27,
+    "role": "supporting",
+    "defined": "partly",
+    "motivated": "yes",
+    "derivation": "result_only",
+    "notation": "not_applicable",
+    "example": "no",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "Formal definition of relational completeness"
+    ],
+    "gap": "Claimed equivalence to relational algebra is stated without proof or formal definition.",
+    "stars": 2.5,
+    "raw": 0.4
+   },
+   {
+    "name": "LIKE pattern matching and NULL tests in WHERE",
+    "first_page": 32,
+    "last_page": 34,
+    "role": "supporting",
+    "defined": "yes",
+    "motivated": "partly",
+    "derivation": "not_applicable",
+    "notation": "defined",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "",
+    "stars": 4.5,
+    "raw": 0.9
+   },
+   {
+    "name": "Outer Join (left, right, full)",
+    "first_page": 40,
+    "last_page": 42,
+    "role": "supporting",
+    "defined": "partly",
+    "motivated": "yes",
+    "derivation": "not_applicable",
+    "notation": "partly",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [
+     "NULL semantics"
+    ],
+    "gap": "The ⊥ symbol in the example tables is used without explicit definition on the slide.",
+    "stars": 4.0,
+    "raw": 0.8
+   },
+   {
+    "name": "UNION, INTERSECT, EXCEPT in SQL and union corresponding",
+    "first_page": 43,
+    "last_page": 47,
+    "role": "supporting",
+    "defined": "yes",
+    "motivated": "partly",
+    "derivation": "not_applicable",
+    "notation": "defined",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "",
+    "stars": 4.5,
+    "raw": 0.9
+   },
+   {
+    "name": "UPDATE statement",
+    "first_page": 49,
+    "last_page": 51,
+    "role": "supporting",
+    "defined": "yes",
+    "motivated": "partly",
+    "derivation": "not_applicable",
+    "notation": "defined",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "",
+    "stars": 4.5,
+    "raw": 0.9
+   },
+   {
+    "name": "DELETE statement",
+    "first_page": 52,
+    "last_page": 52,
+    "role": "supporting",
+    "defined": "yes",
+    "motivated": "partly",
+    "derivation": "not_applicable",
+    "notation": "defined",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "",
+    "stars": 4.5,
+    "raw": 0.9
+   },
+   {
+    "name": "INSERT statement (constant and computed tuples)",
+    "first_page": 53,
+    "last_page": 57,
+    "role": "supporting",
+    "defined": "yes",
+    "motivated": "partly",
+    "derivation": "not_applicable",
+    "notation": "defined",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [
+     "Subqueries"
+    ],
+    "gap": "Computed-tuple insertion refers to subqueries treated only in Kapitel 4.",
+    "stars": 4.5,
+    "raw": 0.9
+   }
+  ],
+  "weakest": [
+   {
+    "name": "Relational completeness of SQL",
+    "first_page": 27,
+    "last_page": 27,
+    "role": "supporting",
+    "defined": "partly",
+    "motivated": "yes",
+    "derivation": "result_only",
+    "notation": "not_applicable",
+    "example": "no",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "Formal definition of relational completeness"
+    ],
+    "gap": "Claimed equivalence to relational algebra is stated without proof or formal definition.",
+    "stars": 2.5,
+    "raw": 0.4
+   },
+   {
+    "name": "Quotient (division) operator",
+    "first_page": 23,
+    "last_page": 23,
+    "role": "supporting",
+    "defined": "no",
+    "motivated": "partly",
+    "derivation": "result_only",
+    "notation": "partly",
+    "example": "yes",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "Universal quantifier",
+     "Formal definition of division"
+    ],
+    "gap": "No formal definition of R1 ÷ R2 is given; only an example and a description as inverse of product.",
+    "stars": 2.5,
+    "raw": 0.417
+   },
+   {
+    "name": "Duplikat-Elimination and its complexity",
+    "first_page": 15,
+    "last_page": 15,
+    "role": "supporting",
+    "defined": "partly",
+    "motivated": "yes",
+    "derivation": "steps_missing",
+    "notation": "not_applicable",
+    "example": "no",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "Sorting algorithms",
+     "Big-O notation"
+    ],
+    "gap": "The O(n log n) sorting-based algorithm is stated without the algorithm or derivation.",
+    "stars": 3.0,
+    "raw": 0.5
+   },
+   {
+    "name": "Relationale Algebra as algebra with closure",
+    "first_page": 3,
+    "last_page": 4,
+    "role": "core",
+    "defined": "partly",
+    "motivated": "yes",
+    "derivation": "not_applicable",
+    "notation": "partly",
+    "example": "yes",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "Algebra as operand set with operations"
+    ],
+    "gap": "Closure is stated, but the link from abstract algebra examples to relations as operands is only sketched.",
+    "stars": 4.0,
+    "raw": 0.7
+   },
+   {
+    "name": "Mengendifferenz pitfall for filtered relations (Bundesländer)",
+    "first_page": 18,
+    "last_page": 19,
+    "role": "supporting",
+    "defined": "partly",
+    "motivated": "yes",
+    "derivation": "not_applicable",
+    "notation": "partly",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "Explains why difference over whole tuples fails, but the general rule for projecting before difference is only shown by example.",
+    "stars": 4.0,
+    "raw": 0.8
+   }
+  ],
+  "assumed_prerequisites": [
+   "Algebra as operand set with operations",
+   "Set-builder notation",
+   "Sorting algorithms",
+   "Big-O notation",
+   "Universal quantifier",
+   "Formal definition of division",
+   "Formal definition of relational completeness",
+   "NULL semantics",
+   "Subqueries"
+  ],
+  "criteria": {
+   "defined": {
+    "fully_met": 13,
+    "applicable": 19
+   },
+   "motivated": {
+    "fully_met": 9,
+    "applicable": 19
+   },
+   "derivation": {
+    "fully_met": 0,
+    "applicable": 4
+   },
+   "notation": {
+    "fully_met": 13,
+    "applicable": 17
+   },
+   "example": {
+    "fully_met": 17,
+    "applicable": 19
+   },
+   "self_contained": {
+    "fully_met": 15,
+    "applicable": 19
+   }
+  },
+  "note": "Examples, self-containedness and definitions are mostly met (17 of 19 examples, 15 of 19 self-contained), but no derivation is fully met (0 of 4). Pages 15, 21, 23 and 27 give steps missing or results only, and motivation is fully met on only 9 of 19 criteria, with join and update pages such as 24-25 marked partly."
+ },
+ "text_signals": {
+  "incremental_build_pages": [],
+  "text_repeat_pages": []
+ },
+ "page_ratings": [
+  {
+   "page": 1,
+   "category": "organizational",
+   "new_information": "none",
+   "note": "Title page with university, lecturer, and semester details"
+  },
+  {
+   "page": 2,
+   "category": "structure",
+   "new_information": "some",
+   "note": "Introduces formal models: relational algebra and relational calculus, linked to SQL and QBE"
+  },
+  {
+   "page": 3,
+   "category": "content",
+   "new_information": "much",
+   "note": "Defines algebra abstractly: operand set, operations, closure, examples"
+  },
+  {
+   "page": 4,
+   "category": "content",
+   "new_information": "some",
+   "note": "Relational algebra operands are relations; operations select and combine tables"
+  },
+  {
+   "page": 5,
+   "category": "content",
+   "new_information": "much",
+   "note": "Lists five basic operations with formal notation: union, difference, product, selection, projection"
+  },
+  {
+   "page": 6,
+   "category": "content",
+   "new_information": "much",
+   "note": "Union and difference schema requirements plus cardinality bounds and tuple equality"
+  },
+  {
+   "page": 7,
+   "category": "example",
+   "new_information": "much",
+   "note": "Employee and student example for union and difference with duplicate elimination"
+  },
+  {
+   "page": 8,
+   "category": "content",
+   "new_information": "much",
+   "note": "Cartesian product definition and cardinality formula |S×T| = |S|·|T|"
+  },
+  {
+   "page": 9,
+   "category": "example",
+   "new_information": "much",
+   "note": "Employees times departments example; asks whether result is intuitive"
+  },
+  {
+   "page": 10,
+   "category": "content",
+   "new_information": "much",
+   "note": "Selection definition, formula components, comparison and boolean operators"
+  },
+  {
+   "page": 11,
+   "category": "example",
+   "new_information": "some",
+   "note": "Selection example choosing employees from department 01"
+  },
+  {
+   "page": 12,
+   "category": "example",
+   "new_information": "some",
+   "note": "Selection over product yields join; introduces the term Join"
+  },
+  {
+   "page": 13,
+   "category": "content",
+   "new_information": "much",
+   "note": "Projection definition, index notation, and cardinality bound with duplicate reason"
+  },
+  {
+   "page": 14,
+   "category": "example",
+   "new_information": "some",
+   "note": "Projection example showing duplicate elimination from multiset to set"
+  },
+  {
+   "page": 15,
+   "category": "content",
+   "new_information": "much",
+   "note": "Duplicate elimination algorithm with quadratic and sorting complexity"
+  },
+  {
+   "page": 16,
+   "category": "example",
+   "new_information": "much",
+   "note": "City and country schema queries: large cities, Passau, population comparison"
+  },
+  {
+   "page": 17,
+   "category": "example",
+   "new_information": "much",
+   "note": "Queries for CDU-governed cities and SPD-only states using difference"
+  },
+  {
+   "page": 18,
+   "category": "example",
+   "new_information": "some",
+   "note": "Table of German states with population and parties as data"
+  },
+  {
+   "page": 19,
+   "category": "example",
+   "new_information": "much",
+   "note": "Shows why set difference fails for SPD-only states and the projection fix"
+  },
+  {
+   "page": 20,
+   "category": "structure",
+   "new_information": "little",
+   "note": "Lists derived operations: intersection, quotient, join"
+  },
+  {
+   "page": 21,
+   "category": "example",
+   "new_information": "much",
+   "note": "Intersection definition with mitarbeiter and studierende example"
+  },
+  {
+   "page": 22,
+   "category": "content",
+   "new_information": "much",
+   "note": "Intersection derived from difference via A minus (A minus B), with textbook note"
+  },
+  {
+   "page": 23,
+   "category": "example",
+   "new_information": "much",
+   "note": "Quotient operation example for programmers who know all languages"
+  },
+  {
+   "page": 24,
+   "category": "content",
+   "new_information": "much",
+   "note": "Join variants: theta, equi, natural, with definitions"
+  },
+  {
+   "page": 25,
+   "category": "example",
+   "new_information": "some",
+   "note": "Join implemented via selection over product, applied to city and country queries"
+  },
+  {
+   "page": 26,
+   "category": "content",
+   "new_information": "much",
+   "note": "Basic SQL query form mapped to projection, product, selection"
+  },
+  {
+   "page": 27,
+   "category": "content",
+   "new_information": "much",
+   "note": "SQL relational completeness and differences from algebra"
+  },
+  {
+   "page": 28,
+   "category": "content",
+   "new_information": "much",
+   "note": "SELECT projection with DISTINCT for duplicate elimination"
+  },
+  {
+   "page": 29,
+   "category": "example",
+   "new_information": "much",
+   "note": "SELECT expressions, aliases, and currency conversion example"
+  },
+  {
+   "page": 30,
+   "category": "content",
+   "new_information": "much",
+   "note": "FROM clause forms cartesian product and qualified attribute names"
+  },
+  {
+   "page": 31,
+   "category": "example",
+   "new_information": "much",
+   "note": "Table aliases, star notation, and self-join syntax"
+  },
+  {
+   "page": 32,
+   "category": "content",
+   "new_information": "much",
+   "note": "WHERE clause predicate forms including NULL, LIKE, and IN"
+  },
+  {
+   "page": 33,
+   "category": "content",
+   "new_information": "some",
+   "note": "Scalar expressions in predicates and query evaluation idea"
+  },
+  {
+   "page": 34,
+   "category": "example",
+   "new_information": "much",
+   "note": "LIKE wildcards with example selecting names ending in er"
+  },
+  {
+   "page": 35,
+   "category": "content",
+   "new_information": "much",
+   "note": "Join syntax variants: where, join on, using, natural join"
+  },
+  {
+   "page": 36,
+   "category": "example",
+   "new_information": "little",
+   "note": "Recap of product and join example from earlier slide"
+  },
+  {
+   "page": 37,
+   "category": "example",
+   "new_information": "much",
+   "note": "Supplier and customer SQL queries for Mehl, Milch, and Huber"
+  },
+  {
+   "page": 38,
+   "category": "example",
+   "new_information": "much",
+   "note": "Self-join queries on customers and suppliers"
+  },
+  {
+   "page": 39,
+   "category": "example",
+   "new_information": "much",
+   "note": "Worked self-join with suppliers table showing filtering by name order"
+  },
+  {
+   "page": 40,
+   "category": "content",
+   "new_information": "much",
+   "note": "Problem of inner join losing tuples without join partners"
+  },
+  {
+   "page": 41,
+   "category": "example",
+   "new_information": "some",
+   "note": "Natural outer join filling missing tuples with NULL values"
+  },
+  {
+   "page": 42,
+   "category": "content",
+   "new_information": "much",
+   "note": "Overview of inner, left, right, full outer join variants with examples"
+  },
+  {
+   "page": 43,
+   "category": "content",
+   "new_information": "much",
+   "note": "SQL union, union all, intersect, except operations"
+  },
+  {
+   "page": 44,
+   "category": "content",
+   "new_information": "much",
+   "note": "SQL compatibility of domains versus strict algebra schema requirement"
+  },
+  {
+   "page": 45,
+   "category": "example",
+   "new_information": "much",
+   "note": "Union corresponding example restricting to shared attribute names"
+  },
+  {
+   "page": 46,
+   "category": "example",
+   "new_information": "some",
+   "note": "Explicit projection alternatives for union with null padding"
+  },
+  {
+   "page": 47,
+   "category": "example",
+   "new_information": "some",
+   "note": "Column order effects of union corresponding with first query precedence"
+  },
+  {
+   "page": 48,
+   "category": "content",
+   "new_information": "much",
+   "note": "Update, delete, insert as modification operations, single and multi tuple"
+  },
+  {
+   "page": 49,
+   "category": "content",
+   "new_information": "much",
+   "note": "UPDATE syntax and effect"
+  },
+  {
+   "page": 50,
+   "category": "example",
+   "new_information": "little",
+   "note": "UPDATE examples: all rows versus single row by key"
+  },
+  {
+   "page": 51,
+   "category": "example",
+   "new_information": "some",
+   "note": "UPDATE using old attribute value; integrity violation aborts operation"
+  },
+  {
+   "page": 52,
+   "category": "content",
+   "new_information": "much",
+   "note": "DELETE syntax, semantics, and example"
+  },
+  {
+   "page": 53,
+   "category": "content",
+   "new_information": "much",
+   "note": "INSERT forms: constant tuples and computed tuples"
+  },
+  {
+   "page": 54,
+   "category": "example",
+   "new_information": "some",
+   "note": "Inserting constant tuple with attribute list, NULL padding example"
+  },
+  {
+   "page": 55,
+   "category": "example",
+   "new_information": "little",
+   "note": "Inserting constant tuple without attribute list, positional mapping"
+  },
+  {
+   "page": 56,
+   "category": "content",
+   "new_information": "much",
+   "note": "INSERT of computed tuples via SELECT subquery and its semantics"
+  },
+  {
+   "page": 57,
+   "category": "example",
+   "new_information": "some",
+   "note": "Example inserting suppliers into customer relation with zero balance"
+  }
+ ]
+}

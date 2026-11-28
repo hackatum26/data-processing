@@ -1,0 +1,935 @@
+{
+ "_id": "i2dl/6",
+ "course": "i2dl",
+ "lecture_no": "6",
+ "title": "TrainingNN",
+ "label": "I2DL 6",
+ "pdf_path": "i2dl/lecture/6.TrainingNN.pdf",
+ "model": "eu.anthropic.claude-haiku-5-5",
+ "prompt_version": "2026-11-29.1",
+ "fingerprint": "ca78c125d8a5410cd80c9eac0a5887c37282e2c5",
+ "computed_at": "2026-11-28T14:11:24+00:00",
+ "informativity": {
+  "stars": 3.0,
+  "raw": 0.53,
+  "pages_total": 70,
+  "pages_counted": 66,
+  "pages_excluded_organizational": 4,
+  "pages_unrated": [],
+  "pages_by_category": {
+   "organizational": 4,
+   "structure": 5,
+   "content": 35,
+   "example": 22,
+   "recap": 4
+  },
+  "pages_without_new_information": [
+   {
+    "page": 2,
+    "category": "structure",
+    "note": "Section divider for Lecture 5 recap"
+   },
+   {
+    "page": 8,
+    "category": "structure",
+    "note": "Section divider for training neural nets"
+   },
+   {
+    "page": 37,
+    "category": "structure",
+    "note": "Section title page with no content"
+   },
+   {
+    "page": 43,
+    "category": "structure",
+    "note": "Section divider for TensorBoard visualization"
+   },
+   {
+    "page": 49,
+    "category": "structure",
+    "note": "Section divider question page"
+   }
+  ],
+  "note": "Most counted pages add some or little new information (24 some, 10 little, 1 much among 35 content pages; 18 example pages add some or little). Five structure pages (2, 8, 37, 43, 49) add none and lower the average, alongside four recap pages (3, 33, 34, 65) that add little."
+ },
+ "self_containedness": {
+  "stars": 4.0,
+  "raw": 0.758,
+  "concepts": [
+   {
+    "name": "Stochastic Gradient Descent (SGD) with minibatches",
+    "first_page": 4,
+    "last_page": 4,
+    "role": "core",
+    "defined": "yes",
+    "motivated": "partly",
+    "derivation": "not_applicable",
+    "notation": "defined",
+    "example": "no",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "",
+    "stars": 4.0,
+    "raw": 0.7
+   },
+   {
+    "name": "Gradient Descent with Momentum",
+    "first_page": 5,
+    "last_page": 5,
+    "role": "core",
+    "defined": "yes",
+    "motivated": "partly",
+    "derivation": "not_applicable",
+    "notation": "defined",
+    "example": "no",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "Intuition for why an exponentially weighted velocity helps is only implied by the 'friction' label.",
+    "stars": 4.0,
+    "raw": 0.7
+   },
+   {
+    "name": "RMSProp",
+    "first_page": 6,
+    "last_page": 6,
+    "role": "core",
+    "defined": "yes",
+    "motivated": "yes",
+    "derivation": "result_only",
+    "notation": "defined",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "The update uses a second-moment estimate; the slide does not explain why epsilon is needed beyond the formula.",
+    "stars": 4.5,
+    "raw": 0.833
+   },
+   {
+    "name": "Adam",
+    "first_page": 7,
+    "last_page": 7,
+    "role": "core",
+    "defined": "yes",
+    "motivated": "partly",
+    "derivation": "steps_missing",
+    "notation": "defined",
+    "example": "no",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "bias correction reasoning for exponential averages"
+    ],
+    "gap": "The slide gives bias-corrected update formulas but does not derive why the correction 1-beta^(k+1) is needed.",
+    "stars": 3.5,
+    "raw": 0.583
+   },
+   {
+    "name": "AdamW",
+    "first_page": 7,
+    "last_page": 7,
+    "role": "supporting",
+    "defined": "no",
+    "motivated": "no",
+    "derivation": "not_applicable",
+    "notation": "not_applicable",
+    "example": "no",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "weight decay / L2 regularization"
+    ],
+    "gap": "Only named as standard; the difference from Adam's update is not shown.",
+    "stars": 1.5,
+    "raw": 0.125
+   },
+   {
+    "name": "Learning rate effects (too high vs too low)",
+    "first_page": 9,
+    "last_page": 10,
+    "role": "core",
+    "defined": "partly",
+    "motivated": "yes",
+    "derivation": "not_applicable",
+    "notation": "not_applicable",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "",
+    "stars": 4.5,
+    "raw": 0.875
+   },
+   {
+    "name": "Learning rate decay schedules",
+    "first_page": 11,
+    "last_page": 13,
+    "role": "core",
+    "defined": "yes",
+    "motivated": "partly",
+    "derivation": "not_applicable",
+    "notation": "defined",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "Several schedules are listed as options without guidance on which to choose beyond the plots.",
+    "stars": 4.5,
+    "raw": 0.9
+   },
+   {
+    "name": "Cyclic and cosine annealing schedules",
+    "first_page": 13,
+    "last_page": 14,
+    "role": "supporting",
+    "defined": "partly",
+    "motivated": "partly",
+    "derivation": "not_applicable",
+    "notation": "not_applicable",
+    "example": "yes",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "cosine function shape"
+    ],
+    "gap": "Formulas for cyclic and cosine schedules are not given; only plotted curves are shown.",
+    "stars": 3.5,
+    "raw": 0.625
+   },
+   {
+    "name": "Learning rate warmup",
+    "first_page": 15,
+    "last_page": 15,
+    "role": "supporting",
+    "defined": "yes",
+    "motivated": "yes",
+    "derivation": "not_applicable",
+    "notation": "partly",
+    "example": "yes",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "large-batch training scaling rule"
+    ],
+    "gap": "The rule for scaling the rate with batch size is stated only through one example value (alpha=3.2 at batch 8192).",
+    "stars": 4.0,
+    "raw": 0.8
+   },
+   {
+    "name": "Training schedule (manual learning rate)",
+    "first_page": 16,
+    "last_page": 16,
+    "role": "supporting",
+    "defined": "yes",
+    "motivated": "partly",
+    "derivation": "not_applicable",
+    "notation": "not_applicable",
+    "example": "no",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "",
+    "stars": 3.5,
+    "raw": 0.625
+   },
+   {
+    "name": "Train / validation / test split",
+    "first_page": 20,
+    "last_page": 22,
+    "role": "core",
+    "defined": "yes",
+    "motivated": "yes",
+    "derivation": "not_applicable",
+    "notation": "not_applicable",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "",
+    "stars": 5.0,
+    "raw": 1.0
+   },
+   {
+    "name": "Cross validation",
+    "first_page": 23,
+    "last_page": 24,
+    "role": "supporting",
+    "defined": "partly",
+    "motivated": "partly",
+    "derivation": "not_applicable",
+    "notation": "not_applicable",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "Only the fold diagram is shown; how fold results are aggregated is not stated.",
+    "stars": 4.0,
+    "raw": 0.75
+   },
+   {
+    "name": "Bias and variance (underfitting and overfitting)",
+    "first_page": 25,
+    "last_page": 28,
+    "role": "core",
+    "defined": "partly",
+    "motivated": "yes",
+    "derivation": "not_applicable",
+    "notation": "not_applicable",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "Bias and variance are labeled via an example error table but not formally defined.",
+    "stars": 4.5,
+    "raw": 0.875
+   },
+   {
+    "name": "Learning curves diagnosis",
+    "first_page": 29,
+    "last_page": 33,
+    "role": "core",
+    "defined": "partly",
+    "motivated": "yes",
+    "derivation": "not_applicable",
+    "notation": "not_applicable",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "",
+    "stars": 4.5,
+    "raw": 0.875
+   },
+   {
+    "name": "Hyperparameter tuning (grid and random search)",
+    "first_page": 35,
+    "last_page": 36,
+    "role": "core",
+    "defined": "yes",
+    "motivated": "partly",
+    "derivation": "not_applicable",
+    "notation": "not_applicable",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "",
+    "stars": 4.5,
+    "raw": 0.875
+   },
+   {
+    "name": "Coarse-to-fine grid search for learning rate and weight decay",
+    "first_page": 40,
+    "last_page": 42,
+    "role": "supporting",
+    "defined": "partly",
+    "motivated": "partly",
+    "derivation": "not_applicable",
+    "notation": "not_applicable",
+    "example": "no",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "weight decay"
+    ],
+    "gap": "Suggested value ranges are given without explaining why they are sensible.",
+    "stars": 2.5,
+    "raw": 0.375
+   },
+   {
+    "name": "Overfitting a single sample as a sanity check",
+    "first_page": 52,
+    "last_page": 54,
+    "role": "supporting",
+    "defined": "partly",
+    "motivated": "yes",
+    "derivation": "not_applicable",
+    "notation": "not_applicable",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "",
+    "stars": 4.5,
+    "raw": 0.875
+   },
+   {
+    "name": "Gradient clipping",
+    "first_page": 66,
+    "last_page": 66,
+    "role": "supporting",
+    "defined": "yes",
+    "motivated": "yes",
+    "derivation": "not_applicable",
+    "notation": "defined",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "",
+    "stars": 5.0,
+    "raw": 1.0
+   },
+   {
+    "name": "Regularization (weight decay, dropout) as overfitting remedies",
+    "first_page": 60,
+    "last_page": 60,
+    "role": "supporting",
+    "defined": "partly",
+    "motivated": "partly",
+    "derivation": "not_applicable",
+    "notation": "not_applicable",
+    "example": "no",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "dropout",
+     "weight decay definition"
+    ],
+    "gap": "Regularization methods are listed but not defined or illustrated on the slides.",
+    "stars": 2.5,
+    "raw": 0.375
+   }
+  ],
+  "weakest": [
+   {
+    "name": "AdamW",
+    "first_page": 7,
+    "last_page": 7,
+    "role": "supporting",
+    "defined": "no",
+    "motivated": "no",
+    "derivation": "not_applicable",
+    "notation": "not_applicable",
+    "example": "no",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "weight decay / L2 regularization"
+    ],
+    "gap": "Only named as standard; the difference from Adam's update is not shown.",
+    "stars": 1.5,
+    "raw": 0.125
+   },
+   {
+    "name": "Coarse-to-fine grid search for learning rate and weight decay",
+    "first_page": 40,
+    "last_page": 42,
+    "role": "supporting",
+    "defined": "partly",
+    "motivated": "partly",
+    "derivation": "not_applicable",
+    "notation": "not_applicable",
+    "example": "no",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "weight decay"
+    ],
+    "gap": "Suggested value ranges are given without explaining why they are sensible.",
+    "stars": 2.5,
+    "raw": 0.375
+   },
+   {
+    "name": "Regularization (weight decay, dropout) as overfitting remedies",
+    "first_page": 60,
+    "last_page": 60,
+    "role": "supporting",
+    "defined": "partly",
+    "motivated": "partly",
+    "derivation": "not_applicable",
+    "notation": "not_applicable",
+    "example": "no",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "dropout",
+     "weight decay definition"
+    ],
+    "gap": "Regularization methods are listed but not defined or illustrated on the slides.",
+    "stars": 2.5,
+    "raw": 0.375
+   },
+   {
+    "name": "Adam",
+    "first_page": 7,
+    "last_page": 7,
+    "role": "core",
+    "defined": "yes",
+    "motivated": "partly",
+    "derivation": "steps_missing",
+    "notation": "defined",
+    "example": "no",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "bias correction reasoning for exponential averages"
+    ],
+    "gap": "The slide gives bias-corrected update formulas but does not derive why the correction 1-beta^(k+1) is needed.",
+    "stars": 3.5,
+    "raw": 0.583
+   },
+   {
+    "name": "Cyclic and cosine annealing schedules",
+    "first_page": 13,
+    "last_page": 14,
+    "role": "supporting",
+    "defined": "partly",
+    "motivated": "partly",
+    "derivation": "not_applicable",
+    "notation": "not_applicable",
+    "example": "yes",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "cosine function shape"
+    ],
+    "gap": "Formulas for cyclic and cosine schedules are not given; only plotted curves are shown.",
+    "stars": 3.5,
+    "raw": 0.625
+   }
+  ],
+  "assumed_prerequisites": [
+   "bias correction reasoning for exponential averages",
+   "weight decay / L2 regularization",
+   "cosine function shape",
+   "large-batch training scaling rule",
+   "weight decay",
+   "dropout",
+   "weight decay definition"
+  ],
+  "criteria": {
+   "defined": {
+    "fully_met": 10,
+    "applicable": 19
+   },
+   "motivated": {
+    "fully_met": 8,
+    "applicable": 19
+   },
+   "derivation": {
+    "fully_met": 0,
+    "applicable": 2
+   },
+   "notation": {
+    "fully_met": 6,
+    "applicable": 7
+   },
+   "example": {
+    "fully_met": 12,
+    "applicable": 19
+   },
+   "self_contained": {
+    "fully_met": 13,
+    "applicable": 19
+   }
+  },
+  "note": "Most criteria are met: 13 of 19 concepts are fully self-contained and 12 of 19 have examples, while derivations are weak (0 of 2 fully met). Concepts with partial or missing parts, such as Adam (page 7), AdamW (page 7), cyclic and cosine annealing (pages 13-14), and regularization (page 60), pull the score down."
+ },
+ "text_signals": {
+  "incremental_build_pages": [
+   30
+  ],
+  "text_repeat_pages": []
+ },
+ "page_ratings": [
+  {
+   "page": 1,
+   "category": "organizational",
+   "new_information": "none",
+   "note": "Title page"
+  },
+  {
+   "page": 2,
+   "category": "structure",
+   "new_information": "none",
+   "note": "Section divider for Lecture 5 recap"
+  },
+  {
+   "page": 3,
+   "category": "recap",
+   "new_information": "little",
+   "note": "Recaps forward pass and gradient formulation from Lecture 5"
+  },
+  {
+   "page": 4,
+   "category": "content",
+   "new_information": "some",
+   "note": "Introduces SGD update rule with minibatch gradient"
+  },
+  {
+   "page": 5,
+   "category": "content",
+   "new_information": "some",
+   "note": "Introduces gradient descent with momentum update equations"
+  },
+  {
+   "page": 6,
+   "category": "content",
+   "new_information": "some",
+   "note": "Introduces RMSProp second-moment update and intuition"
+  },
+  {
+   "page": 7,
+   "category": "content",
+   "new_information": "some",
+   "note": "Introduces Adam combining momentum and RMSProp with bias correction"
+  },
+  {
+   "page": 8,
+   "category": "structure",
+   "new_information": "none",
+   "note": "Section divider for training neural nets"
+  },
+  {
+   "page": 9,
+   "category": "example",
+   "new_information": "some",
+   "note": "Loss curves illustrating too high and too low learning rates"
+  },
+  {
+   "page": 10,
+   "category": "content",
+   "new_information": "little",
+   "note": "Illustrates high learning rate far away and low when close"
+  },
+  {
+   "page": 11,
+   "category": "content",
+   "new_information": "some",
+   "note": "Inverse-epoch learning rate decay formula with numeric example"
+  },
+  {
+   "page": 12,
+   "category": "content",
+   "new_information": "some",
+   "note": "Lists step, exponential and sqrt learning rate decay options"
+  },
+  {
+   "page": 13,
+   "category": "example",
+   "new_information": "some",
+   "note": "Plots step, cyclic and cosine learning rate schedules"
+  },
+  {
+   "page": 14,
+   "category": "example",
+   "new_information": "some",
+   "note": "Cyclic cosine annealing with snapshot restarts plot"
+  },
+  {
+   "page": 15,
+   "category": "content",
+   "new_information": "some",
+   "note": "Learning rate warmup motivation and schedule diagram"
+  },
+  {
+   "page": 16,
+   "category": "content",
+   "new_information": "little",
+   "note": "Manual training schedule and how to choose rates"
+  },
+  {
+   "page": 17,
+   "category": "content",
+   "new_information": "little",
+   "note": "Basic training recipe with dataset and SGD"
+  },
+  {
+   "page": 18,
+   "category": "content",
+   "new_information": "little",
+   "note": "Notes gradient computation cost on large training sets"
+  },
+  {
+   "page": 19,
+   "category": "content",
+   "new_information": "some",
+   "note": "Defines learning as generalization to unknown data"
+  },
+  {
+   "page": 20,
+   "category": "content",
+   "new_information": "some",
+   "note": "Defines train, validation and test set roles"
+  },
+  {
+   "page": 21,
+   "category": "content",
+   "new_information": "little",
+   "note": "Typical data splits and training-time evaluation practice"
+  },
+  {
+   "page": 22,
+   "category": "example",
+   "new_information": "little",
+   "note": "Illustrates 60/20/20 data split diagram"
+  },
+  {
+   "page": 23,
+   "category": "example",
+   "new_information": "some",
+   "note": "Illustrates k-fold cross validation splits"
+  },
+  {
+   "page": 24,
+   "category": "content",
+   "new_information": "little",
+   "note": "Cross validation shown on train/val/test split"
+  },
+  {
+   "page": 25,
+   "category": "example",
+   "new_information": "some",
+   "note": "Example error scenario mapping to bias and variance"
+  },
+  {
+   "page": 26,
+   "category": "content",
+   "new_information": "some",
+   "note": "Decision flowchart for diagnosing errors and fixes"
+  },
+  {
+   "page": 27,
+   "category": "example",
+   "new_information": "some",
+   "note": "Underfitted, appropriate and overfitted decision boundaries"
+  },
+  {
+   "page": 28,
+   "category": "content",
+   "new_information": "some",
+   "note": "Training and generalization error versus model complexity"
+  },
+  {
+   "page": 29,
+   "category": "example",
+   "new_information": "little",
+   "note": "Example accuracy and loss training graphs"
+  },
+  {
+   "page": 30,
+   "category": "example",
+   "new_information": "some",
+   "note": "Train and validation loss curves example"
+  },
+  {
+   "page": 31,
+   "category": "example",
+   "new_information": "some",
+   "note": "Overfitting loss curves examples"
+  },
+  {
+   "page": 32,
+   "category": "example",
+   "new_information": "some",
+   "note": "Underfitting and easy validation set curve examples"
+  },
+  {
+   "page": 33,
+   "category": "recap",
+   "new_information": "little",
+   "note": "Summarizes underfitting, overfitting and ideal training curves"
+  },
+  {
+   "page": 34,
+   "category": "recap",
+   "new_information": "little",
+   "note": "Summarizes bad signs and bad practices"
+  },
+  {
+   "page": 35,
+   "category": "content",
+   "new_information": "some",
+   "note": "Lists hyperparameters to tune"
+  },
+  {
+   "page": 36,
+   "category": "content",
+   "new_information": "some",
+   "note": "Compares manual, grid and random hyperparameter search"
+  },
+  {
+   "page": 37,
+   "category": "structure",
+   "new_information": "none",
+   "note": "Section title page with no content"
+  },
+  {
+   "page": 38,
+   "category": "example",
+   "new_information": "little",
+   "note": "Karpathy tweet on learning rate for Adam"
+  },
+  {
+   "page": 39,
+   "category": "example",
+   "new_information": "little",
+   "note": "Karpathy tweet with joke clarification reply"
+  },
+  {
+   "page": 40,
+   "category": "content",
+   "new_information": "some",
+   "note": "Procedure for finding a good learning rate"
+  },
+  {
+   "page": 41,
+   "category": "content",
+   "new_information": "some",
+   "note": "Coarse grid search over learning rate and weight decay"
+  },
+  {
+   "page": 42,
+   "category": "content",
+   "new_information": "some",
+   "note": "Refining grid search and studying loss curves"
+  },
+  {
+   "page": 43,
+   "category": "structure",
+   "new_information": "none",
+   "note": "Section divider for TensorBoard visualization"
+  },
+  {
+   "page": 44,
+   "category": "example",
+   "new_information": "some",
+   "note": "TensorBoard comparing train and validation curves"
+  },
+  {
+   "page": 45,
+   "category": "example",
+   "new_information": "some",
+   "note": "TensorBoard comparing several training runs"
+  },
+  {
+   "page": 46,
+   "category": "example",
+   "new_information": "some",
+   "note": "TensorBoard showing misclassified image predictions"
+  },
+  {
+   "page": 47,
+   "category": "example",
+   "new_information": "some",
+   "note": "TensorBoard confusion matrices across runs"
+  },
+  {
+   "page": 48,
+   "category": "example",
+   "new_information": "some",
+   "note": "TensorBoard hyperparameter comparison views"
+  },
+  {
+   "page": 49,
+   "category": "structure",
+   "new_information": "none",
+   "note": "Section divider question page"
+  },
+  {
+   "page": 50,
+   "category": "content",
+   "new_information": "some",
+   "note": "Advice to visualize loss curves and augmented samples"
+  },
+  {
+   "page": 51,
+   "category": "content",
+   "new_information": "little",
+   "note": "TensorBoard setup and visualization capabilities"
+  },
+  {
+   "page": 52,
+   "category": "content",
+   "new_information": "some",
+   "note": "Debugging strategy starting from one sample upward"
+  },
+  {
+   "page": 53,
+   "category": "content",
+   "new_information": "some",
+   "note": "Checking data target and input loading via overfitting"
+  },
+  {
+   "page": 54,
+   "category": "example",
+   "new_information": "some",
+   "note": "Overfitting curves for one and four samples"
+  },
+  {
+   "page": 55,
+   "category": "content",
+   "new_information": "little",
+   "note": "Debugging by scaling samples and tracking parameter count"
+  },
+  {
+   "page": 56,
+   "category": "content",
+   "new_information": "some",
+   "note": "Checking iteration timings and bottlenecks"
+  },
+  {
+   "page": 57,
+   "category": "content",
+   "new_information": "some",
+   "note": "Advice to start with simplest network architecture"
+  },
+  {
+   "page": 58,
+   "category": "content",
+   "new_information": "little",
+   "note": "Advice to change one thing at a time"
+  },
+  {
+   "page": 59,
+   "category": "content",
+   "new_information": "little",
+   "note": "List of useful debugging practices"
+  },
+  {
+   "page": 60,
+   "category": "content",
+   "new_information": "some",
+   "note": "Ordered list of overfitting remedies"
+  },
+  {
+   "page": 61,
+   "category": "example",
+   "new_information": "some",
+   "note": "Loss curves showing severe overfitting example"
+  },
+  {
+   "page": 62,
+   "category": "example",
+   "new_information": "some",
+   "note": "Loss curves showing moderate overfitting example"
+  },
+  {
+   "page": 63,
+   "category": "example",
+   "new_information": "some",
+   "note": "Loss curves showing no overfitting example"
+  },
+  {
+   "page": 64,
+   "category": "content",
+   "new_information": "some",
+   "note": "Steps to push limits after generalization is achieved"
+  },
+  {
+   "page": 65,
+   "category": "recap",
+   "new_information": "little",
+   "note": "Lists bad signs and common training mistakes"
+  },
+  {
+   "page": 66,
+   "category": "content",
+   "new_information": "much",
+   "note": "Introduces gradient clipping with illustration and formula"
+  },
+  {
+   "page": 67,
+   "category": "content",
+   "new_information": "some",
+   "note": "Common neural network implementation mistakes list"
+  },
+  {
+   "page": 68,
+   "category": "organizational",
+   "new_information": "none",
+   "note": "Outlines next lecture topics and exercises"
+  },
+  {
+   "page": 69,
+   "category": "organizational",
+   "new_information": "none",
+   "note": "Closing slide"
+  },
+  {
+   "page": 70,
+   "category": "organizational",
+   "new_information": "none",
+   "note": "Literature references list"
+  }
+ ]
+}

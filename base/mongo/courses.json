@@ -1,0 +1,32 @@
+[
+ {
+  "_id": "dbs",
+  "created_at": {
+   "$date": "2026-11-28T14:25:56.076Z"
+  },
+  "folder": "dbs",
+  "label": "DBS",
+  "title": "Datenbanksysteme",
+  "named": true
+ },
+ {
+  "_id": "i2dl",
+  "created_at": {
+   "$date": "2026-11-28T14:01:36.861Z"
+  },
+  "folder": "i2dl",
+  "label": "I2DL",
+  "title": "Introduction to Deep Learning",
+  "named": true
+ },
+ {
+  "_id": "ml",
+  "created_at": {
+   "$date": "2026-11-28T14:01:36.854Z"
+  },
+  "folder": "ml",
+  "label": "ML",
+  "title": "Machine Learning",
+  "named": true
+ }
+]

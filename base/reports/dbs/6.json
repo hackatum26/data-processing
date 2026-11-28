@@ -1,0 +1,670 @@
+{
+ "_id": "dbs/6",
+ "course": "dbs",
+ "lecture_no": "6",
+ "title": "dbs1 06",
+ "label": "DBS 6",
+ "pdf_path": "dbs/lecture/dbs1_06.pdf",
+ "model": "eu.anthropic.claude-haiku-5-5",
+ "prompt_version": "2026-11-29.1",
+ "fingerprint": "d1f91fabda83329b008622d483c3c3e769061ac8",
+ "computed_at": "2026-11-28T14:27:05+00:00",
+ "informativity": {
+  "stars": 4.5,
+  "raw": 0.813,
+  "pages_total": 26,
+  "pages_counted": 25,
+  "pages_excluded_organizational": 1,
+  "pages_unrated": [],
+  "pages_by_category": {
+   "organizational": 1,
+   "structure": 0,
+   "content": 20,
+   "example": 4,
+   "recap": 1
+  },
+  "pages_without_new_information": [
+   {
+    "page": 12,
+    "category": "recap",
+    "note": "Repeats the Lehrveranstaltungen example from page 4"
+   }
+  ],
+  "note": "13 of the 25 counted pages add much new information and 11 add some. Page 12 is the only counted page that adds none, since it repeats the Lehrveranstaltungen example from page 4."
+ },
+ "self_containedness": {
+  "stars": 4.5,
+  "raw": 0.879,
+  "concepts": [
+   {
+    "name": "Entity (Objekttyp)",
+    "first_page": 3,
+    "last_page": 6,
+    "role": "core",
+    "defined": "yes",
+    "motivated": "yes",
+    "derivation": "not_applicable",
+    "notation": "defined",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "",
+    "stars": 5.0,
+    "raw": 1.0
+   },
+   {
+    "name": "Attribut",
+    "first_page": 5,
+    "last_page": 6,
+    "role": "core",
+    "defined": "yes",
+    "motivated": "yes",
+    "derivation": "not_applicable",
+    "notation": "defined",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "",
+    "stars": 5.0,
+    "raw": 1.0
+   },
+   {
+    "name": "Primärschlüssel im E/R-Modell",
+    "first_page": 6,
+    "last_page": 6,
+    "role": "supporting",
+    "defined": "partly",
+    "motivated": "no",
+    "derivation": "not_applicable",
+    "notation": "partly",
+    "example": "yes",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "Schlüsselbegriff des relationalen Modells"
+    ],
+    "gap": "Schlüssel wird nur als ähnlich zum relationalen Modell bezeichnet; die Unterstreichung wird nicht genauer erklärt.",
+    "stars": 3.0,
+    "raw": 0.5
+   },
+   {
+    "name": "Relationship (Beziehung)",
+    "first_page": 5,
+    "last_page": 7,
+    "role": "core",
+    "defined": "yes",
+    "motivated": "yes",
+    "derivation": "not_applicable",
+    "notation": "defined",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "",
+    "stars": 5.0,
+    "raw": 1.0
+   },
+   {
+    "name": "Attribute an Relationships",
+    "first_page": 8,
+    "last_page": 8,
+    "role": "supporting",
+    "defined": "yes",
+    "motivated": "partly",
+    "derivation": "not_applicable",
+    "notation": "defined",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "",
+    "stars": 4.5,
+    "raw": 0.9
+   },
+   {
+    "name": "Mehrstellige Relationships",
+    "first_page": 8,
+    "last_page": 8,
+    "role": "supporting",
+    "defined": "partly",
+    "motivated": "partly",
+    "derivation": "not_applicable",
+    "notation": "defined",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "Die Funktionalität ternärer Beziehungen wird nicht erklärt.",
+    "stars": 4.0,
+    "raw": 0.8
+   },
+   {
+    "name": "Rollen in Relationships",
+    "first_page": 7,
+    "last_page": 7,
+    "role": "supporting",
+    "defined": "partly",
+    "motivated": "partly",
+    "derivation": "not_applicable",
+    "notation": "partly",
+    "example": "yes",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "Selbstbezug"
+    ],
+    "gap": "Rollen werden nur durch rote Pfeile und Beschriftungen angedeutet, ihre Bedeutung wird nicht erläutert.",
+    "stars": 3.5,
+    "raw": 0.6
+   },
+   {
+    "name": "1:1-Beziehung",
+    "first_page": 9,
+    "last_page": 9,
+    "role": "core",
+    "defined": "yes",
+    "motivated": "yes",
+    "derivation": "not_applicable",
+    "notation": "defined",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "",
+    "stars": 5.0,
+    "raw": 1.0
+   },
+   {
+    "name": "m:1-Beziehung",
+    "first_page": 10,
+    "last_page": 10,
+    "role": "core",
+    "defined": "yes",
+    "motivated": "yes",
+    "derivation": "not_applicable",
+    "notation": "defined",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "",
+    "stars": 5.0,
+    "raw": 1.0
+   },
+   {
+    "name": "m:n-Beziehung",
+    "first_page": 11,
+    "last_page": 11,
+    "role": "core",
+    "defined": "yes",
+    "motivated": "yes",
+    "derivation": "not_applicable",
+    "notation": "defined",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "",
+    "stars": 5.0,
+    "raw": 1.0
+   },
+   {
+    "name": "Optionalität",
+    "first_page": 13,
+    "last_page": 13,
+    "role": "core",
+    "defined": "yes",
+    "motivated": "yes",
+    "derivation": "not_applicable",
+    "notation": "defined",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "",
+    "stars": 5.0,
+    "raw": 1.0
+   },
+   {
+    "name": "Alternative Notationen (Krähenfuß, Kardinalität)",
+    "first_page": 14,
+    "last_page": 14,
+    "role": "supporting",
+    "defined": "partly",
+    "motivated": "no",
+    "derivation": "not_applicable",
+    "notation": "partly",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "Die Kombinationsformen der Kardinalitätsnotation (z.B. 1..m, 1..∞) werden nur aufgezählt, nicht erklärt.",
+    "stars": 3.5,
+    "raw": 0.6
+   },
+   {
+    "name": "ISA-Beziehung / Vererbung",
+    "first_page": 15,
+    "last_page": 15,
+    "role": "core",
+    "defined": "partly",
+    "motivated": "partly",
+    "derivation": "not_applicable",
+    "notation": "defined",
+    "example": "yes",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "Vererbungsbegriff aus der Objektorientierung"
+    ],
+    "gap": "Es fehlt, ob Subtypen disjunkt oder vollständig sein dürfen und wie genau Vererbung wirkt.",
+    "stars": 4.0,
+    "raw": 0.7
+   },
+   {
+    "name": "Umsetzung Entity und Attribute in Relation",
+    "first_page": 16,
+    "last_page": 16,
+    "role": "core",
+    "defined": "yes",
+    "motivated": "partly",
+    "derivation": "complete",
+    "notation": "defined",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "",
+    "stars": 4.5,
+    "raw": 0.917
+   },
+   {
+    "name": "Umsetzung 1:n mit Fremdschlüssel",
+    "first_page": 18,
+    "last_page": 19,
+    "role": "core",
+    "defined": "yes",
+    "motivated": "partly",
+    "derivation": "complete",
+    "notation": "defined",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "",
+    "stars": 4.5,
+    "raw": 0.917
+   },
+   {
+    "name": "Umsetzung n:m mit eigener Relation",
+    "first_page": 20,
+    "last_page": 21,
+    "role": "core",
+    "defined": "yes",
+    "motivated": "partly",
+    "derivation": "complete",
+    "notation": "defined",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "",
+    "stars": 4.5,
+    "raw": 0.917
+   },
+   {
+    "name": "Umsetzung 1:1",
+    "first_page": 22,
+    "last_page": 22,
+    "role": "supporting",
+    "defined": "yes",
+    "motivated": "partly",
+    "derivation": "steps_missing",
+    "notation": "defined",
+    "example": "yes",
+    "self_contained": "partly",
+    "missing_prerequisites": [],
+    "gap": "Nicht eindeutig, welcher Primärschlüssel gewählt wird und wann die Umsetzung wie bei 1:n erfolgt.",
+    "stars": 4.0,
+    "raw": 0.75
+   },
+   {
+    "name": "Umsetzung mehrstelliger Relationships",
+    "first_page": 23,
+    "last_page": 23,
+    "role": "supporting",
+    "defined": "yes",
+    "motivated": "partly",
+    "derivation": "complete",
+    "notation": "defined",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "",
+    "stars": 4.5,
+    "raw": 0.917
+   },
+   {
+    "name": "Umsetzung Selbstbezug",
+    "first_page": 24,
+    "last_page": 24,
+    "role": "supporting",
+    "defined": "yes",
+    "motivated": "no",
+    "derivation": "not_applicable",
+    "notation": "defined",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "",
+    "stars": 4.0,
+    "raw": 0.8
+   },
+   {
+    "name": "Umsetzung ISA-Beziehung",
+    "first_page": 25,
+    "last_page": 25,
+    "role": "supporting",
+    "defined": "partly",
+    "motivated": "partly",
+    "derivation": "steps_missing",
+    "notation": "defined",
+    "example": "yes",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "Vererbung in relationale Schemata"
+    ],
+    "gap": "Die Alternativen werden nicht ausgeführt und es ist unklar, welche Variante wann zu wählen ist.",
+    "stars": 3.5,
+    "raw": 0.667
+   },
+   {
+    "name": "UML-Klassendiagramm",
+    "first_page": 26,
+    "last_page": 26,
+    "role": "supporting",
+    "defined": "partly",
+    "motivated": "partly",
+    "derivation": "not_applicable",
+    "notation": "partly",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "Die Notation für Vererbung und Part-of wird nur genannt, nicht gezeigt.",
+    "stars": 4.0,
+    "raw": 0.7
+   }
+  ],
+  "weakest": [
+   {
+    "name": "Primärschlüssel im E/R-Modell",
+    "first_page": 6,
+    "last_page": 6,
+    "role": "supporting",
+    "defined": "partly",
+    "motivated": "no",
+    "derivation": "not_applicable",
+    "notation": "partly",
+    "example": "yes",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "Schlüsselbegriff des relationalen Modells"
+    ],
+    "gap": "Schlüssel wird nur als ähnlich zum relationalen Modell bezeichnet; die Unterstreichung wird nicht genauer erklärt.",
+    "stars": 3.0,
+    "raw": 0.5
+   },
+   {
+    "name": "Rollen in Relationships",
+    "first_page": 7,
+    "last_page": 7,
+    "role": "supporting",
+    "defined": "partly",
+    "motivated": "partly",
+    "derivation": "not_applicable",
+    "notation": "partly",
+    "example": "yes",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "Selbstbezug"
+    ],
+    "gap": "Rollen werden nur durch rote Pfeile und Beschriftungen angedeutet, ihre Bedeutung wird nicht erläutert.",
+    "stars": 3.5,
+    "raw": 0.6
+   },
+   {
+    "name": "Alternative Notationen (Krähenfuß, Kardinalität)",
+    "first_page": 14,
+    "last_page": 14,
+    "role": "supporting",
+    "defined": "partly",
+    "motivated": "no",
+    "derivation": "not_applicable",
+    "notation": "partly",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "Die Kombinationsformen der Kardinalitätsnotation (z.B. 1..m, 1..∞) werden nur aufgezählt, nicht erklärt.",
+    "stars": 3.5,
+    "raw": 0.6
+   },
+   {
+    "name": "Umsetzung ISA-Beziehung",
+    "first_page": 25,
+    "last_page": 25,
+    "role": "supporting",
+    "defined": "partly",
+    "motivated": "partly",
+    "derivation": "steps_missing",
+    "notation": "defined",
+    "example": "yes",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "Vererbung in relationale Schemata"
+    ],
+    "gap": "Die Alternativen werden nicht ausgeführt und es ist unklar, welche Variante wann zu wählen ist.",
+    "stars": 3.5,
+    "raw": 0.667
+   },
+   {
+    "name": "ISA-Beziehung / Vererbung",
+    "first_page": 15,
+    "last_page": 15,
+    "role": "core",
+    "defined": "partly",
+    "motivated": "partly",
+    "derivation": "not_applicable",
+    "notation": "defined",
+    "example": "yes",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "Vererbungsbegriff aus der Objektorientierung"
+    ],
+    "gap": "Es fehlt, ob Subtypen disjunkt oder vollständig sein dürfen und wie genau Vererbung wirkt.",
+    "stars": 4.0,
+    "raw": 0.7
+   }
+  ],
+  "assumed_prerequisites": [
+   "Schlüsselbegriff des relationalen Modells",
+   "Selbstbezug",
+   "Vererbungsbegriff aus der Objektorientierung",
+   "Vererbung in relationale Schemata"
+  ],
+  "criteria": {
+   "defined": {
+    "fully_met": 14,
+    "applicable": 21
+   },
+   "motivated": {
+    "fully_met": 7,
+    "applicable": 21
+   },
+   "derivation": {
+    "fully_met": 4,
+    "applicable": 6
+   },
+   "notation": {
+    "fully_met": 17,
+    "applicable": 21
+   },
+   "example": {
+    "fully_met": 21,
+    "applicable": 21
+   },
+   "self_contained": {
+    "fully_met": 16,
+    "applicable": 21
+   }
+  },
+  "note": "Examples are fully met on all 21 applicable criteria, but motivation is fully met on only 7 of 21. Gaps cluster on pages 6, 7, 15, 22 and 25, where the roles, ISA inheritance, and the 1:1 and ISA implementations are left partly explained."
+ },
+ "text_signals": {
+  "incremental_build_pages": [],
+  "text_repeat_pages": []
+ },
+ "page_ratings": [
+  {
+   "page": 1,
+   "category": "organizational",
+   "new_information": "none",
+   "note": "Title page with course, semester, lecturer and tutors"
+  },
+  {
+   "page": 2,
+   "category": "content",
+   "new_information": "much",
+   "note": ""
+  },
+  {
+   "page": 3,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 4,
+   "category": "example",
+   "new_information": "much",
+   "note": ""
+  },
+  {
+   "page": 5,
+   "category": "content",
+   "new_information": "much",
+   "note": ""
+  },
+  {
+   "page": 6,
+   "category": "content",
+   "new_information": "much",
+   "note": ""
+  },
+  {
+   "page": 7,
+   "category": "content",
+   "new_information": "much",
+   "note": ""
+  },
+  {
+   "page": 8,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 9,
+   "category": "content",
+   "new_information": "much",
+   "note": ""
+  },
+  {
+   "page": 10,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 11,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 12,
+   "category": "recap",
+   "new_information": "none",
+   "note": "Repeats the Lehrveranstaltungen example from page 4"
+  },
+  {
+   "page": 13,
+   "category": "content",
+   "new_information": "much",
+   "note": ""
+  },
+  {
+   "page": 14,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 15,
+   "category": "content",
+   "new_information": "much",
+   "note": ""
+  },
+  {
+   "page": 16,
+   "category": "content",
+   "new_information": "much",
+   "note": ""
+  },
+  {
+   "page": 17,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 18,
+   "category": "content",
+   "new_information": "much",
+   "note": ""
+  },
+  {
+   "page": 19,
+   "category": "example",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 20,
+   "category": "content",
+   "new_information": "much",
+   "note": ""
+  },
+  {
+   "page": 21,
+   "category": "example",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 22,
+   "category": "content",
+   "new_information": "much",
+   "note": ""
+  },
+  {
+   "page": 23,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 24,
+   "category": "example",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 25,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 26,
+   "category": "content",
+   "new_information": "much",
+   "note": ""
+  }
+ ]
+}

@@ -1,0 +1,839 @@
+{
+ "_id": "ml/7",
+ "course": "ml",
+ "lecture_no": "7",
+ "title": "deep learning",
+ "label": "ML 7",
+ "pdf_path": "ml/lecture/7_deep_learning.pdf",
+ "model": "eu.anthropic.claude-haiku-5-5",
+ "prompt_version": "2026-11-29.1",
+ "fingerprint": "20f02491797cdeab2e6ab92ebc94b86631cd9543",
+ "computed_at": "2026-11-28T14:15:22+00:00",
+ "informativity": {
+  "stars": 4.0,
+  "raw": 0.77,
+  "pages_total": 48,
+  "pages_counted": 45,
+  "pages_excluded_organizational": 3,
+  "pages_unrated": [],
+  "pages_by_category": {
+   "organizational": 3,
+   "structure": 3,
+   "content": 28,
+   "example": 12,
+   "recap": 2
+  },
+  "pages_without_new_information": [
+   {
+    "page": 2,
+    "category": "structure",
+    "note": "Section 1 divider: Introduction."
+   },
+   {
+    "page": 16,
+    "category": "structure",
+    "note": "Section 2 divider: Beyond binary classification."
+   },
+   {
+    "page": 23,
+    "category": "structure",
+    "note": "Section 3 divider: Parameter learning."
+   }
+  ],
+  "note": "Most counted content pages add much new information (19 of 28), while examples are mixed (5 much, 5 some, 2 little). The lowest-scoring pages are the section dividers 2, 16 and 23, which add no new information, and the little-information pages 4 and 13."
+ },
+ "self_containedness": {
+  "stars": 4.5,
+  "raw": 0.814,
+  "concepts": [
+   {
+    "name": "Logistic regression as a neuron graph",
+    "first_page": 3,
+    "last_page": 3,
+    "role": "supporting",
+    "defined": "yes",
+    "motivated": "partly",
+    "derivation": "not_applicable",
+    "notation": "defined",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "",
+    "stars": 4.5,
+    "raw": 0.9
+   },
+   {
+    "name": "Non-linear decision boundaries (XOR limitation)",
+    "first_page": 4,
+    "last_page": 4,
+    "role": "supporting",
+    "defined": "partly",
+    "motivated": "yes",
+    "derivation": "not_applicable",
+    "notation": "not_applicable",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [
+     "linear separability"
+    ],
+    "gap": "",
+    "stars": 4.5,
+    "raw": 0.875
+   },
+   {
+    "name": "Basis functions",
+    "first_page": 5,
+    "last_page": 6,
+    "role": "core",
+    "defined": "yes",
+    "motivated": "yes",
+    "derivation": "not_applicable",
+    "notation": "defined",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "",
+    "stars": 5.0,
+    "raw": 1.0
+   },
+   {
+    "name": "End-to-end learning of basis functions and weights",
+    "first_page": 8,
+    "last_page": 8,
+    "role": "core",
+    "defined": "yes",
+    "motivated": "yes",
+    "derivation": "not_applicable",
+    "notation": "defined",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "",
+    "stars": 5.0,
+    "raw": 1.0
+   },
+   {
+    "name": "Feed-forward neural network / multilayer perceptron",
+    "first_page": 8,
+    "last_page": 9,
+    "role": "core",
+    "defined": "yes",
+    "motivated": "yes",
+    "derivation": "not_applicable",
+    "notation": "defined",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "",
+    "stars": 5.0,
+    "raw": 1.0
+   },
+   {
+    "name": "Activation functions",
+    "first_page": 10,
+    "last_page": 10,
+    "role": "supporting",
+    "defined": "yes",
+    "motivated": "partly",
+    "derivation": "not_applicable",
+    "notation": "defined",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "Softmax is named as an exception to element-wise application but is not defined until later.",
+    "stars": 4.5,
+    "raw": 0.9
+   },
+   {
+    "name": "Nonlinearity necessity (linear layers collapse)",
+    "first_page": 11,
+    "last_page": 11,
+    "role": "core",
+    "defined": "yes",
+    "motivated": "yes",
+    "derivation": "steps_missing",
+    "notation": "defined",
+    "example": "no",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "",
+    "stars": 4.0,
+    "raw": 0.75
+   },
+   {
+    "name": "Universal approximation theorem",
+    "first_page": 12,
+    "last_page": 12,
+    "role": "supporting",
+    "defined": "yes",
+    "motivated": "partly",
+    "derivation": "result_only",
+    "notation": "defined",
+    "example": "yes",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "compactness and approximation theory"
+    ],
+    "gap": "The theorem is stated with cited sources only; no proof sketch is given, and the conditions on the activation are only loosely described.",
+    "stars": 3.5,
+    "raw": 0.667
+   },
+   {
+    "name": "Depth versus width representational argument",
+    "first_page": 14,
+    "last_page": 15,
+    "role": "supporting",
+    "defined": "partly",
+    "motivated": "yes",
+    "derivation": "result_only",
+    "notation": "not_applicable",
+    "example": "yes",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "circuit complexity results"
+    ],
+    "gap": "The claim that k layers can need exponentially fewer units than k-1 layers is asserted without the underlying function family or proof.",
+    "stars": 3.5,
+    "raw": 0.6
+   },
+   {
+    "name": "Output layers and loss for binary, multi-class, and regression tasks",
+    "first_page": 17,
+    "last_page": 20,
+    "role": "core",
+    "defined": "yes",
+    "motivated": "partly",
+    "derivation": "steps_missing",
+    "notation": "defined",
+    "example": "no",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "maximum likelihood estimation"
+    ],
+    "gap": "The slides show the negative log-likelihood reduction to cross entropy and squared error but skip intermediate steps, and the squared error derivation omits the Gaussian variance constant handling.",
+    "stars": 3.5,
+    "raw": 0.583
+   },
+   {
+    "name": "Loss function choice (MAE, Huber, LogCosh, Wasserstein, KL)",
+    "first_page": 22,
+    "last_page": 22,
+    "role": "supporting",
+    "defined": "partly",
+    "motivated": "yes",
+    "derivation": "not_applicable",
+    "notation": "not_applicable",
+    "example": "no",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "KL divergence",
+     "Wasserstein distance"
+    ],
+    "gap": "Huber, LogCosh, Wasserstein and KL losses are named with a brief qualitative description but no formulas.",
+    "stars": 3.0,
+    "raw": 0.5
+   },
+   {
+    "name": "Gradient descent for neural network training",
+    "first_page": 24,
+    "last_page": 24,
+    "role": "core",
+    "defined": "yes",
+    "motivated": "yes",
+    "derivation": "not_applicable",
+    "notation": "defined",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "",
+    "stars": 5.0,
+    "raw": 1.0
+   },
+   {
+    "name": "Numerical gradient computation and its cost",
+    "first_page": 25,
+    "last_page": 25,
+    "role": "supporting",
+    "defined": "yes",
+    "motivated": "partly",
+    "derivation": "steps_missing",
+    "notation": "defined",
+    "example": "no",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "The O(|W|^2) cost claim is stated without showing the per-parameter loop count argument.",
+    "stars": 3.5,
+    "raw": 0.667
+   },
+   {
+    "name": "Symbolic and automatic differentiation comparison",
+    "first_page": 26,
+    "last_page": 26,
+    "role": "supporting",
+    "defined": "partly",
+    "motivated": "yes",
+    "derivation": "not_applicable",
+    "notation": "not_applicable",
+    "example": "no",
+    "self_contained": "partly",
+    "missing_prerequisites": [],
+    "gap": "Backpropagation is named as automatic differentiation but the O(|W|) claim is asserted without argument.",
+    "stars": 3.0,
+    "raw": 0.5
+   },
+   {
+    "name": "Backpropagation via computational graph and chain rule",
+    "first_page": 27,
+    "last_page": 32,
+    "role": "core",
+    "defined": "yes",
+    "motivated": "yes",
+    "derivation": "complete",
+    "notation": "defined",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "",
+    "stars": 5.0,
+    "raw": 1.0
+   },
+   {
+    "name": "Multivariate chain rule over multiple paths",
+    "first_page": 33,
+    "last_page": 35,
+    "role": "core",
+    "defined": "yes",
+    "motivated": "yes",
+    "derivation": "complete",
+    "notation": "defined",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "",
+    "stars": 5.0,
+    "raw": 1.0
+   },
+   {
+    "name": "Jacobian and gradient (numerator notation)",
+    "first_page": 36,
+    "last_page": 36,
+    "role": "supporting",
+    "defined": "yes",
+    "motivated": "partly",
+    "derivation": "not_applicable",
+    "notation": "defined",
+    "example": "no",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "",
+    "stars": 4.0,
+    "raw": 0.7
+   },
+   {
+    "name": "Chain rule in matrix form",
+    "first_page": 37,
+    "last_page": 37,
+    "role": "core",
+    "defined": "yes",
+    "motivated": "partly",
+    "derivation": "result_only",
+    "notation": "defined",
+    "example": "no",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "",
+    "stars": 3.5,
+    "raw": 0.583
+   },
+   {
+    "name": "Derivative of vector with respect to matrix (tensor calculus)",
+    "first_page": 39,
+    "last_page": 39,
+    "role": "supporting",
+    "defined": "yes",
+    "motivated": "partly",
+    "derivation": "not_applicable",
+    "notation": "defined",
+    "example": "no",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "tensor notation"
+    ],
+    "gap": "Only the shape table and one index formula are given; no worked example of the 3-way tensor.",
+    "stars": 3.5,
+    "raw": 0.6
+   },
+   {
+    "name": "Vector-Jacobian product for accumulating gradients",
+    "first_page": 40,
+    "last_page": 42,
+    "role": "core",
+    "defined": "yes",
+    "motivated": "yes",
+    "derivation": "steps_missing",
+    "notation": "defined",
+    "example": "no",
+    "self_contained": "partly",
+    "missing_prerequisites": [],
+    "gap": "Why the product can be computed without materializing the Jacobian is asserted ('most of the time') rather than shown.",
+    "stars": 3.5,
+    "raw": 0.667
+   },
+   {
+    "name": "Forward and backward module abstraction",
+    "first_page": 42,
+    "last_page": 42,
+    "role": "supporting",
+    "defined": "yes",
+    "motivated": "yes",
+    "derivation": "not_applicable",
+    "notation": "defined",
+    "example": "no",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "",
+    "stars": 4.0,
+    "raw": 0.8
+   },
+   {
+    "name": "Backpropagation through an affine layer",
+    "first_page": 43,
+    "last_page": 46,
+    "role": "core",
+    "defined": "yes",
+    "motivated": "yes",
+    "derivation": "complete",
+    "notation": "defined",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "",
+    "stars": 5.0,
+    "raw": 1.0
+   }
+  ],
+  "weakest": [
+   {
+    "name": "Loss function choice (MAE, Huber, LogCosh, Wasserstein, KL)",
+    "first_page": 22,
+    "last_page": 22,
+    "role": "supporting",
+    "defined": "partly",
+    "motivated": "yes",
+    "derivation": "not_applicable",
+    "notation": "not_applicable",
+    "example": "no",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "KL divergence",
+     "Wasserstein distance"
+    ],
+    "gap": "Huber, LogCosh, Wasserstein and KL losses are named with a brief qualitative description but no formulas.",
+    "stars": 3.0,
+    "raw": 0.5
+   },
+   {
+    "name": "Symbolic and automatic differentiation comparison",
+    "first_page": 26,
+    "last_page": 26,
+    "role": "supporting",
+    "defined": "partly",
+    "motivated": "yes",
+    "derivation": "not_applicable",
+    "notation": "not_applicable",
+    "example": "no",
+    "self_contained": "partly",
+    "missing_prerequisites": [],
+    "gap": "Backpropagation is named as automatic differentiation but the O(|W|) claim is asserted without argument.",
+    "stars": 3.0,
+    "raw": 0.5
+   },
+   {
+    "name": "Output layers and loss for binary, multi-class, and regression tasks",
+    "first_page": 17,
+    "last_page": 20,
+    "role": "core",
+    "defined": "yes",
+    "motivated": "partly",
+    "derivation": "steps_missing",
+    "notation": "defined",
+    "example": "no",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "maximum likelihood estimation"
+    ],
+    "gap": "The slides show the negative log-likelihood reduction to cross entropy and squared error but skip intermediate steps, and the squared error derivation omits the Gaussian variance constant handling.",
+    "stars": 3.5,
+    "raw": 0.583
+   },
+   {
+    "name": "Depth versus width representational argument",
+    "first_page": 14,
+    "last_page": 15,
+    "role": "supporting",
+    "defined": "partly",
+    "motivated": "yes",
+    "derivation": "result_only",
+    "notation": "not_applicable",
+    "example": "yes",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "circuit complexity results"
+    ],
+    "gap": "The claim that k layers can need exponentially fewer units than k-1 layers is asserted without the underlying function family or proof.",
+    "stars": 3.5,
+    "raw": 0.6
+   },
+   {
+    "name": "Derivative of vector with respect to matrix (tensor calculus)",
+    "first_page": 39,
+    "last_page": 39,
+    "role": "supporting",
+    "defined": "yes",
+    "motivated": "partly",
+    "derivation": "not_applicable",
+    "notation": "defined",
+    "example": "no",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "tensor notation"
+    ],
+    "gap": "Only the shape table and one index formula are given; no worked example of the 3-way tensor.",
+    "stars": 3.5,
+    "raw": 0.6
+   }
+  ],
+  "assumed_prerequisites": [
+   "linear separability",
+   "compactness and approximation theory",
+   "circuit complexity results",
+   "maximum likelihood estimation",
+   "KL divergence",
+   "Wasserstein distance",
+   "tensor notation"
+  ],
+  "criteria": {
+   "defined": {
+    "fully_met": 18,
+    "applicable": 22
+   },
+   "motivated": {
+    "fully_met": 14,
+    "applicable": 22
+   },
+   "derivation": {
+    "fully_met": 3,
+    "applicable": 10
+   },
+   "notation": {
+    "fully_met": 18,
+    "applicable": 18
+   },
+   "example": {
+    "fully_met": 12,
+    "applicable": 22
+   },
+   "self_contained": {
+    "fully_met": 15,
+    "applicable": 22
+   }
+  },
+  "note": "Only 3 of 10 applicable derivations are fully met, with steps missing or only results shown on pages 11, 12, 25, 37 and 40. Examples are fully met on 12 of 22 applicable concepts and motivation on 14 of 22, while notation is fully met on all 18 applicable concepts."
+ },
+ "text_signals": {
+  "incremental_build_pages": [],
+  "text_repeat_pages": [
+   39
+  ]
+ },
+ "page_ratings": [
+  {
+   "page": 1,
+   "category": "organizational",
+   "new_information": "none",
+   "note": "Title page with lecturers, term and institution."
+  },
+  {
+   "page": 2,
+   "category": "structure",
+   "new_information": "none",
+   "note": "Section 1 divider: Introduction."
+  },
+  {
+   "page": 3,
+   "category": "content",
+   "new_information": "much",
+   "note": ""
+  },
+  {
+   "page": 4,
+   "category": "example",
+   "new_information": "little",
+   "note": ""
+  },
+  {
+   "page": 5,
+   "category": "content",
+   "new_information": "much",
+   "note": ""
+  },
+  {
+   "page": 6,
+   "category": "example",
+   "new_information": "much",
+   "note": ""
+  },
+  {
+   "page": 7,
+   "category": "content",
+   "new_information": "much",
+   "note": ""
+  },
+  {
+   "page": 8,
+   "category": "content",
+   "new_information": "much",
+   "note": ""
+  },
+  {
+   "page": 9,
+   "category": "content",
+   "new_information": "much",
+   "note": ""
+  },
+  {
+   "page": 10,
+   "category": "content",
+   "new_information": "much",
+   "note": ""
+  },
+  {
+   "page": 11,
+   "category": "content",
+   "new_information": "much",
+   "note": ""
+  },
+  {
+   "page": 12,
+   "category": "content",
+   "new_information": "much",
+   "note": ""
+  },
+  {
+   "page": 13,
+   "category": "example",
+   "new_information": "little",
+   "note": ""
+  },
+  {
+   "page": 14,
+   "category": "content",
+   "new_information": "much",
+   "note": ""
+  },
+  {
+   "page": 15,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 16,
+   "category": "structure",
+   "new_information": "none",
+   "note": "Section 2 divider: Beyond binary classification."
+  },
+  {
+   "page": 17,
+   "category": "content",
+   "new_information": "much",
+   "note": ""
+  },
+  {
+   "page": 18,
+   "category": "content",
+   "new_information": "much",
+   "note": ""
+  },
+  {
+   "page": 19,
+   "category": "content",
+   "new_information": "much",
+   "note": ""
+  },
+  {
+   "page": 20,
+   "category": "content",
+   "new_information": "much",
+   "note": ""
+  },
+  {
+   "page": 21,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 22,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 23,
+   "category": "structure",
+   "new_information": "none",
+   "note": "Section 3 divider: Parameter learning."
+  },
+  {
+   "page": 24,
+   "category": "content",
+   "new_information": "much",
+   "note": ""
+  },
+  {
+   "page": 25,
+   "category": "content",
+   "new_information": "much",
+   "note": ""
+  },
+  {
+   "page": 26,
+   "category": "content",
+   "new_information": "much",
+   "note": ""
+  },
+  {
+   "page": 27,
+   "category": "example",
+   "new_information": "much",
+   "note": ""
+  },
+  {
+   "page": 28,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 29,
+   "category": "recap",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 30,
+   "category": "example",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 31,
+   "category": "example",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 32,
+   "category": "example",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 33,
+   "category": "content",
+   "new_information": "much",
+   "note": ""
+  },
+  {
+   "page": 34,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 35,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 36,
+   "category": "content",
+   "new_information": "much",
+   "note": ""
+  },
+  {
+   "page": 37,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 38,
+   "category": "example",
+   "new_information": "much",
+   "note": ""
+  },
+  {
+   "page": 39,
+   "category": "content",
+   "new_information": "little",
+   "note": ""
+  },
+  {
+   "page": 40,
+   "category": "content",
+   "new_information": "much",
+   "note": ""
+  },
+  {
+   "page": 41,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 42,
+   "category": "example",
+   "new_information": "much",
+   "note": ""
+  },
+  {
+   "page": 43,
+   "category": "example",
+   "new_information": "much",
+   "note": ""
+  },
+  {
+   "page": 44,
+   "category": "example",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 45,
+   "category": "example",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 46,
+   "category": "recap",
+   "new_information": "little",
+   "note": "Summarizes backpropagation steps covered earlier."
+  },
+  {
+   "page": 47,
+   "category": "organizational",
+   "new_information": "none",
+   "note": "Reading material and acknowledgements."
+  },
+  {
+   "page": 48,
+   "category": "organizational",
+   "new_information": "none",
+   "note": "Reading material and acknowledgements."
+  }
+ ]
+}

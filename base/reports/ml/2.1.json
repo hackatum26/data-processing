@@ -1,0 +1,688 @@
+{
+ "_id": "ml/2.1",
+ "course": "ml",
+ "lecture_no": "2.1",
+ "title": "kNN",
+ "label": "ML 2.1",
+ "pdf_path": "ml/lecture/2.1_kNN.pdf",
+ "model": "eu.anthropic.claude-haiku-5-5",
+ "prompt_version": "2026-11-29.1",
+ "fingerprint": "70ede19511d125109d264006388c5d659d6013e4",
+ "computed_at": "2026-11-28T14:13:00+00:00",
+ "informativity": {
+  "stars": 3.5,
+  "raw": 0.625,
+  "pages_total": 34,
+  "pages_counted": 32,
+  "pages_excluded_organizational": 2,
+  "pages_unrated": [],
+  "pages_by_category": {
+   "organizational": 2,
+   "structure": 0,
+   "content": 21,
+   "example": 10,
+   "recap": 1
+  },
+  "pages_without_new_information": [
+   {
+    "page": 33,
+    "category": "recap",
+    "note": "Summary of k-NN topics covered in this lecture"
+   }
+  ],
+  "note": "Of 32 counted pages, 21 are content and 10 are examples; most content pages add some or much new information, while 9 content pages and 9 example pages add little or some. Pages 6-8 and 12-13 carry the most new material, and recap page 33 adds none, pulling the average down."
+ },
+ "self_containedness": {
+  "stars": 4.0,
+  "raw": 0.785,
+  "concepts": [
+   {
+    "name": "k-Nearest Neighbors (1-NN) algorithm",
+    "first_page": 4,
+    "last_page": 4,
+    "role": "core",
+    "defined": "yes",
+    "motivated": "yes",
+    "derivation": "not_applicable",
+    "notation": "defined",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "",
+    "stars": 5.0,
+    "raw": 1.0
+   },
+   {
+    "name": "Voronoi tessellation of 1-NN decision regions",
+    "first_page": 5,
+    "last_page": 5,
+    "role": "supporting",
+    "defined": "partly",
+    "motivated": "partly",
+    "derivation": "not_applicable",
+    "notation": "not_applicable",
+    "example": "yes",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "Voronoi tessellation definition"
+    ],
+    "gap": "The slide names Voronoi tessellation without defining it or showing how cell boundaries are formed.",
+    "stars": 3.5,
+    "raw": 0.625
+   },
+   {
+    "name": "k-NN classification by majority vote",
+    "first_page": 6,
+    "last_page": 8,
+    "role": "core",
+    "defined": "yes",
+    "motivated": "yes",
+    "derivation": "complete",
+    "notation": "defined",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "",
+    "stars": 5.0,
+    "raw": 1.0
+   },
+   {
+    "name": "Indicator function",
+    "first_page": 7,
+    "last_page": 7,
+    "role": "supporting",
+    "defined": "yes",
+    "motivated": "partly",
+    "derivation": "not_applicable",
+    "notation": "defined",
+    "example": "no",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "",
+    "stars": 4.0,
+    "raw": 0.7
+   },
+   {
+    "name": "Discrete probability mass function",
+    "first_page": 9,
+    "last_page": 9,
+    "role": "supporting",
+    "defined": "yes",
+    "motivated": "yes",
+    "derivation": "complete",
+    "notation": "defined",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "",
+    "stars": 5.0,
+    "raw": 1.0
+   },
+   {
+    "name": "Distance-weighted k-NN classification",
+    "first_page": 10,
+    "last_page": 11,
+    "role": "core",
+    "defined": "yes",
+    "motivated": "yes",
+    "derivation": "complete",
+    "notation": "defined",
+    "example": "no",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "",
+    "stars": 4.5,
+    "raw": 0.833
+   },
+   {
+    "name": "k-NN regression",
+    "first_page": 12,
+    "last_page": 13,
+    "role": "core",
+    "defined": "yes",
+    "motivated": "partly",
+    "derivation": "complete",
+    "notation": "defined",
+    "example": "no",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "No worked regression example or figure is shown to illustrate the weighted mean prediction.",
+    "stars": 4.0,
+    "raw": 0.75
+   },
+   {
+    "name": "Effect of k on decision boundaries (choice of k)",
+    "first_page": 14,
+    "last_page": 15,
+    "role": "supporting",
+    "defined": "partly",
+    "motivated": "partly",
+    "derivation": "not_applicable",
+    "notation": "not_applicable",
+    "example": "yes",
+    "self_contained": "partly",
+    "missing_prerequisites": [],
+    "gap": "The slides compare 1-NN and 3-NN plots but do not explain the bias-variance trade-off behind the choice of k.",
+    "stars": 3.5,
+    "raw": 0.625
+   },
+   {
+    "name": "Hyper-parameter",
+    "first_page": 16,
+    "last_page": 16,
+    "role": "supporting",
+    "defined": "yes",
+    "motivated": "yes",
+    "derivation": "not_applicable",
+    "notation": "not_applicable",
+    "example": "no",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "",
+    "stars": 4.0,
+    "raw": 0.75
+   },
+   {
+    "name": "Train-validation-test split and hyper-parameter tuning",
+    "first_page": 16,
+    "last_page": 17,
+    "role": "core",
+    "defined": "yes",
+    "motivated": "yes",
+    "derivation": "not_applicable",
+    "notation": "defined",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "",
+    "stars": 5.0,
+    "raw": 1.0
+   },
+   {
+    "name": "Confusion table (TP, FP, FN, TN)",
+    "first_page": 18,
+    "last_page": 18,
+    "role": "core",
+    "defined": "yes",
+    "motivated": "partly",
+    "derivation": "not_applicable",
+    "notation": "defined",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "",
+    "stars": 4.5,
+    "raw": 0.9
+   },
+   {
+    "name": "Classification metrics (accuracy, precision, recall, specificity, FNR, FPR, F1)",
+    "first_page": 19,
+    "last_page": 19,
+    "role": "core",
+    "defined": "yes",
+    "motivated": "partly",
+    "derivation": "not_applicable",
+    "notation": "defined",
+    "example": "no",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "The slide notes the precision-recall trade-off and class imbalance caveat but gives no worked numeric example.",
+    "stars": 4.0,
+    "raw": 0.7
+   },
+   {
+    "name": "Distance measures (L2, L1, L-infinity, angle, Mahalanobis, Hamming, edit)",
+    "first_page": 20,
+    "last_page": 24,
+    "role": "core",
+    "defined": "partly",
+    "motivated": "partly",
+    "derivation": "not_applicable",
+    "notation": "partly",
+    "example": "yes",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "Vector norms",
+     "Positive semi-definite matrices",
+     "Hamming and edit distance definitions"
+    ],
+    "gap": "Hamming and edit distances are named without definitions, and Sigma^{-1} and u, v are not fully introduced in the Mahalanobis formula.",
+    "stars": 3.5,
+    "raw": 0.6
+   },
+   {
+    "name": "Data standardization (z-score scaling)",
+    "first_page": 26,
+    "last_page": 26,
+    "role": "supporting",
+    "defined": "yes",
+    "motivated": "yes",
+    "derivation": "not_applicable",
+    "notation": "partly",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "The symbols mu_i and sigma_i are used without being explicitly defined as per-feature mean and standard deviation.",
+    "stars": 4.5,
+    "raw": 0.9
+   },
+   {
+    "name": "Scaling issues in distance-based methods",
+    "first_page": 25,
+    "last_page": 25,
+    "role": "supporting",
+    "defined": "no",
+    "motivated": "yes",
+    "derivation": "not_applicable",
+    "notation": "not_applicable",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "",
+    "stars": 4.0,
+    "raw": 0.75
+   },
+   {
+    "name": "Mahalanobis distance as scaled Euclidean distance",
+    "first_page": 27,
+    "last_page": 27,
+    "role": "supporting",
+    "defined": "partly",
+    "motivated": "partly",
+    "derivation": "result_only",
+    "notation": "partly",
+    "example": "no",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "Diagonal covariance matrices"
+    ],
+    "gap": "The claim that a diagonal Sigma yields Euclidean distance on normalized data is stated without derivation, and the matrix entries are only partly shown.",
+    "stars": 2.5,
+    "raw": 0.333
+   },
+   {
+    "name": "Curse of dimensionality",
+    "first_page": 28,
+    "last_page": 31,
+    "role": "core",
+    "defined": "partly",
+    "motivated": "yes",
+    "derivation": "result_only",
+    "notation": "partly",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "The 18% and 2% coverage figures are asserted without showing the calculation; the exponential growth of N is stated, not derived.",
+    "stars": 3.5,
+    "raw": 0.667
+   },
+   {
+    "name": "k-d tree for efficient nearest neighbor search",
+    "first_page": 32,
+    "last_page": 32,
+    "role": "supporting",
+    "defined": "no",
+    "motivated": "yes",
+    "derivation": "not_applicable",
+    "notation": "not_applicable",
+    "example": "yes",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "Tree-based spatial data structures"
+    ],
+    "gap": "k-d tree is named and a point set is shown, but the construction and query procedure are not explained.",
+    "stars": 3.5,
+    "raw": 0.625
+   }
+  ],
+  "weakest": [
+   {
+    "name": "Mahalanobis distance as scaled Euclidean distance",
+    "first_page": 27,
+    "last_page": 27,
+    "role": "supporting",
+    "defined": "partly",
+    "motivated": "partly",
+    "derivation": "result_only",
+    "notation": "partly",
+    "example": "no",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "Diagonal covariance matrices"
+    ],
+    "gap": "The claim that a diagonal Sigma yields Euclidean distance on normalized data is stated without derivation, and the matrix entries are only partly shown.",
+    "stars": 2.5,
+    "raw": 0.333
+   },
+   {
+    "name": "Distance measures (L2, L1, L-infinity, angle, Mahalanobis, Hamming, edit)",
+    "first_page": 20,
+    "last_page": 24,
+    "role": "core",
+    "defined": "partly",
+    "motivated": "partly",
+    "derivation": "not_applicable",
+    "notation": "partly",
+    "example": "yes",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "Vector norms",
+     "Positive semi-definite matrices",
+     "Hamming and edit distance definitions"
+    ],
+    "gap": "Hamming and edit distances are named without definitions, and Sigma^{-1} and u, v are not fully introduced in the Mahalanobis formula.",
+    "stars": 3.5,
+    "raw": 0.6
+   },
+   {
+    "name": "Voronoi tessellation of 1-NN decision regions",
+    "first_page": 5,
+    "last_page": 5,
+    "role": "supporting",
+    "defined": "partly",
+    "motivated": "partly",
+    "derivation": "not_applicable",
+    "notation": "not_applicable",
+    "example": "yes",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "Voronoi tessellation definition"
+    ],
+    "gap": "The slide names Voronoi tessellation without defining it or showing how cell boundaries are formed.",
+    "stars": 3.5,
+    "raw": 0.625
+   },
+   {
+    "name": "Effect of k on decision boundaries (choice of k)",
+    "first_page": 14,
+    "last_page": 15,
+    "role": "supporting",
+    "defined": "partly",
+    "motivated": "partly",
+    "derivation": "not_applicable",
+    "notation": "not_applicable",
+    "example": "yes",
+    "self_contained": "partly",
+    "missing_prerequisites": [],
+    "gap": "The slides compare 1-NN and 3-NN plots but do not explain the bias-variance trade-off behind the choice of k.",
+    "stars": 3.5,
+    "raw": 0.625
+   },
+   {
+    "name": "k-d tree for efficient nearest neighbor search",
+    "first_page": 32,
+    "last_page": 32,
+    "role": "supporting",
+    "defined": "no",
+    "motivated": "yes",
+    "derivation": "not_applicable",
+    "notation": "not_applicable",
+    "example": "yes",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "Tree-based spatial data structures"
+    ],
+    "gap": "k-d tree is named and a point set is shown, but the construction and query procedure are not explained.",
+    "stars": 3.5,
+    "raw": 0.625
+   }
+  ],
+  "assumed_prerequisites": [
+   "Voronoi tessellation definition",
+   "Vector norms",
+   "Positive semi-definite matrices",
+   "Hamming and edit distance definitions",
+   "Diagonal covariance matrices",
+   "Tree-based spatial data structures"
+  ],
+  "criteria": {
+   "defined": {
+    "fully_met": 11,
+    "applicable": 18
+   },
+   "motivated": {
+    "fully_met": 10,
+    "applicable": 18
+   },
+   "derivation": {
+    "fully_met": 4,
+    "applicable": 6
+   },
+   "notation": {
+    "fully_met": 9,
+    "applicable": 13
+   },
+   "example": {
+    "fully_met": 12,
+    "applicable": 18
+   },
+   "self_contained": {
+    "fully_met": 13,
+    "applicable": 18
+   }
+  },
+  "note": "Most concept criteria are fully met, with derivation met on 4 of 6 applicable pages and defined and self_contained met on 11 and 13 of 18. Gaps sit mainly on pages 5, 14-15, 20-24 and 27, where terms like Voronoi tessellation, Hamming and edit distance, and the diagonal-Sigma claim are named or asserted without definition or derivation."
+ },
+ "text_signals": {
+  "incremental_build_pages": [],
+  "text_repeat_pages": [
+   7,
+   8,
+   11,
+   13,
+   21,
+   22,
+   23,
+   24,
+   27,
+   29,
+   30
+  ]
+ },
+ "page_ratings": [
+  {
+   "page": 1,
+   "category": "organizational",
+   "new_information": "none",
+   "note": "Title page with course name, lecturer, and term"
+  },
+  {
+   "page": 2,
+   "category": "example",
+   "new_information": "much",
+   "note": "Iris dataset pairplot introducing the data and classes"
+  },
+  {
+   "page": 3,
+   "category": "content",
+   "new_information": "some",
+   "note": "Intuition for labeling new samples by looking at neighbors"
+  },
+  {
+   "page": 4,
+   "category": "content",
+   "new_information": "much",
+   "note": "Formal 1-NN algorithm definition and distance-based labeling"
+  },
+  {
+   "page": 5,
+   "category": "example",
+   "new_information": "some",
+   "note": "1-NN decision regions showing Voronoi tessellation and overfitting"
+  },
+  {
+   "page": 6,
+   "category": "content",
+   "new_information": "little",
+   "note": "Introduces k-NN majority vote for robustness"
+  },
+  {
+   "page": 7,
+   "category": "content",
+   "new_information": "little",
+   "note": "Formula for k-NN class probability and prediction"
+  },
+  {
+   "page": 8,
+   "category": "content",
+   "new_information": "little",
+   "note": "Mode-of-neighbors interpretation of k-NN classification"
+  },
+  {
+   "page": 9,
+   "category": "content",
+   "new_information": "much",
+   "note": "Probability mass function refresher with ball-jar example"
+  },
+  {
+   "page": 10,
+   "category": "content",
+   "new_information": "little",
+   "note": "Introduces weighted majority voting for k-NN"
+  },
+  {
+   "page": 11,
+   "category": "content",
+   "new_information": "some",
+   "note": "Inverse-distance weighting formula for classification"
+  },
+  {
+   "page": 12,
+   "category": "content",
+   "new_information": "much",
+   "note": "Weighted k-NN regression formula"
+  },
+  {
+   "page": 13,
+   "category": "content",
+   "new_information": "little",
+   "note": "Interpretation of weighted mean and real-valued targets"
+  },
+  {
+   "page": 14,
+   "category": "example",
+   "new_information": "some",
+   "note": "3-NN decision boundaries on 2D synthetic data"
+  },
+  {
+   "page": 15,
+   "category": "example",
+   "new_information": "some",
+   "note": "Comparison of 1-NN and 3-NN decision boundaries"
+  },
+  {
+   "page": 16,
+   "category": "content",
+   "new_information": "much",
+   "note": "Hyperparameter k selection with train, validation, test split"
+  },
+  {
+   "page": 17,
+   "category": "example",
+   "new_information": "some",
+   "note": "Validation accuracy curve over number of neighbors"
+  },
+  {
+   "page": 18,
+   "category": "content",
+   "new_information": "much",
+   "note": "Confusion table for binary classification performance"
+  },
+  {
+   "page": 19,
+   "category": "content",
+   "new_information": "much",
+   "note": "Accuracy, precision, recall, F1 and related metrics"
+  },
+  {
+   "page": 20,
+   "category": "content",
+   "new_information": "little",
+   "note": "Introduces distance measures for k-NN"
+  },
+  {
+   "page": 21,
+   "category": "content",
+   "new_information": "little",
+   "note": "Adds L1 norm definition"
+  },
+  {
+   "page": 22,
+   "category": "content",
+   "new_information": "little",
+   "note": "Adds L-infinity norm definition"
+  },
+  {
+   "page": 23,
+   "category": "example",
+   "new_information": "some",
+   "note": "Geometric illustration of L1, L2, Linf distances and angle"
+  },
+  {
+   "page": 24,
+   "category": "content",
+   "new_information": "some",
+   "note": "Mahalanobis distance and other distance measures"
+  },
+  {
+   "page": 25,
+   "category": "example",
+   "new_information": "some",
+   "note": "Decision boundaries distorted by mixed feature scales"
+  },
+  {
+   "page": 26,
+   "category": "content",
+   "new_information": "some",
+   "note": "Standardization of features to zero mean unit variance"
+  },
+  {
+   "page": 27,
+   "category": "content",
+   "new_information": "some",
+   "note": "Mahalanobis distance as scaling remedy"
+  },
+  {
+   "page": 28,
+   "category": "example",
+   "new_information": "some",
+   "note": "1D discrete space with 20 samples covers all"
+  },
+  {
+   "page": 29,
+   "category": "example",
+   "new_information": "some",
+   "note": "2D space coverage drops to 18 percent"
+  },
+  {
+   "page": 30,
+   "category": "example",
+   "new_information": "some",
+   "note": "3D space coverage drops to 2 percent"
+  },
+  {
+   "page": 31,
+   "category": "content",
+   "new_information": "little",
+   "note": "Nearest neighbor distance grows and N must grow exponentially"
+  },
+  {
+   "page": 32,
+   "category": "content",
+   "new_information": "some",
+   "note": "Computational cost of naive k-NN and tree-based search"
+  },
+  {
+   "page": 33,
+   "category": "recap",
+   "new_information": "none",
+   "note": "Summary of k-NN topics covered in this lecture"
+  },
+  {
+   "page": 34,
+   "category": "organizational",
+   "new_information": "none",
+   "note": "Reading material with main and extra literature"
+  }
+ ]
+}

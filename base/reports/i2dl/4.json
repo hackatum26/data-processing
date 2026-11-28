@@ -1,0 +1,1013 @@
+{
+ "_id": "i2dl/4",
+ "course": "i2dl",
+ "lecture_no": "4",
+ "title": "Optimization and Backprop",
+ "label": "I2DL 4",
+ "pdf_path": "i2dl/lecture/4.Optimization_and_Backprop.pdf",
+ "model": "eu.anthropic.claude-haiku-5-5",
+ "prompt_version": "2026-11-29.1",
+ "fingerprint": "0645af49cd5d4a6620816b24d30f4e7cebc41087",
+ "computed_at": "2026-11-28T14:11:11+00:00",
+ "informativity": {
+  "stars": 3.0,
+  "raw": 0.469,
+  "pages_total": 80,
+  "pages_counted": 76,
+  "pages_excluded_organizational": 4,
+  "pages_unrated": [],
+  "pages_by_category": {
+   "organizational": 4,
+   "structure": 4,
+   "content": 29,
+   "example": 35,
+   "recap": 8
+  },
+  "pages_without_new_information": [
+   {
+    "page": 2,
+    "category": "structure",
+    "note": "Section divider: Lecture 3 Recap"
+   },
+   {
+    "page": 10,
+    "category": "structure",
+    "note": "Section divider: Backprop"
+   },
+   {
+    "page": 34,
+    "category": "structure",
+    "note": "Section divider: Gradient Descent"
+   },
+   {
+    "page": 40,
+    "category": "content",
+    "note": ""
+   },
+   {
+    "page": 58,
+    "category": "structure",
+    "note": "Section divider: Regularization"
+   },
+   {
+    "page": 69,
+    "category": "example",
+    "note": ""
+   }
+  ],
+  "note": "Of 76 counted pages, 35 are worked examples, and 24 of these add little new information, such as pages 14, 15 and 16. The eight recap pages add little, and only five content pages add much (25, 36, 42, 44, 64)."
+ },
+ "self_containedness": {
+  "stars": 4.5,
+  "raw": 0.816,
+  "concepts": [
+   {
+    "name": "Neural network as nested linear functions with nonlinearities",
+    "first_page": 4,
+    "last_page": 6,
+    "role": "supporting",
+    "defined": "yes",
+    "motivated": "partly",
+    "derivation": "not_applicable",
+    "notation": "defined",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "",
+    "stars": 4.5,
+    "raw": 0.9
+   },
+   {
+    "name": "Activation functions",
+    "first_page": 7,
+    "last_page": 7,
+    "role": "supporting",
+    "defined": "yes",
+    "motivated": "no",
+    "derivation": "not_applicable",
+    "notation": "partly",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "Slides list many activations without saying why nonlinearities are needed or how to choose one; alpha in PReLU and ELU is not explained.",
+    "stars": 4.0,
+    "raw": 0.7
+   },
+   {
+    "name": "Loss functions (L1, MSE, cross entropy)",
+    "first_page": 8,
+    "last_page": 8,
+    "role": "supporting",
+    "defined": "yes",
+    "motivated": "partly",
+    "derivation": "not_applicable",
+    "notation": "partly",
+    "example": "no",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "Symbols n, K, y_ik are not explained on the slide and no example is given for the losses.",
+    "stars": 3.5,
+    "raw": 0.6
+   },
+   {
+    "name": "Computational graph view of neural networks",
+    "first_page": 9,
+    "last_page": 9,
+    "role": "supporting",
+    "defined": "partly",
+    "motivated": "partly",
+    "derivation": "not_applicable",
+    "notation": "not_applicable",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "The four bullet properties are listed without a formal definition of nodes and edges.",
+    "stars": 4.0,
+    "raw": 0.75
+   },
+   {
+    "name": "Gradients needed for optimization and why backpropagation",
+    "first_page": 11,
+    "last_page": 11,
+    "role": "supporting",
+    "defined": "partly",
+    "motivated": "yes",
+    "derivation": "not_applicable",
+    "notation": "partly",
+    "example": "no",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "Backpropagation is named as the way to break down gradient computation but is not yet explained.",
+    "stars": 3.5,
+    "raw": 0.6
+   },
+   {
+    "name": "Backpropagation via chain rule on computational graph (forward and backward pass)",
+    "first_page": 12,
+    "last_page": 18,
+    "role": "core",
+    "defined": "yes",
+    "motivated": "yes",
+    "derivation": "complete",
+    "notation": "defined",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [
+     "chain rule"
+    ],
+    "gap": "",
+    "stars": 5.0,
+    "raw": 1.0
+   },
+   {
+    "name": "Flow of gradients through a single activation node",
+    "first_page": 19,
+    "last_page": 19,
+    "role": "supporting",
+    "defined": "yes",
+    "motivated": "partly",
+    "derivation": "result_only",
+    "notation": "defined",
+    "example": "no",
+    "self_contained": "partly",
+    "missing_prerequisites": [],
+    "gap": "The figure states the chain rule result but does not show a numeric example of the local gradient flow.",
+    "stars": 3.0,
+    "raw": 0.5
+   },
+   {
+    "name": "Reusing forward-pass values (caching)",
+    "first_page": 20,
+    "last_page": 20,
+    "role": "supporting",
+    "defined": "partly",
+    "motivated": "yes",
+    "derivation": "not_applicable",
+    "notation": "defined",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "",
+    "stars": 4.5,
+    "raw": 0.9
+   },
+   {
+    "name": "Neural network loss as function of weights (indexed weights w_{l,m,n})",
+    "first_page": 21,
+    "last_page": 25,
+    "role": "supporting",
+    "defined": "yes",
+    "motivated": "partly",
+    "derivation": "steps_missing",
+    "notation": "partly",
+    "example": "yes",
+    "self_contained": "partly",
+    "missing_prerequisites": [],
+    "gap": "The layer and neuron index conventions are introduced but the gradient for each layer is only sketched rather than written out for multi-layer networks.",
+    "stars": 3.5,
+    "raw": 0.667
+   },
+   {
+    "name": "Backpropagation vs. numerical central differences",
+    "first_page": 33,
+    "last_page": 33,
+    "role": "supporting",
+    "defined": "yes",
+    "motivated": "yes",
+    "derivation": "result_only",
+    "notation": "defined",
+    "example": "yes",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "automatic differentiation"
+    ],
+    "gap": "The cost comparison of about 3 forward passes is asserted without derivation.",
+    "stars": 4.0,
+    "raw": 0.75
+   },
+   {
+    "name": "Gradient descent update rule",
+    "first_page": 35,
+    "last_page": 38,
+    "role": "core",
+    "defined": "yes",
+    "motivated": "yes",
+    "derivation": "complete",
+    "notation": "defined",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "",
+    "stars": 5.0,
+    "raw": 1.0
+   },
+   {
+    "name": "Backpropagation for a two-layer network with ReLU and L2 loss",
+    "first_page": 41,
+    "last_page": 43,
+    "role": "core",
+    "defined": "yes",
+    "motivated": "partly",
+    "derivation": "steps_missing",
+    "notation": "defined",
+    "example": "no",
+    "self_contained": "partly",
+    "missing_prerequisites": [],
+    "gap": "Derivatives for the hidden-layer weights are given only as a sum with an ellipsis; the full derivation is left to the student.",
+    "stars": 3.5,
+    "raw": 0.583
+   },
+   {
+    "name": "Cross-entropy gradients for output and hidden layers in matrix/index form",
+    "first_page": 44,
+    "last_page": 46,
+    "role": "core",
+    "defined": "yes",
+    "motivated": "partly",
+    "derivation": "complete",
+    "notation": "defined",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "",
+    "stars": 4.5,
+    "raw": 0.917
+   },
+   {
+    "name": "Worked numerical backpropagation example on a two-layer ReLU network",
+    "first_page": 47,
+    "last_page": 56,
+    "role": "supporting",
+    "defined": "yes",
+    "motivated": "partly",
+    "derivation": "complete",
+    "notation": "defined",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "",
+    "stars": 4.5,
+    "raw": 0.917
+   },
+   {
+    "name": "Learning rate in gradient descent",
+    "first_page": 57,
+    "last_page": 57,
+    "role": "supporting",
+    "defined": "partly",
+    "motivated": "partly",
+    "derivation": "not_applicable",
+    "notation": "partly",
+    "example": "no",
+    "self_contained": "partly",
+    "missing_prerequisites": [],
+    "gap": "The slide only poses the question of how to pick a good learning rate and does not answer it.",
+    "stars": 2.5,
+    "raw": 0.4
+   },
+   {
+    "name": "Train/validation/test split and hyperparameters",
+    "first_page": 59,
+    "last_page": 59,
+    "role": "supporting",
+    "defined": "yes",
+    "motivated": "partly",
+    "derivation": "not_applicable",
+    "notation": "not_applicable",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "",
+    "stars": 4.5,
+    "raw": 0.875
+   },
+   {
+    "name": "Overfitting and underfitting",
+    "first_page": 60,
+    "last_page": 62,
+    "role": "supporting",
+    "defined": "partly",
+    "motivated": "yes",
+    "derivation": "not_applicable",
+    "notation": "not_applicable",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "",
+    "stars": 4.5,
+    "raw": 0.875
+   },
+   {
+    "name": "Regularization (adding a penalty term to the loss)",
+    "first_page": 63,
+    "last_page": 65,
+    "role": "core",
+    "defined": "yes",
+    "motivated": "yes",
+    "derivation": "not_applicable",
+    "notation": "defined",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "",
+    "stars": 5.0,
+    "raw": 1.0
+   },
+   {
+    "name": "L2 versus L1 regularization",
+    "first_page": 66,
+    "last_page": 70,
+    "role": "core",
+    "defined": "yes",
+    "motivated": "yes",
+    "derivation": "not_applicable",
+    "notation": "defined",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "",
+    "stars": 5.0,
+    "raw": 1.0
+   },
+   {
+    "name": "Regularization in computational graph of a network",
+    "first_page": 73,
+    "last_page": 75,
+    "role": "supporting",
+    "defined": "yes",
+    "motivated": "partly",
+    "derivation": "not_applicable",
+    "notation": "defined",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "",
+    "stars": 4.5,
+    "raw": 0.9
+   },
+   {
+    "name": "Effect of regularization strength lambda on decision boundary and training error",
+    "first_page": 76,
+    "last_page": 77,
+    "role": "supporting",
+    "defined": "partly",
+    "motivated": "yes",
+    "derivation": "not_applicable",
+    "notation": "partly",
+    "example": "yes",
+    "self_contained": "partly",
+    "missing_prerequisites": [],
+    "gap": "The slide asks what happens to training error but does not state the answer; lambda's role is only shown in figure.",
+    "stars": 4.0,
+    "raw": 0.7
+   }
+  ],
+  "weakest": [
+   {
+    "name": "Learning rate in gradient descent",
+    "first_page": 57,
+    "last_page": 57,
+    "role": "supporting",
+    "defined": "partly",
+    "motivated": "partly",
+    "derivation": "not_applicable",
+    "notation": "partly",
+    "example": "no",
+    "self_contained": "partly",
+    "missing_prerequisites": [],
+    "gap": "The slide only poses the question of how to pick a good learning rate and does not answer it.",
+    "stars": 2.5,
+    "raw": 0.4
+   },
+   {
+    "name": "Flow of gradients through a single activation node",
+    "first_page": 19,
+    "last_page": 19,
+    "role": "supporting",
+    "defined": "yes",
+    "motivated": "partly",
+    "derivation": "result_only",
+    "notation": "defined",
+    "example": "no",
+    "self_contained": "partly",
+    "missing_prerequisites": [],
+    "gap": "The figure states the chain rule result but does not show a numeric example of the local gradient flow.",
+    "stars": 3.0,
+    "raw": 0.5
+   },
+   {
+    "name": "Backpropagation for a two-layer network with ReLU and L2 loss",
+    "first_page": 41,
+    "last_page": 43,
+    "role": "core",
+    "defined": "yes",
+    "motivated": "partly",
+    "derivation": "steps_missing",
+    "notation": "defined",
+    "example": "no",
+    "self_contained": "partly",
+    "missing_prerequisites": [],
+    "gap": "Derivatives for the hidden-layer weights are given only as a sum with an ellipsis; the full derivation is left to the student.",
+    "stars": 3.5,
+    "raw": 0.583
+   },
+   {
+    "name": "Loss functions (L1, MSE, cross entropy)",
+    "first_page": 8,
+    "last_page": 8,
+    "role": "supporting",
+    "defined": "yes",
+    "motivated": "partly",
+    "derivation": "not_applicable",
+    "notation": "partly",
+    "example": "no",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "Symbols n, K, y_ik are not explained on the slide and no example is given for the losses.",
+    "stars": 3.5,
+    "raw": 0.6
+   },
+   {
+    "name": "Gradients needed for optimization and why backpropagation",
+    "first_page": 11,
+    "last_page": 11,
+    "role": "supporting",
+    "defined": "partly",
+    "motivated": "yes",
+    "derivation": "not_applicable",
+    "notation": "partly",
+    "example": "no",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "Backpropagation is named as the way to break down gradient computation but is not yet explained.",
+    "stars": 3.5,
+    "raw": 0.6
+   }
+  ],
+  "assumed_prerequisites": [
+   "chain rule",
+   "automatic differentiation"
+  ],
+  "criteria": {
+   "defined": {
+    "fully_met": 15,
+    "applicable": 21
+   },
+   "motivated": {
+    "fully_met": 9,
+    "applicable": 21
+   },
+   "derivation": {
+    "fully_met": 4,
+    "applicable": 8
+   },
+   "notation": {
+    "fully_met": 12,
+    "applicable": 18
+   },
+   "example": {
+    "fully_met": 16,
+    "applicable": 21
+   },
+   "self_contained": {
+    "fully_met": 15,
+    "applicable": 21
+   }
+  },
+  "note": "Most criteria are met: defined 15 of 21, example 16 of 21 and self-contained 15 of 21. Motivation (9 of 21) and derivation (4 of 8) are the weakest, with derivations on pages 19, 21, 33, 41 and 43 showing only results or missing steps."
+ },
+ "text_signals": {
+  "incremental_build_pages": [
+   16,
+   17,
+   22,
+   27,
+   30,
+   37,
+   64
+  ],
+  "text_repeat_pages": []
+ },
+ "page_ratings": [
+  {
+   "page": 1,
+   "category": "organizational",
+   "new_information": "none",
+   "note": "Title page: Optimization and Backpropagation"
+  },
+  {
+   "page": 2,
+   "category": "structure",
+   "new_information": "none",
+   "note": "Section divider: Lecture 3 Recap"
+  },
+  {
+   "page": 3,
+   "category": "recap",
+   "new_information": "little",
+   "note": "Recaps linear score function with CIFAR and ImageNet visualizations"
+  },
+  {
+   "page": 4,
+   "category": "recap",
+   "new_information": "little",
+   "note": "Recaps nesting of linear functions with nonlinearities into deeper networks"
+  },
+  {
+   "page": 5,
+   "category": "recap",
+   "new_information": "little",
+   "note": "Recaps input, hidden and output layer diagram"
+  },
+  {
+   "page": 6,
+   "category": "recap",
+   "new_information": "little",
+   "note": "Recaps network width and depth illustration"
+  },
+  {
+   "page": 7,
+   "category": "recap",
+   "new_information": "little",
+   "note": "Recaps common activation functions with plots"
+  },
+  {
+   "page": 8,
+   "category": "recap",
+   "new_information": "little",
+   "note": "Recaps regression and cross entropy loss definitions"
+  },
+  {
+   "page": 9,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 10,
+   "category": "structure",
+   "new_information": "none",
+   "note": "Section divider: Backprop"
+  },
+  {
+   "page": 11,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 12,
+   "category": "example",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 13,
+   "category": "example",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 14,
+   "category": "example",
+   "new_information": "little",
+   "note": ""
+  },
+  {
+   "page": 15,
+   "category": "example",
+   "new_information": "little",
+   "note": ""
+  },
+  {
+   "page": 16,
+   "category": "example",
+   "new_information": "little",
+   "note": ""
+  },
+  {
+   "page": 17,
+   "category": "example",
+   "new_information": "little",
+   "note": ""
+  },
+  {
+   "page": 18,
+   "category": "example",
+   "new_information": "little",
+   "note": ""
+  },
+  {
+   "page": 19,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 20,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 21,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 22,
+   "category": "example",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 23,
+   "category": "example",
+   "new_information": "little",
+   "note": ""
+  },
+  {
+   "page": 24,
+   "category": "example",
+   "new_information": "little",
+   "note": ""
+  },
+  {
+   "page": 25,
+   "category": "content",
+   "new_information": "much",
+   "note": ""
+  },
+  {
+   "page": 26,
+   "category": "example",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 27,
+   "category": "example",
+   "new_information": "little",
+   "note": ""
+  },
+  {
+   "page": 28,
+   "category": "example",
+   "new_information": "little",
+   "note": ""
+  },
+  {
+   "page": 29,
+   "category": "example",
+   "new_information": "little",
+   "note": ""
+  },
+  {
+   "page": 30,
+   "category": "example",
+   "new_information": "little",
+   "note": ""
+  },
+  {
+   "page": 31,
+   "category": "example",
+   "new_information": "little",
+   "note": ""
+  },
+  {
+   "page": 32,
+   "category": "example",
+   "new_information": "little",
+   "note": ""
+  },
+  {
+   "page": 33,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 34,
+   "category": "structure",
+   "new_information": "none",
+   "note": "Section divider: Gradient Descent"
+  },
+  {
+   "page": 35,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 36,
+   "category": "content",
+   "new_information": "much",
+   "note": ""
+  },
+  {
+   "page": 37,
+   "category": "content",
+   "new_information": "little",
+   "note": ""
+  },
+  {
+   "page": 38,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 39,
+   "category": "example",
+   "new_information": "little",
+   "note": ""
+  },
+  {
+   "page": 40,
+   "category": "content",
+   "new_information": "none",
+   "note": ""
+  },
+  {
+   "page": 41,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 42,
+   "category": "content",
+   "new_information": "much",
+   "note": ""
+  },
+  {
+   "page": 43,
+   "category": "content",
+   "new_information": "little",
+   "note": ""
+  },
+  {
+   "page": 44,
+   "category": "content",
+   "new_information": "much",
+   "note": ""
+  },
+  {
+   "page": 45,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 46,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 47,
+   "category": "content",
+   "new_information": "little",
+   "note": ""
+  },
+  {
+   "page": 48,
+   "category": "example",
+   "new_information": "much",
+   "note": ""
+  },
+  {
+   "page": 49,
+   "category": "example",
+   "new_information": "little",
+   "note": ""
+  },
+  {
+   "page": 50,
+   "category": "example",
+   "new_information": "little",
+   "note": ""
+  },
+  {
+   "page": 51,
+   "category": "example",
+   "new_information": "little",
+   "note": ""
+  },
+  {
+   "page": 52,
+   "category": "example",
+   "new_information": "little",
+   "note": ""
+  },
+  {
+   "page": 53,
+   "category": "example",
+   "new_information": "little",
+   "note": ""
+  },
+  {
+   "page": 54,
+   "category": "example",
+   "new_information": "little",
+   "note": ""
+  },
+  {
+   "page": 55,
+   "category": "example",
+   "new_information": "little",
+   "note": ""
+  },
+  {
+   "page": 56,
+   "category": "example",
+   "new_information": "little",
+   "note": ""
+  },
+  {
+   "page": 57,
+   "category": "recap",
+   "new_information": "little",
+   "note": "Lists open questions deferred to next lectures"
+  },
+  {
+   "page": 58,
+   "category": "structure",
+   "new_information": "none",
+   "note": "Section divider: Regularization"
+  },
+  {
+   "page": 59,
+   "category": "recap",
+   "new_information": "little",
+   "note": "Recaps train, validation and test data split"
+  },
+  {
+   "page": 60,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 61,
+   "category": "content",
+   "new_information": "little",
+   "note": "Adds a meme on overfitting; no new technical content"
+  },
+  {
+   "page": 62,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 63,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 64,
+   "category": "content",
+   "new_information": "much",
+   "note": ""
+  },
+  {
+   "page": 65,
+   "category": "content",
+   "new_information": "little",
+   "note": "Repeats regularization list with a pointer to later details"
+  },
+  {
+   "page": 66,
+   "category": "example",
+   "new_information": "much",
+   "note": ""
+  },
+  {
+   "page": 67,
+   "category": "example",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 68,
+   "category": "example",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 69,
+   "category": "example",
+   "new_information": "none",
+   "note": ""
+  },
+  {
+   "page": 70,
+   "category": "example",
+   "new_information": "little",
+   "note": ""
+  },
+  {
+   "page": 71,
+   "category": "example",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 72,
+   "category": "example",
+   "new_information": "little",
+   "note": ""
+  },
+  {
+   "page": 73,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 74,
+   "category": "content",
+   "new_information": "little",
+   "note": ""
+  },
+  {
+   "page": 75,
+   "category": "content",
+   "new_information": "little",
+   "note": ""
+  },
+  {
+   "page": 76,
+   "category": "example",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 77,
+   "category": "content",
+   "new_information": "little",
+   "note": ""
+  },
+  {
+   "page": 78,
+   "category": "organizational",
+   "new_information": "none",
+   "note": "Next lecture outline and exercise reminder"
+  },
+  {
+   "page": 79,
+   "category": "organizational",
+   "new_information": "none",
+   "note": "Further reading and literature list"
+  },
+  {
+   "page": 80,
+   "category": "organizational",
+   "new_information": "none",
+   "note": "Closing slide: See you next week"
+  }
+ ]
+}

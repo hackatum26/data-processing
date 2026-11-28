@@ -8,16 +8,17 @@ upload, a glossary, wiki pages and lecture statistics.
 
 ## Use case
 
-1. **Base wiki from `mock-data/`:** Maschinelles Lernen (`ml`), I2DL (`i2dl`) and Datenbanksysteme (`dbs`), as listed
-   in [`base.toml`](base.toml). `python -m pipeline base` uploads it and the worker builds the wiki. The concept
-   hierarchy emerges on the fly: e.g. "Machine Learning" and "Databases" as fields with "Computer Science" above them.
-2. **A professor adds a lecture to an existing course:** select the course by its id and fill in the three upload
-   sections: **lecture** (slides), **exercise / exam** (sheet + solution, optional), **additional reading** (book
-   chapter, publication, optional). The worker adds it to that course's part of the wiki: sections, summaries,
-   lecture statistics for the slides, concepts in the hierarchy, updated concept pages, lecture and course pages.
-
-Both use **the same pipeline** (one worker, one per-document flow); only who uploads differs: `base` puts all of
-mock-data into the queue once, a professor one lecture at a time.
+1. **Base wiki (a snapshot, not built by the pipeline):** Maschinelles Lernen (`ml`), I2DL (`i2dl`) and
+   Datenbanksysteme (`dbs`) from `mock-data/`. It was generated once by the agents, then curated by hand (concept
+   hierarchy, duplicates) and is stored in [`base/`](base/): courses, documents, summaries, wiki pages, lecture
+   reports and the Neo4j graph. `python -m pipeline base load` loads it into empty databases; the PDFs for the raw
+   bucket come from `mock-data/` ([`base.toml`](base.toml) maps them). Hierarchy: Science > Computer Science >
+   Machine Learning (> Deep Learning …) / Databases, Science > Mathematics > Linear Algebra.
+2. **The pipeline adds one lecture at a time on top:** a professor selects an existing course by its id and fills in
+   the three upload sections: **lecture** (slides), **exercise / exam** (sheet + solution, optional), **additional
+   reading** (book chapter, publication, optional). The worker adds it to that course's part of the wiki: sections,
+   summaries, lecture statistics for the slides, concepts placed into the existing hierarchy, updated concept pages,
+   lecture and course pages.
 
 ## Input: the queue bucket
 
@@ -64,10 +65,12 @@ including formulas and figures. Gemini is an optional fallback (`LLM_PROVIDER=ge
 ```
 ├── docker-compose.yml     # Garage, MongoDB, Neo4j, the worker and the pipeline container
 ├── Dockerfile             # pipeline image (Python 3.13 + uv)
-├── base.toml              # the wiki's base material: which mock-data files per course and kind
+├── base/                  # the base wiki snapshot (MongoDB collections, Neo4j graph, reports): base load / export
+├── base.toml              # where the base PDFs are in mock-data/ (raw bucket keys -> files)
 ├── docker/garage/         # garage.toml and one-time init script (layout, key, buckets)
 ├── pipeline/              # python -m pipeline <command>
-│   ├── catalog.py         # courses, documents, sections from queue keys (+ base.toml)
+│   ├── base.py            # base wiki snapshot: load into empty databases / export
+│   ├── catalog.py         # courses, documents, sections from queue keys
 │   ├── ingest.py, raw.py  # (1) queue -> raw bucket + documents / courses index
 │   ├── structure.py       # lecture title + main sections (agent)
 │   ├── summarize.py       # (2) section summaries -> MongoDB
@@ -83,7 +86,7 @@ including formulas and figures. Gemini is an optional fallback (`LLM_PROVIDER=ge
 ├── scripts/bedrock_spike.py  # Bedrock checks (key info, model access, PDF, caching)
 ├── docs/                  # pipeline.md (overview), bedrock-notes.md, timing tests
 ├── tests/                 # uv run pytest
-└── mock-data/             # the wiki's base material (gitignored)
+└── mock-data/             # PDFs of the base wiki (gitignored)
 ```
 
 ## Running
@@ -95,7 +98,7 @@ cp .env.example .env                 # fill in secrets, incl. AWS_BEARER_TOKEN_B
 docker compose up -d garage mongo neo4j
 ./docker/garage/init.sh              # once: node layout, S3 key, buckets queue / raw / reports
 docker compose up -d worker          # polls the queue every 2 s and processes new documents
-docker compose run --rm pipeline base            # once: upload the base material, the worker builds the wiki
+docker compose run --rm pipeline base load       # once: load the base wiki (base/ + PDFs from mock-data/)
 docker compose logs -f worker
 ```
 
@@ -126,7 +129,8 @@ queue, the pending work and an estimate. They work on what is in the Raw DB inde
 
 ### Lecture statistics
 
-For each lecture a professor uploads (not for the base material), from that lecture's slides only, each as
+For each lecture a professor uploads, from that lecture's slides only (the base wiki keeps the reports it was built
+with), each as
 **1–5 stars (half stars possible)** with a short "why" note:
 
 | Measure | What it shows |

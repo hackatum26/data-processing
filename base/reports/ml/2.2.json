@@ -1,0 +1,870 @@
+{
+ "_id": "ml/2.2",
+ "course": "ml",
+ "lecture_no": "2.2",
+ "title": "dt",
+ "label": "ML 2.2",
+ "pdf_path": "ml/lecture/2.2_dt.pdf",
+ "model": "eu.anthropic.claude-haiku-5-5",
+ "prompt_version": "2026-11-29.1",
+ "fingerprint": "e96ca9edbe5da4381168474f73ae77632905651a",
+ "computed_at": "2026-11-28T14:13:27+00:00",
+ "informativity": {
+  "stars": 3.5,
+  "raw": 0.66,
+  "pages_total": 56,
+  "pages_counted": 54,
+  "pages_excluded_organizational": 2,
+  "pages_unrated": [],
+  "pages_by_category": {
+   "organizational": 2,
+   "structure": 1,
+   "content": 29,
+   "example": 23,
+   "recap": 1
+  },
+  "pages_without_new_information": [
+   {
+    "page": 44,
+    "category": "structure",
+    "note": "Section divider returning to decision trees"
+   }
+  ],
+  "note": "Of 54 counted pages, 23 are examples and 29 are content, and most add at least some new information (for example, pages 2, 3, 6, 7 and 20 add much). Pages 25 and 35 are examples adding little, and page 55 is a recap adding little; page 44, a section divider, adds nothing."
+ },
+ "self_containedness": {
+  "stars": 4.5,
+  "raw": 0.821,
+  "concepts": [
+   {
+    "name": "Decision tree structure and interpretation",
+    "first_page": 2,
+    "last_page": 8,
+    "role": "core",
+    "defined": "yes",
+    "motivated": "yes",
+    "derivation": "not_applicable",
+    "notation": "defined",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "",
+    "stars": 5.0,
+    "raw": 1.0
+   },
+   {
+    "name": "Binary split on a single feature (x_i ≤ a)",
+    "first_page": 7,
+    "last_page": 8,
+    "role": "core",
+    "defined": "yes",
+    "motivated": "partly",
+    "derivation": "not_applicable",
+    "notation": "defined",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "",
+    "stars": 4.5,
+    "raw": 0.9
+   },
+   {
+    "name": "Prediction from leaf class distribution (majority label)",
+    "first_page": 9,
+    "last_page": 11,
+    "role": "core",
+    "defined": "yes",
+    "motivated": "partly",
+    "derivation": "not_applicable",
+    "notation": "defined",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "",
+    "stars": 4.5,
+    "raw": 0.9
+   },
+   {
+    "name": "Train, validation and test split for model selection",
+    "first_page": 11,
+    "last_page": 11,
+    "role": "supporting",
+    "defined": "yes",
+    "motivated": "yes",
+    "derivation": "not_applicable",
+    "notation": "defined",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "",
+    "stars": 5.0,
+    "raw": 1.0
+   },
+   {
+    "name": "Greedy top-down tree induction",
+    "first_page": 13,
+    "last_page": 13,
+    "role": "core",
+    "defined": "yes",
+    "motivated": "yes",
+    "derivation": "result_only",
+    "notation": "defined",
+    "example": "yes",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "computational complexity and NP-completeness"
+    ],
+    "gap": "The NP-completeness claim is asserted without argument and the greedy procedure is only described in words, not as steps.",
+    "stars": 4.0,
+    "raw": 0.75
+   },
+   {
+    "name": "Misclassification rate impurity and split gain",
+    "first_page": 14,
+    "last_page": 15,
+    "role": "core",
+    "defined": "yes",
+    "motivated": "partly",
+    "derivation": "complete",
+    "notation": "defined",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "",
+    "stars": 4.5,
+    "raw": 0.917
+   },
+   {
+    "name": "Failure modes of the misclassification rate criterion",
+    "first_page": 17,
+    "last_page": 17,
+    "role": "supporting",
+    "defined": "yes",
+    "motivated": "yes",
+    "derivation": "complete",
+    "notation": "defined",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "",
+    "stars": 5.0,
+    "raw": 1.0
+   },
+   {
+    "name": "Desirable properties of an impurity measure",
+    "first_page": 18,
+    "last_page": 18,
+    "role": "supporting",
+    "defined": "yes",
+    "motivated": "yes",
+    "derivation": "not_applicable",
+    "notation": "defined",
+    "example": "no",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "",
+    "stars": 4.0,
+    "raw": 0.8
+   },
+   {
+    "name": "Entropy impurity measure",
+    "first_page": 19,
+    "last_page": 22,
+    "role": "core",
+    "defined": "yes",
+    "motivated": "partly",
+    "derivation": "not_applicable",
+    "notation": "defined",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "",
+    "stars": 4.5,
+    "raw": 0.9
+   },
+   {
+    "name": "Shannon entropy as expected code length",
+    "first_page": 20,
+    "last_page": 26,
+    "role": "supporting",
+    "defined": "yes",
+    "motivated": "yes",
+    "derivation": "result_only",
+    "notation": "defined",
+    "example": "yes",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "prefix codes",
+     "Huffman coding"
+    ],
+    "gap": "The link between code length and entropy is asserted, and the Huffman code is given without showing how it is constructed.",
+    "stars": 4.0,
+    "raw": 0.75
+   },
+   {
+    "name": "Gini index impurity",
+    "first_page": 22,
+    "last_page": 23,
+    "role": "core",
+    "defined": "yes",
+    "motivated": "yes",
+    "derivation": "complete",
+    "notation": "defined",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "",
+    "stars": 5.0,
+    "raw": 1.0
+   },
+   {
+    "name": "Overfitting and generalization",
+    "first_page": 30,
+    "last_page": 31,
+    "role": "core",
+    "defined": "partly",
+    "motivated": "yes",
+    "derivation": "not_applicable",
+    "notation": "not_applicable",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "Generalization error is never formally defined; overfitting is only described informally through training and validation accuracy.",
+    "stars": 4.5,
+    "raw": 0.875
+   },
+   {
+    "name": "Pre-pruning stopping criteria",
+    "first_page": 36,
+    "last_page": 36,
+    "role": "supporting",
+    "defined": "yes",
+    "motivated": "partly",
+    "derivation": "not_applicable",
+    "notation": "defined",
+    "example": "no",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "",
+    "stars": 4.0,
+    "raw": 0.7
+   },
+   {
+    "name": "Reduced error pruning",
+    "first_page": 37,
+    "last_page": 37,
+    "role": "supporting",
+    "defined": "yes",
+    "motivated": "partly",
+    "derivation": "steps_missing",
+    "notation": "partly",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "The stopping condition for repeated pruning is stated loosely and no pseudocode is given; err_DV is not formally defined.",
+    "stars": 4.0,
+    "raw": 0.75
+   },
+   {
+    "name": "K-fold cross-validation",
+    "first_page": 33,
+    "last_page": 33,
+    "role": "supporting",
+    "defined": "yes",
+    "motivated": "partly",
+    "derivation": "not_applicable",
+    "notation": "defined",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "",
+    "stars": 4.5,
+    "raw": 0.9
+   },
+   {
+    "name": "Leave-one-out cross-validation",
+    "first_page": 34,
+    "last_page": 34,
+    "role": "supporting",
+    "defined": "yes",
+    "motivated": "yes",
+    "derivation": "not_applicable",
+    "notation": "defined",
+    "example": "no",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "",
+    "stars": 4.0,
+    "raw": 0.8
+   },
+   {
+    "name": "Categorical features in decision trees",
+    "first_page": 38,
+    "last_page": 38,
+    "role": "supporting",
+    "defined": "partly",
+    "motivated": "no",
+    "derivation": "not_applicable",
+    "notation": "defined",
+    "example": "yes",
+    "self_contained": "partly",
+    "missing_prerequisites": [],
+    "gap": "It is not shown how splits on categorical features are chosen or scored, and the ID3, C4.5 and CART variants are named but not explained.",
+    "stars": 3.5,
+    "raw": 0.6
+   },
+   {
+    "name": "Regression trees",
+    "first_page": 39,
+    "last_page": 39,
+    "role": "supporting",
+    "defined": "yes",
+    "motivated": "partly",
+    "derivation": "result_only",
+    "notation": "partly",
+    "example": "yes",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "mean squared error"
+    ],
+    "gap": "The mean-squared-error splitting criterion is named but its formula is never written out.",
+    "stars": 3.5,
+    "raw": 0.583
+   },
+   {
+    "name": "Ensembles (bagging, boosting, stacking)",
+    "first_page": 41,
+    "last_page": 41,
+    "role": "supporting",
+    "defined": "partly",
+    "motivated": "yes",
+    "derivation": "not_applicable",
+    "notation": "not_applicable",
+    "example": "no",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "bias-variance tradeoff"
+    ],
+    "gap": "Variance reduction by averaging is asserted by reference to another slide set rather than explained here.",
+    "stars": 3.0,
+    "raw": 0.5
+   },
+   {
+    "name": "Random forests",
+    "first_page": 42,
+    "last_page": 42,
+    "role": "supporting",
+    "defined": "yes",
+    "motivated": "yes",
+    "derivation": "not_applicable",
+    "notation": "partly",
+    "example": "no",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "",
+    "stars": 4.0,
+    "raw": 0.7
+   },
+   {
+    "name": "Boosting (AdaBoost and XGBoost)",
+    "first_page": 43,
+    "last_page": 43,
+    "role": "supporting",
+    "defined": "partly",
+    "motivated": "partly",
+    "derivation": "steps_missing",
+    "notation": "undefined",
+    "example": "no",
+    "self_contained": "no",
+    "missing_prerequisites": [
+     "AdaBoost weight update formulas",
+     "gradient boosting and loss functions"
+    ],
+    "gap": "The weight update rules and the loss-gradient split procedure are only named, so a student cannot reproduce either algorithm.",
+    "stars": 2.0,
+    "raw": 0.25
+   }
+  ],
+  "weakest": [
+   {
+    "name": "Boosting (AdaBoost and XGBoost)",
+    "first_page": 43,
+    "last_page": 43,
+    "role": "supporting",
+    "defined": "partly",
+    "motivated": "partly",
+    "derivation": "steps_missing",
+    "notation": "undefined",
+    "example": "no",
+    "self_contained": "no",
+    "missing_prerequisites": [
+     "AdaBoost weight update formulas",
+     "gradient boosting and loss functions"
+    ],
+    "gap": "The weight update rules and the loss-gradient split procedure are only named, so a student cannot reproduce either algorithm.",
+    "stars": 2.0,
+    "raw": 0.25
+   },
+   {
+    "name": "Ensembles (bagging, boosting, stacking)",
+    "first_page": 41,
+    "last_page": 41,
+    "role": "supporting",
+    "defined": "partly",
+    "motivated": "yes",
+    "derivation": "not_applicable",
+    "notation": "not_applicable",
+    "example": "no",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "bias-variance tradeoff"
+    ],
+    "gap": "Variance reduction by averaging is asserted by reference to another slide set rather than explained here.",
+    "stars": 3.0,
+    "raw": 0.5
+   },
+   {
+    "name": "Regression trees",
+    "first_page": 39,
+    "last_page": 39,
+    "role": "supporting",
+    "defined": "yes",
+    "motivated": "partly",
+    "derivation": "result_only",
+    "notation": "partly",
+    "example": "yes",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "mean squared error"
+    ],
+    "gap": "The mean-squared-error splitting criterion is named but its formula is never written out.",
+    "stars": 3.5,
+    "raw": 0.583
+   },
+   {
+    "name": "Categorical features in decision trees",
+    "first_page": 38,
+    "last_page": 38,
+    "role": "supporting",
+    "defined": "partly",
+    "motivated": "no",
+    "derivation": "not_applicable",
+    "notation": "defined",
+    "example": "yes",
+    "self_contained": "partly",
+    "missing_prerequisites": [],
+    "gap": "It is not shown how splits on categorical features are chosen or scored, and the ID3, C4.5 and CART variants are named but not explained.",
+    "stars": 3.5,
+    "raw": 0.6
+   },
+   {
+    "name": "Greedy top-down tree induction",
+    "first_page": 13,
+    "last_page": 13,
+    "role": "core",
+    "defined": "yes",
+    "motivated": "yes",
+    "derivation": "result_only",
+    "notation": "defined",
+    "example": "yes",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "computational complexity and NP-completeness"
+    ],
+    "gap": "The NP-completeness claim is asserted without argument and the greedy procedure is only described in words, not as steps.",
+    "stars": 4.0,
+    "raw": 0.75
+   }
+  ],
+  "assumed_prerequisites": [
+   "computational complexity and NP-completeness",
+   "prefix codes",
+   "Huffman coding",
+   "mean squared error",
+   "bias-variance tradeoff",
+   "AdaBoost weight update formulas",
+   "gradient boosting and loss functions"
+  ],
+  "criteria": {
+   "defined": {
+    "fully_met": 17,
+    "applicable": 21
+   },
+   "motivated": {
+    "fully_met": 11,
+    "applicable": 21
+   },
+   "derivation": {
+    "fully_met": 3,
+    "applicable": 8
+   },
+   "notation": {
+    "fully_met": 15,
+    "applicable": 19
+   },
+   "example": {
+    "fully_met": 15,
+    "applicable": 21
+   },
+   "self_contained": {
+    "fully_met": 15,
+    "applicable": 21
+   }
+  },
+  "note": "Most concepts meet their criteria, with defined, example and self-containment fully met for most. The weaker areas are derivations (3 of 8 fully met) and motivation (11 of 21), where pages 13, 20 and 37 show partial or result-only treatment, and boosting on page 43 shows missing steps and undefined notation."
+ },
+ "text_signals": {
+  "incremental_build_pages": [],
+  "text_repeat_pages": [
+   10,
+   11,
+   17,
+   25,
+   26,
+   35,
+   37,
+   41,
+   43,
+   46,
+   48
+  ]
+ },
+ "page_ratings": [
+  {
+   "page": 1,
+   "category": "organizational",
+   "new_information": "little",
+   "note": "Title page with course and lecturer details"
+  },
+  {
+   "page": 2,
+   "category": "example",
+   "new_information": "much",
+   "note": ""
+  },
+  {
+   "page": 3,
+   "category": "example",
+   "new_information": "much",
+   "note": ""
+  },
+  {
+   "page": 4,
+   "category": "example",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 5,
+   "category": "example",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 6,
+   "category": "example",
+   "new_information": "much",
+   "note": ""
+  },
+  {
+   "page": 7,
+   "category": "example",
+   "new_information": "much",
+   "note": ""
+  },
+  {
+   "page": 8,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 9,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 10,
+   "category": "content",
+   "new_information": "little",
+   "note": ""
+  },
+  {
+   "page": 11,
+   "category": "content",
+   "new_information": "little",
+   "note": ""
+  },
+  {
+   "page": 12,
+   "category": "example",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 13,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 14,
+   "category": "content",
+   "new_information": "much",
+   "note": ""
+  },
+  {
+   "page": 15,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 16,
+   "category": "content",
+   "new_information": "much",
+   "note": ""
+  },
+  {
+   "page": 17,
+   "category": "example",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 18,
+   "category": "example",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 19,
+   "category": "example",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 20,
+   "category": "example",
+   "new_information": "much",
+   "note": ""
+  },
+  {
+   "page": 21,
+   "category": "content",
+   "new_information": "little",
+   "note": ""
+  },
+  {
+   "page": 22,
+   "category": "content",
+   "new_information": "much",
+   "note": ""
+  },
+  {
+   "page": 23,
+   "category": "content",
+   "new_information": "much",
+   "note": ""
+  },
+  {
+   "page": 24,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 25,
+   "category": "example",
+   "new_information": "little",
+   "note": ""
+  },
+  {
+   "page": 26,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 27,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 28,
+   "category": "example",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 29,
+   "category": "example",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 30,
+   "category": "example",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 31,
+   "category": "example",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 32,
+   "category": "example",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 33,
+   "category": "example",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 34,
+   "category": "example",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 35,
+   "category": "example",
+   "new_information": "little",
+   "note": ""
+  },
+  {
+   "page": 36,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 37,
+   "category": "content",
+   "new_information": "little",
+   "note": ""
+  },
+  {
+   "page": 38,
+   "category": "example",
+   "new_information": "much",
+   "note": ""
+  },
+  {
+   "page": 39,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 40,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 41,
+   "category": "content",
+   "new_information": "little",
+   "note": ""
+  },
+  {
+   "page": 42,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 43,
+   "category": "content",
+   "new_information": "little",
+   "note": ""
+  },
+  {
+   "page": 44,
+   "category": "structure",
+   "new_information": "none",
+   "note": "Section divider returning to decision trees"
+  },
+  {
+   "page": 45,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 46,
+   "category": "content",
+   "new_information": "little",
+   "note": ""
+  },
+  {
+   "page": 47,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 48,
+   "category": "content",
+   "new_information": "little",
+   "note": ""
+  },
+  {
+   "page": 49,
+   "category": "example",
+   "new_information": "much",
+   "note": ""
+  },
+  {
+   "page": 50,
+   "category": "example",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 51,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 52,
+   "category": "content",
+   "new_information": "much",
+   "note": ""
+  },
+  {
+   "page": 53,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 54,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 55,
+   "category": "recap",
+   "new_information": "little",
+   "note": "Summary of lecture topics"
+  },
+  {
+   "page": 56,
+   "category": "organizational",
+   "new_information": "little",
+   "note": "Reading list and slide acknowledgements"
+  }
+ ]
+}

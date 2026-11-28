@@ -131,34 +131,3 @@ def reindex(cat: catalog.Catalog) -> list[str]:
         raw.store(doc, cat, data, sol)
         ids.append(doc.id)
     return ids
-
-
-def register_base(cat: catalog.Catalog, courses: list[str]) -> None:
-    """Register the base courses (base.toml) in MongoDB `courses`; the structure agent names them later."""
-    for cid in courses:
-        src = cat.base.get(cid)
-        if src is None:
-            raise SystemExit(f"Unknown course {cid!r} in base.toml: known are {', '.join(cat.base)}")
-        course = cat.courses.get(cid) or catalog.Course(cid, src.get("title", src["folder"]), cid,
-                                                         src.get("label", ""))
-        cat.courses[cid] = course
-        raw.register_course(course)
-
-
-def upload_base(cat: catalog.Catalog, courses: list[str], kinds: list[str], only: list[str] | None = None) -> int:
-    """Upload the wiki's base material (DATA_DIR = mock-data, as listed in base.toml) into the queue:
-    {course id}/{kind}/{file}. The worker builds the base wiki from it."""
-    register_base(cat, courses)
-    docs = cat.select(cat.documents(courses, kinds, config.DATA_DIR), only)
-    n = 0
-    for doc in docs:
-        folder = config.DATA_DIR / cat.base[doc.course]["folder"]
-        for rel in [doc.pdf_rel, doc.solution_rel]:
-            if not rel:
-                continue
-            key = f"{doc.course}/{doc.kind}/{rel.split('/')[-1] if doc.kind == 'lecture' else rel}"
-            raw.client().put_object(Bucket=config.QUEUE_BUCKET, Key=key, Body=(folder / rel).read_bytes(),
-                                    ContentType="application/pdf", Metadata={"source": "base"})
-            n += 1
-    print(f"  uploaded {n} base files ({len(docs)} documents) into s3://{config.QUEUE_BUCKET}/")
-    return n

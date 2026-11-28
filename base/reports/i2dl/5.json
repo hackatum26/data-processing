@@ -1,0 +1,965 @@
+{
+ "_id": "i2dl/5",
+ "course": "i2dl",
+ "lecture_no": "5",
+ "title": "Scaling Optimization",
+ "label": "I2DL 5",
+ "pdf_path": "i2dl/lecture/5.Scaling_Optimization.pdf",
+ "model": "eu.anthropic.claude-haiku-5-5",
+ "prompt_version": "2026-11-29.1",
+ "fingerprint": "d88123537b2f3e4882b619d552ee7baa4c1a1942",
+ "computed_at": "2026-11-28T14:26:07+00:00",
+ "informativity": {
+  "stars": 3.5,
+  "raw": 0.627,
+  "pages_total": 70,
+  "pages_counted": 67,
+  "pages_excluded_organizational": 3,
+  "pages_unrated": [],
+  "pages_by_category": {
+   "organizational": 3,
+   "structure": 3,
+   "content": 42,
+   "example": 16,
+   "recap": 6
+  },
+  "pages_without_new_information": [
+   {
+    "page": 2,
+    "category": "structure",
+    "note": "Section divider for lecture 4 recap"
+   },
+   {
+    "page": 6,
+    "category": "structure",
+    "note": "Section divider for optimization"
+   },
+   {
+    "page": 70,
+    "category": "structure",
+    "note": "Closing slide"
+   }
+  ],
+  "note": "Most counted pages add information: 16 of 42 content pages add much and 9 of 16 examples add some, while 6 recap pages add little and 3 structure pages add none (pages 2, 6, 70). The score is lowered by these structure pages and by low-yield content pages such as 10, 11, 21, 29, 39, 45 that add little."
+ },
+ "self_containedness": {
+  "stars": 4.0,
+  "raw": 0.794,
+  "concepts": [
+   {
+    "name": "Gradient descent",
+    "first_page": 7,
+    "last_page": 12,
+    "role": "core",
+    "defined": "yes",
+    "motivated": "yes",
+    "derivation": "complete",
+    "notation": "defined",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "",
+    "stars": 5.0,
+    "raw": 1.0
+   },
+   {
+    "name": "Learning rate",
+    "first_page": 9,
+    "last_page": 11,
+    "role": "supporting",
+    "defined": "yes",
+    "motivated": "yes",
+    "derivation": "not_applicable",
+    "notation": "defined",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "",
+    "stars": 5.0,
+    "raw": 1.0
+   },
+   {
+    "name": "Convexity and convergence to global optimum",
+    "first_page": 13,
+    "last_page": 14,
+    "role": "supporting",
+    "defined": "partly",
+    "motivated": "yes",
+    "derivation": "result_only",
+    "notation": "partly",
+    "example": "yes",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "convex functions"
+    ],
+    "gap": "Convexity is only described by a line-above-graph picture; the algebraic condition is not stated, and the claim that neural networks are non-convex is not proven.",
+    "stars": 3.5,
+    "raw": 0.583
+   },
+   {
+    "name": "Stochastic gradient descent (minibatch)",
+    "first_page": 26,
+    "last_page": 29,
+    "role": "core",
+    "defined": "yes",
+    "motivated": "yes",
+    "derivation": "complete",
+    "notation": "defined",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [
+     "expectation and empirical risk"
+    ],
+    "gap": "",
+    "stars": 5.0,
+    "raw": 1.0
+   },
+   {
+    "name": "Epoch and iteration",
+    "first_page": 28,
+    "last_page": 29,
+    "role": "supporting",
+    "defined": "yes",
+    "motivated": "partly",
+    "derivation": "not_applicable",
+    "notation": "defined",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "",
+    "stars": 4.5,
+    "raw": 0.9
+   },
+   {
+    "name": "Gradient accumulation",
+    "first_page": 31,
+    "last_page": 31,
+    "role": "supporting",
+    "defined": "yes",
+    "motivated": "yes",
+    "derivation": "result_only",
+    "notation": "partly",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "The equivalence to a full-batch update is asserted but not derived on the slide.",
+    "stars": 4.0,
+    "raw": 0.75
+   },
+   {
+    "name": "Batch size and gradient noise",
+    "first_page": 32,
+    "last_page": 32,
+    "role": "supporting",
+    "defined": "partly",
+    "motivated": "yes",
+    "derivation": "result_only",
+    "notation": "partly",
+    "example": "yes",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "variance of averages"
+    ],
+    "gap": "The 1/sqrt(m) noise scaling is stated without derivation or formal definition of noise.",
+    "stars": 3.5,
+    "raw": 0.583
+   },
+   {
+    "name": "Convergence conditions of SGD (Robbins-Monro)",
+    "first_page": 33,
+    "last_page": 34,
+    "role": "supporting",
+    "defined": "yes",
+    "motivated": "partly",
+    "derivation": "result_only",
+    "notation": "partly",
+    "example": "no",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "stochastic approximation theory",
+     "unbiased estimators"
+    ],
+    "gap": "The four conditions are listed as sufficient without proof or intuition, and the strict convexity requirement conflicts with the non-convex networks discussed earlier.",
+    "stars": 2.5,
+    "raw": 0.417
+   },
+   {
+    "name": "SGD with momentum",
+    "first_page": 36,
+    "last_page": 39,
+    "role": "core",
+    "defined": "yes",
+    "motivated": "yes",
+    "derivation": "not_applicable",
+    "notation": "defined",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "",
+    "stars": 5.0,
+    "raw": 1.0
+   },
+   {
+    "name": "Nesterov momentum",
+    "first_page": 40,
+    "last_page": 41,
+    "role": "supporting",
+    "defined": "yes",
+    "motivated": "yes",
+    "derivation": "not_applicable",
+    "notation": "defined",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "",
+    "stars": 5.0,
+    "raw": 1.0
+   },
+   {
+    "name": "RMSProp",
+    "first_page": 42,
+    "last_page": 45,
+    "role": "core",
+    "defined": "yes",
+    "motivated": "yes",
+    "derivation": "not_applicable",
+    "notation": "defined",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "",
+    "stars": 5.0,
+    "raw": 1.0
+   },
+   {
+    "name": "Adam",
+    "first_page": 46,
+    "last_page": 49,
+    "role": "core",
+    "defined": "yes",
+    "motivated": "yes",
+    "derivation": "complete",
+    "notation": "defined",
+    "example": "no",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "",
+    "stars": 4.5,
+    "raw": 0.833
+   },
+   {
+    "name": "Bias correction in Adam",
+    "first_page": 47,
+    "last_page": 48,
+    "role": "supporting",
+    "defined": "yes",
+    "motivated": "yes",
+    "derivation": "steps_missing",
+    "notation": "defined",
+    "example": "yes",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "geometric series sums"
+    ],
+    "gap": "The unrolled sum is shown but the step from it to the 1 - beta^k correction factor is not fully worked out.",
+    "stars": 4.5,
+    "raw": 0.833
+   },
+   {
+    "name": "AdamW (decoupled weight decay)",
+    "first_page": 50,
+    "last_page": 50,
+    "role": "supporting",
+    "defined": "yes",
+    "motivated": "yes",
+    "derivation": "not_applicable",
+    "notation": "defined",
+    "example": "no",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "L2 regularization"
+    ],
+    "gap": "The contrast with L2 regularization is brief and the effect on weights with large gradients is asserted rather than shown.",
+    "stars": 4.0,
+    "raw": 0.7
+   },
+   {
+    "name": "Gradient Accumulation vs memory during training",
+    "first_page": 30,
+    "last_page": 30,
+    "role": "supporting",
+    "defined": "partly",
+    "motivated": "yes",
+    "derivation": "not_applicable",
+    "notation": "not_applicable",
+    "example": "yes",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "backpropagation memory"
+    ],
+    "gap": "Memory use is shown only as an abstract diagram without numbers.",
+    "stars": 4.0,
+    "raw": 0.75
+   },
+   {
+    "name": "Jacobian and Hessian",
+    "first_page": 55,
+    "last_page": 55,
+    "role": "supporting",
+    "defined": "yes",
+    "motivated": "partly",
+    "derivation": "not_applicable",
+    "notation": "defined",
+    "example": "no",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "",
+    "stars": 4.0,
+    "raw": 0.7
+   },
+   {
+    "name": "Newton's method",
+    "first_page": 56,
+    "last_page": 59,
+    "role": "core",
+    "defined": "yes",
+    "motivated": "yes",
+    "derivation": "steps_missing",
+    "notation": "defined",
+    "example": "yes",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "Taylor series",
+     "matrix inversion"
+    ],
+    "gap": "The step from the Taylor expansion to the optimum condition is only asserted and not derived on the slide.",
+    "stars": 4.5,
+    "raw": 0.833
+   },
+   {
+    "name": "Quasi-Newton methods (BFGS, L-BFGS)",
+    "first_page": 61,
+    "last_page": 61,
+    "role": "supporting",
+    "defined": "partly",
+    "motivated": "partly",
+    "derivation": "result_only",
+    "notation": "partly",
+    "example": "no",
+    "self_contained": "no",
+    "missing_prerequisites": [
+     "quasi-Newton update formulas"
+    ],
+    "gap": "Only a name and complexity figures are given; the approximation of the inverse Hessian is not explained or shown.",
+    "stars": 2.0,
+    "raw": 0.25
+   },
+   {
+    "name": "Gauss-Newton method",
+    "first_page": 62,
+    "last_page": 62,
+    "role": "supporting",
+    "defined": "partly",
+    "motivated": "partly",
+    "derivation": "steps_missing",
+    "notation": "partly",
+    "example": "no",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "nonlinear least squares",
+     "residual Jacobian"
+    ],
+    "gap": "The approximation Hf about 2 J^T J is stated without justification, and the residual function F is not defined.",
+    "stars": 2.5,
+    "raw": 0.417
+   },
+   {
+    "name": "Levenberg and Levenberg-Marquardt damping",
+    "first_page": 63,
+    "last_page": 64,
+    "role": "supporting",
+    "defined": "partly",
+    "motivated": "yes",
+    "derivation": "result_only",
+    "notation": "partly",
+    "example": "no",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "trust region methods",
+     "Tikhonov regularization"
+    ],
+    "gap": "The lambda update rule is described qualitatively only, and the way damping interpolates to gradient descent is not shown.",
+    "stars": 2.5,
+    "raw": 0.417
+   }
+  ],
+  "weakest": [
+   {
+    "name": "Quasi-Newton methods (BFGS, L-BFGS)",
+    "first_page": 61,
+    "last_page": 61,
+    "role": "supporting",
+    "defined": "partly",
+    "motivated": "partly",
+    "derivation": "result_only",
+    "notation": "partly",
+    "example": "no",
+    "self_contained": "no",
+    "missing_prerequisites": [
+     "quasi-Newton update formulas"
+    ],
+    "gap": "Only a name and complexity figures are given; the approximation of the inverse Hessian is not explained or shown.",
+    "stars": 2.0,
+    "raw": 0.25
+   },
+   {
+    "name": "Convergence conditions of SGD (Robbins-Monro)",
+    "first_page": 33,
+    "last_page": 34,
+    "role": "supporting",
+    "defined": "yes",
+    "motivated": "partly",
+    "derivation": "result_only",
+    "notation": "partly",
+    "example": "no",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "stochastic approximation theory",
+     "unbiased estimators"
+    ],
+    "gap": "The four conditions are listed as sufficient without proof or intuition, and the strict convexity requirement conflicts with the non-convex networks discussed earlier.",
+    "stars": 2.5,
+    "raw": 0.417
+   },
+   {
+    "name": "Gauss-Newton method",
+    "first_page": 62,
+    "last_page": 62,
+    "role": "supporting",
+    "defined": "partly",
+    "motivated": "partly",
+    "derivation": "steps_missing",
+    "notation": "partly",
+    "example": "no",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "nonlinear least squares",
+     "residual Jacobian"
+    ],
+    "gap": "The approximation Hf about 2 J^T J is stated without justification, and the residual function F is not defined.",
+    "stars": 2.5,
+    "raw": 0.417
+   },
+   {
+    "name": "Levenberg and Levenberg-Marquardt damping",
+    "first_page": 63,
+    "last_page": 64,
+    "role": "supporting",
+    "defined": "partly",
+    "motivated": "yes",
+    "derivation": "result_only",
+    "notation": "partly",
+    "example": "no",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "trust region methods",
+     "Tikhonov regularization"
+    ],
+    "gap": "The lambda update rule is described qualitatively only, and the way damping interpolates to gradient descent is not shown.",
+    "stars": 2.5,
+    "raw": 0.417
+   },
+   {
+    "name": "Convexity and convergence to global optimum",
+    "first_page": 13,
+    "last_page": 14,
+    "role": "supporting",
+    "defined": "partly",
+    "motivated": "yes",
+    "derivation": "result_only",
+    "notation": "partly",
+    "example": "yes",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "convex functions"
+    ],
+    "gap": "Convexity is only described by a line-above-graph picture; the algebraic condition is not stated, and the claim that neural networks are non-convex is not proven.",
+    "stars": 3.5,
+    "raw": 0.583
+   }
+  ],
+  "assumed_prerequisites": [
+   "convex functions",
+   "expectation and empirical risk",
+   "variance of averages",
+   "stochastic approximation theory",
+   "unbiased estimators",
+   "geometric series sums",
+   "L2 regularization",
+   "backpropagation memory",
+   "Taylor series",
+   "matrix inversion",
+   "quasi-Newton update formulas",
+   "nonlinear least squares",
+   "residual Jacobian",
+   "trust region methods",
+   "Tikhonov regularization"
+  ],
+  "criteria": {
+   "defined": {
+    "fully_met": 14,
+    "applicable": 20
+   },
+   "motivated": {
+    "fully_met": 15,
+    "applicable": 20
+   },
+   "derivation": {
+    "fully_met": 3,
+    "applicable": 12
+   },
+   "notation": {
+    "fully_met": 12,
+    "applicable": 19
+   },
+   "example": {
+    "fully_met": 13,
+    "applicable": 20
+   },
+   "self_contained": {
+    "fully_met": 10,
+    "applicable": 20
+   }
+  },
+  "note": "Most concepts are fully self-contained, such as gradient descent (7-12), SGD minibatch (26-29), momentum (36-39), RMSProp (42-45). Lower ratings come from result-only derivations in 3 of 12 applicable cases, for example Quasi-Newton methods (61) and Gauss-Newton (62), and from partly defined or unproven claims in convexity (13-14) and Robbins-Monro conditions (33-34)."
+ },
+ "text_signals": {
+  "incremental_build_pages": [
+   7,
+   9
+  ],
+  "text_repeat_pages": []
+ },
+ "page_ratings": [
+  {
+   "page": 1,
+   "category": "organizational",
+   "new_information": "none",
+   "note": "Title page for scaling optimization lecture"
+  },
+  {
+   "page": 2,
+   "category": "structure",
+   "new_information": "none",
+   "note": "Section divider for lecture 4 recap"
+  },
+  {
+   "page": 3,
+   "category": "recap",
+   "new_information": "little",
+   "note": "Neural network diagram recalled from earlier lecture"
+  },
+  {
+   "page": 4,
+   "category": "recap",
+   "new_information": "some",
+   "note": "Recaps compute graph, loss and chain rule for weights"
+  },
+  {
+   "page": 5,
+   "category": "recap",
+   "new_information": "little",
+   "note": "Summarizes compute graph and gradient step so far"
+  },
+  {
+   "page": 6,
+   "category": "structure",
+   "new_information": "none",
+   "note": "Section divider for optimization"
+  },
+  {
+   "page": 7,
+   "category": "content",
+   "new_information": "some",
+   "note": "Introduces gradient descent goal and local minima illustration"
+  },
+  {
+   "page": 8,
+   "category": "content",
+   "new_information": "some",
+   "note": "Introduces derivative as slope-following rule"
+  },
+  {
+   "page": 9,
+   "category": "content",
+   "new_information": "some",
+   "note": "Gradient descent update rule with learning rate"
+  },
+  {
+   "page": 10,
+   "category": "content",
+   "new_information": "little",
+   "note": "Small learning rate illustrated as slow steps"
+  },
+  {
+   "page": 11,
+   "category": "content",
+   "new_information": "little",
+   "note": "Large learning rate overshoots illustrated"
+  },
+  {
+   "page": 12,
+   "category": "content",
+   "new_information": "some",
+   "note": "Local versus global optimum, no guarantee stated"
+  },
+  {
+   "page": 13,
+   "category": "content",
+   "new_information": "some",
+   "note": "Defines convexity and global minima property"
+  },
+  {
+   "page": 14,
+   "category": "content",
+   "new_information": "some",
+   "note": "Neural networks are non-convex with many local minima"
+  },
+  {
+   "page": 15,
+   "category": "example",
+   "new_information": "some",
+   "note": "Big versus small learning rate illustrated on quadratic"
+  },
+  {
+   "page": 16,
+   "category": "example",
+   "new_information": "some",
+   "note": "Plateau and local minima illustrated on cost curve"
+  },
+  {
+   "page": 17,
+   "category": "example",
+   "new_information": "some",
+   "note": "Contour plots of gradient descent in two dimensions"
+  },
+  {
+   "page": 18,
+   "category": "example",
+   "new_information": "little",
+   "note": "3D loss surface with gradient descent path"
+  },
+  {
+   "page": 19,
+   "category": "example",
+   "new_information": "some",
+   "note": "Gradient descent applied to concrete small network"
+  },
+  {
+   "page": 20,
+   "category": "content",
+   "new_information": "much",
+   "note": "Single-sample gradient descent algorithm and stopping criterion"
+  },
+  {
+   "page": 21,
+   "category": "content",
+   "new_information": "little",
+   "note": "Annotates update rule and gradient dimensionality"
+  },
+  {
+   "page": 22,
+   "category": "content",
+   "new_information": "some",
+   "note": "Extends cost to averaged loss over multiple samples"
+  },
+  {
+   "page": 23,
+   "category": "content",
+   "new_information": "some",
+   "note": "Batch gradient as average of sample gradients"
+  },
+  {
+   "page": 24,
+   "category": "content",
+   "new_information": "some",
+   "note": "Optimal learning rate via line search, impractical for DL"
+  },
+  {
+   "page": 25,
+   "category": "example",
+   "new_information": "little",
+   "note": "Numerical example showing expense of full gradient"
+  },
+  {
+   "page": 26,
+   "category": "content",
+   "new_information": "some",
+   "note": "Motivates SGD via expectation over samples"
+  },
+  {
+   "page": 27,
+   "category": "content",
+   "new_information": "some",
+   "note": "Minibatch approximation of expectation defined"
+  },
+  {
+   "page": 28,
+   "category": "content",
+   "new_information": "some",
+   "note": "Minibatch size trade-offs and epoch definition"
+  },
+  {
+   "page": 29,
+   "category": "content",
+   "new_information": "little",
+   "note": "SGD update with minibatch and iteration terminology"
+  },
+  {
+   "page": 30,
+   "category": "content",
+   "new_information": "much",
+   "note": "GPU memory profile during forward and backward pass"
+  },
+  {
+   "page": 31,
+   "category": "example",
+   "new_information": "some",
+   "note": "Gradient accumulation memory illustration across minibatches"
+  },
+  {
+   "page": 32,
+   "category": "example",
+   "new_information": "some",
+   "note": "Batch size effect on SGD trajectory illustrated"
+  },
+  {
+   "page": 33,
+   "category": "content",
+   "new_information": "much",
+   "note": "Stochastic approximation formulation from Robbins and Monro"
+  },
+  {
+   "page": 34,
+   "category": "content",
+   "new_information": "much",
+   "note": "Convergence conditions for SGD step sizes"
+  },
+  {
+   "page": 35,
+   "category": "content",
+   "new_information": "some",
+   "note": "Lists drawbacks of plain SGD"
+  },
+  {
+   "page": 36,
+   "category": "content",
+   "new_information": "some",
+   "note": "Motivates momentum with oscillation illustration"
+  },
+  {
+   "page": 37,
+   "category": "content",
+   "new_information": "much",
+   "note": "Momentum update equations with velocity"
+  },
+  {
+   "page": 38,
+   "category": "example",
+   "new_information": "little",
+   "note": "Momentum trajectory illustration and beta setting"
+  },
+  {
+   "page": 39,
+   "category": "content",
+   "new_information": "little",
+   "note": "Question whether momentum overcomes local minima, unanswered"
+  },
+  {
+   "page": 40,
+   "category": "content",
+   "new_information": "much",
+   "note": "Nesterov look-ahead momentum update equations"
+  },
+  {
+   "page": 41,
+   "category": "example",
+   "new_information": "some",
+   "note": "Nesterov jump and correction vector illustration"
+  },
+  {
+   "page": 42,
+   "category": "content",
+   "new_information": "much",
+   "note": "RMSProp motivation with gradient scale illustration"
+  },
+  {
+   "page": 43,
+   "category": "content",
+   "new_information": "much",
+   "note": "RMSProp update equations and hyperparameters"
+  },
+  {
+   "page": 44,
+   "category": "example",
+   "new_information": "some",
+   "note": "RMSProp effect on oscillating and flat directions"
+  },
+  {
+   "page": 45,
+   "category": "content",
+   "new_information": "little",
+   "note": "Summary of RMSProp benefits"
+  },
+  {
+   "page": 46,
+   "category": "content",
+   "new_information": "much",
+   "note": "Adam combines momentum and RMSProp moments"
+  },
+  {
+   "page": 47,
+   "category": "content",
+   "new_information": "much",
+   "note": "Bias toward zero analysis of Adam moment estimates"
+  },
+  {
+   "page": 48,
+   "category": "content",
+   "new_information": "much",
+   "note": "Bias-corrected Adam update rule"
+  },
+  {
+   "page": 49,
+   "category": "content",
+   "new_information": "some",
+   "note": "Adam hyperparameters and PyTorch defaults"
+  },
+  {
+   "page": 50,
+   "category": "content",
+   "new_information": "much",
+   "note": "AdamW decoupled weight decay update"
+  },
+  {
+   "page": 51,
+   "category": "content",
+   "new_information": "some",
+   "note": "List of other optimizers and Adam recommendation"
+  },
+  {
+   "page": 52,
+   "category": "example",
+   "new_information": "some",
+   "note": "Optimizer convergence comparison on contour plot"
+  },
+  {
+   "page": 53,
+   "category": "example",
+   "new_information": "little",
+   "note": "Optimizer comparison on saddle surface"
+  },
+  {
+   "page": 54,
+   "category": "example",
+   "new_information": "little",
+   "note": "Optimizer comparison on multimodal contour plot"
+  },
+  {
+   "page": 55,
+   "category": "content",
+   "new_information": "much",
+   "note": "Definitions of gradient, Jacobian and Hessian"
+  },
+  {
+   "page": 56,
+   "category": "content",
+   "new_information": "much",
+   "note": "Newton's method via second-order Taylor expansion"
+  },
+  {
+   "page": 57,
+   "category": "content",
+   "new_information": "some",
+   "note": "Newton update compared with SGD update"
+  },
+  {
+   "page": 58,
+   "category": "content",
+   "new_information": "some",
+   "note": "Hessian inversion cost for large networks"
+  },
+  {
+   "page": 59,
+   "category": "example",
+   "new_information": "little",
+   "note": "Gradient descent versus Newton path illustration"
+  },
+  {
+   "page": 60,
+   "category": "example",
+   "new_information": "little",
+   "note": "Question on applying Newton to linear regression"
+  },
+  {
+   "page": 61,
+   "category": "content",
+   "new_information": "some",
+   "note": "BFGS and L-BFGS as quasi-Newton approximations"
+  },
+  {
+   "page": 62,
+   "category": "content",
+   "new_information": "much",
+   "note": "Gauss-Newton method for nonlinear least squares"
+  },
+  {
+   "page": 63,
+   "category": "content",
+   "new_information": "much",
+   "note": "Levenberg damping between Gauss-Newton and gradient descent"
+  },
+  {
+   "page": 64,
+   "category": "content",
+   "new_information": "some",
+   "note": "Levenberg-Marquardt diagonal scaling of damping"
+  },
+  {
+   "page": 65,
+   "category": "recap",
+   "new_information": "little",
+   "note": "Practical recommendation on which optimizer to use"
+  },
+  {
+   "page": 66,
+   "category": "recap",
+   "new_information": "little",
+   "note": "Overview of optimization methods across problem types"
+  },
+  {
+   "page": 67,
+   "category": "recap",
+   "new_information": "little",
+   "note": "Reminder of when to use which optimization method"
+  },
+  {
+   "page": 68,
+   "category": "organizational",
+   "new_information": "none",
+   "note": "Next lecture announcement and exercise reminder"
+  },
+  {
+   "page": 69,
+   "category": "organizational",
+   "new_information": "none",
+   "note": "Reading list with references on optimization"
+  },
+  {
+   "page": 70,
+   "category": "structure",
+   "new_information": "none",
+   "note": "Closing slide"
+  }
+ ]
+}

@@ -1,0 +1,693 @@
+{
+ "_id": "dbs/2",
+ "course": "dbs",
+ "lecture_no": "2",
+ "title": "dbs1 02",
+ "label": "DBS 2",
+ "pdf_path": "dbs/lecture/dbs1_02.pdf",
+ "model": "eu.anthropic.claude-haiku-5-5",
+ "prompt_version": "2026-11-29.1",
+ "fingerprint": "042bef22ba582d4a60279b0c3902ce2fe475bc2a",
+ "computed_at": "2026-11-28T14:26:47+00:00",
+ "informativity": {
+  "stars": 4.5,
+  "raw": 0.839,
+  "pages_total": 32,
+  "pages_counted": 31,
+  "pages_excluded_organizational": 1,
+  "pages_unrated": [],
+  "pages_by_category": {
+   "organizational": 1,
+   "structure": 1,
+   "content": 18,
+   "example": 11,
+   "recap": 1
+  },
+  "pages_without_new_information": [],
+  "note": "19 of 31 counted pages add much new information, mostly content pages 3, 4, 5 and worked examples 15, 19, 20. Little new information appears on pages 2, 6 and 10, and 9 pages add some, such as 7, 11 and 32."
+ },
+ "self_containedness": {
+  "stars": 4.0,
+  "raw": 0.793,
+  "concepts": [
+   {
+    "name": "Relation (table as the only structuring device)",
+    "first_page": 2,
+    "last_page": 2,
+    "role": "core",
+    "defined": "yes",
+    "motivated": "yes",
+    "derivation": "not_applicable",
+    "notation": "not_applicable",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "",
+    "stars": 5.0,
+    "raw": 1.0
+   },
+   {
+    "name": "Domain",
+    "first_page": 3,
+    "last_page": 3,
+    "role": "core",
+    "defined": "yes",
+    "motivated": "partly",
+    "derivation": "not_applicable",
+    "notation": "defined",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "",
+    "stars": 4.5,
+    "raw": 0.9
+   },
+   {
+    "name": "Cartesian product of domains",
+    "first_page": 4,
+    "last_page": 4,
+    "role": "supporting",
+    "defined": "yes",
+    "motivated": "partly",
+    "derivation": "not_applicable",
+    "notation": "defined",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "",
+    "stars": 4.5,
+    "raw": 0.9
+   },
+   {
+    "name": "Mathematical relation as subset of a Cartesian product",
+    "first_page": 5,
+    "last_page": 6,
+    "role": "core",
+    "defined": "yes",
+    "motivated": "partly",
+    "derivation": "not_applicable",
+    "notation": "defined",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "",
+    "stars": 4.5,
+    "raw": 0.9
+   },
+   {
+    "name": "Finite vs. infinite relations and cardinality",
+    "first_page": 6,
+    "last_page": 6,
+    "role": "supporting",
+    "defined": "partly",
+    "motivated": "partly",
+    "derivation": "not_applicable",
+    "notation": "partly",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "Cardinality is named with |...| but not formally defined beyond counting tuples; the notation |...| is not fully explained.",
+    "stars": 4.0,
+    "raw": 0.7
+   },
+   {
+    "name": "Attributes, degree (arity) and tuples",
+    "first_page": 7,
+    "last_page": 7,
+    "role": "supporting",
+    "defined": "yes",
+    "motivated": "partly",
+    "derivation": "not_applicable",
+    "notation": "defined",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "",
+    "stars": 4.5,
+    "raw": 0.9
+   },
+   {
+    "name": "Set semantics of relations (order irrelevant, no duplicates)",
+    "first_page": 7,
+    "last_page": 7,
+    "role": "supporting",
+    "defined": "yes",
+    "motivated": "partly",
+    "derivation": "not_applicable",
+    "notation": "not_applicable",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "",
+    "stars": 4.5,
+    "raw": 0.875
+   },
+   {
+    "name": "Ordered vs. unordered relation schema",
+    "first_page": 8,
+    "last_page": 10,
+    "role": "core",
+    "defined": "yes",
+    "motivated": "partly",
+    "derivation": "not_applicable",
+    "notation": "defined",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "",
+    "stars": 4.5,
+    "raw": 0.9
+   },
+   {
+    "name": "Relation schema, instance, database schema and database terminology",
+    "first_page": 11,
+    "last_page": 11,
+    "role": "supporting",
+    "defined": "yes",
+    "motivated": "partly",
+    "derivation": "not_applicable",
+    "notation": "not_applicable",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "",
+    "stars": 4.5,
+    "raw": 0.875
+   },
+   {
+    "name": "Duplicates and attribute names in unordered schema",
+    "first_page": 12,
+    "last_page": 12,
+    "role": "supporting",
+    "defined": "partly",
+    "motivated": "yes",
+    "derivation": "not_applicable",
+    "notation": "not_applicable",
+    "example": "no",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "",
+    "stars": 3.5,
+    "raw": 0.625
+   },
+   {
+    "name": "Superkey and minimality",
+    "first_page": 16,
+    "last_page": 18,
+    "role": "core",
+    "defined": "yes",
+    "motivated": "partly",
+    "derivation": "not_applicable",
+    "notation": "partly",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "The notation t[S] is introduced, but the projection notation pi_S is only mentioned as forward reference to Chapter 3.",
+    "stars": 4.0,
+    "raw": 0.8
+   },
+   {
+    "name": "Key (candidate key) and worked key examples",
+    "first_page": 13,
+    "last_page": 21,
+    "role": "core",
+    "defined": "yes",
+    "motivated": "yes",
+    "derivation": "not_applicable",
+    "notation": "defined",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "",
+    "stars": 5.0,
+    "raw": 1.0
+   },
+   {
+    "name": "Primary key, candidate key and foreign key terminology",
+    "first_page": 22,
+    "last_page": 22,
+    "role": "supporting",
+    "defined": "yes",
+    "motivated": "partly",
+    "derivation": "not_applicable",
+    "notation": "not_applicable",
+    "example": "no",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "",
+    "stars": 3.5,
+    "raw": 0.625
+   },
+   {
+    "name": "Semantic nature of keys (uniqueness over all possible instances)",
+    "first_page": 23,
+    "last_page": 23,
+    "role": "supporting",
+    "defined": "yes",
+    "motivated": "yes",
+    "derivation": "not_applicable",
+    "notation": "not_applicable",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "",
+    "stars": 5.0,
+    "raw": 1.0
+   },
+   {
+    "name": "CREATE TABLE syntax",
+    "first_page": 24,
+    "last_page": 24,
+    "role": "supporting",
+    "defined": "yes",
+    "motivated": "partly",
+    "derivation": "not_applicable",
+    "notation": "defined",
+    "example": "no",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "",
+    "stars": 4.0,
+    "raw": 0.7
+   },
+   {
+    "name": "SQL base data types",
+    "first_page": 25,
+    "last_page": 25,
+    "role": "supporting",
+    "defined": "partly",
+    "motivated": "no",
+    "derivation": "not_applicable",
+    "notation": "partly",
+    "example": "no",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "Floating-point and decimal semantics",
+     "Date/time type details"
+    ],
+    "gap": "Types are only listed by name without explaining precision, storage or differences; no examples are given.",
+    "stars": 2.0,
+    "raw": 0.3
+   },
+   {
+    "name": "Column constraints (not null, primary key, unique, references, default, check)",
+    "first_page": 26,
+    "last_page": 26,
+    "role": "core",
+    "defined": "partly",
+    "motivated": "partly",
+    "derivation": "not_applicable",
+    "notation": "partly",
+    "example": "yes",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "Null values and three-valued logic",
+     "Referential integrity concept"
+    ],
+    "gap": "Null values are only named, not explained, and the meaning of check formulas is shown only by one example.",
+    "stars": 3.5,
+    "raw": 0.6
+   },
+   {
+    "name": "Table-level integrity constraints (composite keys, foreign key)",
+    "first_page": 27,
+    "last_page": 27,
+    "role": "supporting",
+    "defined": "yes",
+    "motivated": "partly",
+    "derivation": "not_applicable",
+    "notation": "partly",
+    "example": "yes",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "Referential integrity semantics"
+    ],
+    "gap": "Default referenced columns rule is stated, but what a foreign key violation looks like is not spelled out here.",
+    "stars": 4.0,
+    "raw": 0.7
+   },
+   {
+    "name": "Foreign key referential actions (on delete cascade, on update cascade, on delete set null)",
+    "first_page": 28,
+    "last_page": 29,
+    "role": "core",
+    "defined": "partly",
+    "motivated": "yes",
+    "derivation": "not_applicable",
+    "notation": "not_applicable",
+    "example": "yes",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "Referential integrity enforcement semantics"
+    ],
+    "gap": "The set null and cascade options are described in words with figures, but the behaviour of deletes in the presence of multiple references is not fully worked out.",
+    "stars": 4.0,
+    "raw": 0.75
+   },
+   {
+    "name": "ALTER TABLE and DROP TABLE",
+    "first_page": 32,
+    "last_page": 32,
+    "role": "supporting",
+    "defined": "partly",
+    "motivated": "no",
+    "derivation": "not_applicable",
+    "notation": "partly",
+    "example": "no",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "Schema evolution implications"
+    ],
+    "gap": "The ALTER and DROP forms are listed in one line each with no example and little explanation of the effect on existing data.",
+    "stars": 2.0,
+    "raw": 0.3
+   }
+  ],
+  "weakest": [
+   {
+    "name": "SQL base data types",
+    "first_page": 25,
+    "last_page": 25,
+    "role": "supporting",
+    "defined": "partly",
+    "motivated": "no",
+    "derivation": "not_applicable",
+    "notation": "partly",
+    "example": "no",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "Floating-point and decimal semantics",
+     "Date/time type details"
+    ],
+    "gap": "Types are only listed by name without explaining precision, storage or differences; no examples are given.",
+    "stars": 2.0,
+    "raw": 0.3
+   },
+   {
+    "name": "ALTER TABLE and DROP TABLE",
+    "first_page": 32,
+    "last_page": 32,
+    "role": "supporting",
+    "defined": "partly",
+    "motivated": "no",
+    "derivation": "not_applicable",
+    "notation": "partly",
+    "example": "no",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "Schema evolution implications"
+    ],
+    "gap": "The ALTER and DROP forms are listed in one line each with no example and little explanation of the effect on existing data.",
+    "stars": 2.0,
+    "raw": 0.3
+   },
+   {
+    "name": "Column constraints (not null, primary key, unique, references, default, check)",
+    "first_page": 26,
+    "last_page": 26,
+    "role": "core",
+    "defined": "partly",
+    "motivated": "partly",
+    "derivation": "not_applicable",
+    "notation": "partly",
+    "example": "yes",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "Null values and three-valued logic",
+     "Referential integrity concept"
+    ],
+    "gap": "Null values are only named, not explained, and the meaning of check formulas is shown only by one example.",
+    "stars": 3.5,
+    "raw": 0.6
+   },
+   {
+    "name": "Finite vs. infinite relations and cardinality",
+    "first_page": 6,
+    "last_page": 6,
+    "role": "supporting",
+    "defined": "partly",
+    "motivated": "partly",
+    "derivation": "not_applicable",
+    "notation": "partly",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "Cardinality is named with |...| but not formally defined beyond counting tuples; the notation |...| is not fully explained.",
+    "stars": 4.0,
+    "raw": 0.7
+   },
+   {
+    "name": "Table-level integrity constraints (composite keys, foreign key)",
+    "first_page": 27,
+    "last_page": 27,
+    "role": "supporting",
+    "defined": "yes",
+    "motivated": "partly",
+    "derivation": "not_applicable",
+    "notation": "partly",
+    "example": "yes",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "Referential integrity semantics"
+    ],
+    "gap": "Default referenced columns rule is stated, but what a foreign key violation looks like is not spelled out here.",
+    "stars": 4.0,
+    "raw": 0.7
+   }
+  ],
+  "assumed_prerequisites": [
+   "Floating-point and decimal semantics",
+   "Date/time type details",
+   "Null values and three-valued logic",
+   "Referential integrity concept",
+   "Referential integrity semantics",
+   "Referential integrity enforcement semantics",
+   "Schema evolution implications"
+  ],
+  "criteria": {
+   "defined": {
+    "fully_met": 14,
+    "applicable": 20
+   },
+   "motivated": {
+    "fully_met": 5,
+    "applicable": 20
+   },
+   "derivation": {
+    "fully_met": 0,
+    "applicable": 0
+   },
+   "notation": {
+    "fully_met": 7,
+    "applicable": 13
+   },
+   "example": {
+    "fully_met": 15,
+    "applicable": 20
+   },
+   "self_contained": {
+    "fully_met": 15,
+    "applicable": 20
+   }
+  },
+  "note": "Motivation is the weakest criterion, fully met in only 5 of 20 applicable concepts, and notation in 7 of 13. Concepts on pages 25, 26, 28 and 32 carry partly-met gaps, such as the type list on page 25 and the ALTER and DROP line on page 32."
+ },
+ "text_signals": {
+  "incremental_build_pages": [],
+  "text_repeat_pages": []
+ },
+ "page_ratings": [
+  {
+   "page": 1,
+   "category": "organizational",
+   "new_information": "none",
+   "note": "Title page with course, semester and lecturer details"
+  },
+  {
+   "page": 2,
+   "category": "structure",
+   "new_information": "little",
+   "note": "Introduces relational model characteristics and Codd reference"
+  },
+  {
+   "page": 3,
+   "category": "content",
+   "new_information": "much",
+   "note": "Defines domains with examples and cardinality"
+  },
+  {
+   "page": 4,
+   "category": "content",
+   "new_information": "much",
+   "note": "Defines Cartesian product with examples"
+  },
+  {
+   "page": 5,
+   "category": "content",
+   "new_information": "much",
+   "note": "Defines relation as subset of Cartesian product"
+  },
+  {
+   "page": 6,
+   "category": "example",
+   "new_information": "little",
+   "note": "Infinite relation example, less-or-equal relation"
+  },
+  {
+   "page": 7,
+   "category": "content",
+   "new_information": "some",
+   "note": "Attributes, degree, tuples, order semantics"
+  },
+  {
+   "page": 8,
+   "category": "content",
+   "new_information": "much",
+   "note": "Ordered and unordered relation schema definitions"
+  },
+  {
+   "page": 9,
+   "category": "example",
+   "new_information": "some",
+   "note": "City table shown as ordered and unordered schema"
+  },
+  {
+   "page": 10,
+   "category": "content",
+   "new_information": "little",
+   "note": "Discussion of advantages and disadvantages of schema variants"
+  },
+  {
+   "page": 11,
+   "category": "content",
+   "new_information": "some",
+   "note": "Terminology diagram: relation, schema, tuple, attribute"
+  },
+  {
+   "page": 12,
+   "category": "content",
+   "new_information": "some",
+   "note": "Duplicates and attribute ordering in relations"
+  },
+  {
+   "page": 13,
+   "category": "content",
+   "new_information": "much",
+   "note": "Motivation for keys and identifying tuples"
+  },
+  {
+   "page": 14,
+   "category": "example",
+   "new_information": "some",
+   "note": "Primary keys illustrated with foreign key references"
+  },
+  {
+   "page": 15,
+   "category": "example",
+   "new_information": "much",
+   "note": "Composite key example with redundancy remark"
+  },
+  {
+   "page": 16,
+   "category": "content",
+   "new_information": "much",
+   "note": "Formal definition of key: uniqueness and minimality"
+  },
+  {
+   "page": 17,
+   "category": "content",
+   "new_information": "some",
+   "note": "Formal notation of key definition with tuple restriction"
+  },
+  {
+   "page": 18,
+   "category": "content",
+   "new_information": "some",
+   "note": "Superkey definition and minimal set concept"
+  },
+  {
+   "page": 19,
+   "category": "example",
+   "new_information": "much",
+   "note": "Key determination examples on lecture table"
+  },
+  {
+   "page": 20,
+   "category": "example",
+   "new_information": "much",
+   "note": "LNr as key, combined key as superkey"
+  },
+  {
+   "page": 21,
+   "category": "example",
+   "new_information": "much",
+   "note": "VNr and Semester as minimal composite key"
+  },
+  {
+   "page": 22,
+   "category": "content",
+   "new_information": "much",
+   "note": "Primary key, candidate key and foreign key terminology"
+  },
+  {
+   "page": 23,
+   "category": "content",
+   "new_information": "much",
+   "note": "Keys defined by real-world semantics, not current data"
+  },
+  {
+   "page": 24,
+   "category": "content",
+   "new_information": "much",
+   "note": "CREATE TABLE syntax for SQL"
+  },
+  {
+   "page": 25,
+   "category": "content",
+   "new_information": "much",
+   "note": "Basic SQL data types overview"
+  },
+  {
+   "page": 26,
+   "category": "content",
+   "new_information": "much",
+   "note": "Attribute-level integrity constraints in SQL"
+  },
+  {
+   "page": 27,
+   "category": "content",
+   "new_information": "much",
+   "note": "Table-level integrity constraints in SQL"
+  },
+  {
+   "page": 28,
+   "category": "example",
+   "new_information": "much",
+   "note": "Primary, unique and foreign key illustrated on tables"
+  },
+  {
+   "page": 29,
+   "category": "example",
+   "new_information": "some",
+   "note": "Referential actions cascade and set null illustrated"
+  },
+  {
+   "page": 30,
+   "category": "example",
+   "new_information": "much",
+   "note": "SQL table definitions for Lehrveranstaltung"
+  },
+  {
+   "page": 31,
+   "category": "example",
+   "new_information": "much",
+   "note": "SQL definitions for Dozenten and Haelt tables"
+  },
+  {
+   "page": 32,
+   "category": "recap",
+   "new_information": "some",
+   "note": "Drop, alter table statements and cascade effect summary"
+  }
+ ]
+}

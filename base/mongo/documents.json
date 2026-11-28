@@ -1,0 +1,1630 @@
+[
+ {
+  "_id": "dbs/1",
+  "content_sha256": "ddef97a9d174d91879d972646a1d470636102444b3e89f52fd20155650c63909",
+  "course": "dbs",
+  "kind": "lecture",
+  "lecture": null,
+  "no": "1",
+  "pages": 53,
+  "pdf_path": "dbs/lecture/dbs1_01.pdf",
+  "pdf_rel": "lecture/dbs1_01.pdf",
+  "problem": null,
+  "raw_key": "dbs/lecture/dbs1_01.pdf",
+  "sections": [
+   {
+    "index": 1,
+    "title": "Motivation: Persistente Speicherung",
+    "start": 5,
+    "end": 5
+   },
+   {
+    "index": 2,
+    "title": "Speichertechnologien im Vergleich",
+    "start": 6,
+    "end": 7
+   },
+   {
+    "index": 3,
+    "title": "Hauptspeicher und Festplatten",
+    "start": 8,
+    "end": 15
+   },
+   {
+    "index": 4,
+    "title": "Zugriffszeit auf Sektoren",
+    "start": 16,
+    "end": 16
+   },
+   {
+    "index": 5,
+    "title": "Dateien und ihre Probleme",
+    "start": 17,
+    "end": 23
+   },
+   {
+    "index": 6,
+    "title": "Von Dateien zu Datenbanken",
+    "start": 24,
+    "end": 25
+   },
+   {
+    "index": 7,
+    "title": "Aufgaben und Anforderungen eines DBS",
+    "start": 26,
+    "end": 28
+   },
+   {
+    "index": 8,
+    "title": "Schema und Datenbankzustand",
+    "start": 29,
+    "end": 33
+   },
+   {
+    "index": 9,
+    "title": "Datenbank-Sprachen DDL und DML",
+    "start": 34,
+    "end": 35
+   },
+   {
+    "index": 10,
+    "title": "Datenmodelle im Überblick",
+    "start": 36,
+    "end": 43
+   },
+   {
+    "index": 11,
+    "title": "Verwendung und Anbindung eines DBS",
+    "start": 44,
+    "end": 48
+   },
+   {
+    "index": 12,
+    "title": "Drei-Ebenen-Architektur",
+    "start": 49,
+    "end": 53
+   }
+  ],
+  "sha256": "60f551fe369a080f287059985f1b14a7bb523e5b4a82b8cefcd7f22081fec425",
+  "solution": null,
+  "structured": true,
+  "title": "Einführung",
+  "updated_at": {
+   "$date": "2026-11-28T14:26:45.748Z"
+  },
+  "structure_prompt_version": "2026-11-28.1",
+  "source": "base"
+ },
+ {
+  "_id": "dbs/2",
+  "content_sha256": "9e61762ac70465dcaa1597cbc97f79be9ab96b8d4577b38629f8dfd121bcc740",
+  "course": "dbs",
+  "kind": "lecture",
+  "lecture": null,
+  "no": "2",
+  "pages": 32,
+  "pdf_path": "dbs/lecture/dbs1_02.pdf",
+  "pdf_rel": "lecture/dbs1_02.pdf",
+  "problem": null,
+  "raw_key": "dbs/lecture/dbs1_02.pdf",
+  "sections": [
+   {
+    "index": 1,
+    "title": "Charakteristika des relationalen Modells",
+    "start": 2,
+    "end": 2
+   },
+   {
+    "index": 2,
+    "title": "Domains und kartesisches Produkt",
+    "start": 3,
+    "end": 4
+   },
+   {
+    "index": 3,
+    "title": "Relation in der Mathematik",
+    "start": 5,
+    "end": 7
+   },
+   {
+    "index": 4,
+    "title": "Relationen-Schema und Ausprägung",
+    "start": 8,
+    "end": 11
+   },
+   {
+    "index": 5,
+    "title": "Duplikate und Begriffe",
+    "start": 12,
+    "end": 12
+   },
+   {
+    "index": 6,
+    "title": "Schlüssel und Schlüsseldefinition",
+    "start": 13,
+    "end": 21
+   },
+   {
+    "index": 7,
+    "title": "Primärschlüssel und Schlüsselkandidaten",
+    "start": 22,
+    "end": 23
+   },
+   {
+    "index": 8,
+    "title": "Tabellendefinition in SQL",
+    "start": 24,
+    "end": 27
+   },
+   {
+    "index": 9,
+    "title": "Integritätsbedingungen und Fremdschlüssel",
+    "start": 28,
+    "end": 32
+   }
+  ],
+  "sha256": "53b5f56f75238fba496d4d6d07793c1dedf38f1a1cfca5c1a8ae4189fe9575eb",
+  "solution": null,
+  "structured": true,
+  "title": "Das Relationale Modell",
+  "updated_at": {
+   "$date": "2026-11-28T14:26:44.004Z"
+  },
+  "structure_prompt_version": "2026-11-28.1",
+  "source": "base"
+ },
+ {
+  "_id": "dbs/3",
+  "content_sha256": "b8bb605bedd3e98d88909d97fb77c52edee343b09ac099c16b89a4196bca3918",
+  "course": "dbs",
+  "kind": "lecture",
+  "lecture": null,
+  "no": "3",
+  "pages": 57,
+  "pdf_path": "dbs/lecture/dbs1_03.pdf",
+  "pdf_rel": "lecture/dbs1_03.pdf",
+  "problem": null,
+  "raw_key": "dbs/lecture/dbs1_03.pdf",
+  "sections": [
+   {
+    "index": 1,
+    "title": "Formale Modelle für Relationen",
+    "start": 2,
+    "end": 2
+   },
+   {
+    "index": 2,
+    "title": "Begriff der Algebra",
+    "start": 3,
+    "end": 4
+   },
+   {
+    "index": 3,
+    "title": "Grundoperationen der relationalen Algebra",
+    "start": 5,
+    "end": 5
+   },
+   {
+    "index": 4,
+    "title": "Vereinigung und Differenz",
+    "start": 6,
+    "end": 7
+   },
+   {
+    "index": 5,
+    "title": "Kartesisches Produkt",
+    "start": 8,
+    "end": 9
+   },
+   {
+    "index": 6,
+    "title": "Selektion",
+    "start": 10,
+    "end": 12
+   },
+   {
+    "index": 7,
+    "title": "Projektion und Duplikat-Elimination",
+    "start": 13,
+    "end": 15
+   },
+   {
+    "index": 8,
+    "title": "Beispiel-Anfragen",
+    "start": 16,
+    "end": 19
+   },
+   {
+    "index": 9,
+    "title": "Abgeleitete Operationen",
+    "start": 20,
+    "end": 25
+   },
+   {
+    "index": 10,
+    "title": "SQL als Anfragesprache",
+    "start": 26,
+    "end": 39
+   },
+   {
+    "index": 11,
+    "title": "Outer Join",
+    "start": 40,
+    "end": 42
+   },
+   {
+    "index": 12,
+    "title": "UNION, INTERSECT, EXCEPT",
+    "start": 43,
+    "end": 47
+   },
+   {
+    "index": 13,
+    "title": "Änderungsoperationen in SQL",
+    "start": 48,
+    "end": 57
+   }
+  ],
+  "sha256": "db625227c034b53b720a3a72c39dca34cb9b54507cd47c58cfb00b6aa1bf73fc",
+  "solution": null,
+  "structured": true,
+  "title": "Die Relationale Algebra",
+  "updated_at": {
+   "$date": "2026-11-28T14:26:44.210Z"
+  },
+  "structure_prompt_version": "2026-11-28.1",
+  "source": "base"
+ },
+ {
+  "_id": "dbs/4",
+  "content_sha256": "baaf20207ae93f7c2ea5210f78873126e9b2dc3e15a8b5783919376ade02221d",
+  "course": "dbs",
+  "kind": "lecture",
+  "lecture": null,
+  "no": "4",
+  "pages": 54,
+  "pdf_path": "dbs/lecture/dbs1_04.pdf",
+  "pdf_rel": "lecture/dbs1_04.pdf",
+  "problem": null,
+  "raw_key": "dbs/lecture/dbs1_04.pdf",
+  "sections": [
+   {
+    "index": 1,
+    "title": "Begriff des Kalküls",
+    "start": 2,
+    "end": 3
+   },
+   {
+    "index": 2,
+    "title": "Unterschied zur relationalen Algebra",
+    "start": 4,
+    "end": 4
+   },
+   {
+    "index": 3,
+    "title": "Tupelkalkül: Syntax und Semantik",
+    "start": 5,
+    "end": 20
+   },
+   {
+    "index": 4,
+    "title": "Sichere Ausdrücke",
+    "start": 21,
+    "end": 21
+   },
+   {
+    "index": 5,
+    "title": "Bereichskalkül",
+    "start": 22,
+    "end": 23
+   },
+   {
+    "index": 6,
+    "title": "Query By Example (QBE)",
+    "start": 24,
+    "end": 38
+   },
+   {
+    "index": 7,
+    "title": "Quantoren und Subqueries in SQL",
+    "start": 39,
+    "end": 49
+   },
+   {
+    "index": 8,
+    "title": "Wiederholung: Implikation und Quantoren",
+    "start": 50,
+    "end": 54
+   }
+  ],
+  "sha256": "5f892e1f26983b0ad01fe1625fc288f0b66477d081a6dae7b1bf17ea5ac18c42",
+  "solution": null,
+  "structured": true,
+  "title": "Relationen-Kalkül",
+  "updated_at": {
+   "$date": "2026-11-28T14:26:45.030Z"
+  },
+  "structure_prompt_version": "2026-11-28.1",
+  "source": "base"
+ },
+ {
+  "_id": "dbs/5",
+  "content_sha256": "d617452542ac529615eff345593046cfbfe3bb6863c6e7b5e179880f5eaaac79",
+  "course": "dbs",
+  "kind": "lecture",
+  "lecture": null,
+  "no": "5",
+  "pages": 33,
+  "pdf_path": "dbs/lecture/dbs1_05.pdf",
+  "pdf_rel": "lecture/dbs1_05.pdf",
+  "problem": null,
+  "raw_key": "dbs/lecture/dbs1_05.pdf",
+  "sections": [
+   {
+    "index": 1,
+    "title": "Sortieren mit ORDER BY",
+    "start": 2,
+    "end": 3
+   },
+   {
+    "index": 2,
+    "title": "Aggregation in SQL",
+    "start": 4,
+    "end": 6
+   },
+   {
+    "index": 3,
+    "title": "Gruppierung und Having-Klausel",
+    "start": 7,
+    "end": 15
+   },
+   {
+    "index": 4,
+    "title": "Externe Ebene und Views",
+    "start": 16,
+    "end": 22
+   },
+   {
+    "index": 5,
+    "title": "Updates auf Views",
+    "start": 23,
+    "end": 31
+   },
+   {
+    "index": 6,
+    "title": "Rechtevergabe mit GRANT und REVOKE",
+    "start": 32,
+    "end": 33
+   }
+  ],
+  "sha256": "ab1824d898c109464d9b1910593d14c88ae4efa6bf72850774c8bce5cc9cc539",
+  "solution": null,
+  "structured": true,
+  "title": "Sortieren, Gruppieren und Views in SQL",
+  "updated_at": {
+   "$date": "2026-11-28T14:26:43.181Z"
+  },
+  "structure_prompt_version": "2026-11-28.1",
+  "source": "base"
+ },
+ {
+  "_id": "dbs/6",
+  "content_sha256": "eb1d88b84986379b8bc3b2b7dcd39fa38beed1879d8b131928aacbefffab12e7",
+  "course": "dbs",
+  "kind": "lecture",
+  "lecture": null,
+  "no": "6",
+  "pages": 26,
+  "pdf_path": "dbs/lecture/dbs1_06.pdf",
+  "pdf_rel": "lecture/dbs1_06.pdf",
+  "problem": null,
+  "raw_key": "dbs/lecture/dbs1_06.pdf",
+  "sections": [
+   {
+    "index": 1,
+    "title": "Schema-Entwurf und Zwischenstufen",
+    "start": 2,
+    "end": 2
+   },
+   {
+    "index": 2,
+    "title": "Grundlagen des E/R-Modells",
+    "start": 3,
+    "end": 4
+   },
+   {
+    "index": 3,
+    "title": "Entities, Attribute und Relationships",
+    "start": 5,
+    "end": 8
+   },
+   {
+    "index": 4,
+    "title": "Funktionalität und Optionalität",
+    "start": 9,
+    "end": 14
+   },
+   {
+    "index": 5,
+    "title": "ISA-Beziehung und Vererbung",
+    "start": 15,
+    "end": 15
+   },
+   {
+    "index": 6,
+    "title": "Umsetzung in relationale Schemata",
+    "start": 16,
+    "end": 25
+   },
+   {
+    "index": 7,
+    "title": "UML als Alternative",
+    "start": 26,
+    "end": 26
+   }
+  ],
+  "sha256": "75d2e19162fcdd8f6be2c0cc9700b1f99f19195de24bfcbe4d3a3c4e2f78a579",
+  "solution": null,
+  "structured": true,
+  "title": "Das E/R-Modell",
+  "updated_at": {
+   "$date": "2026-11-28T14:26:42.982Z"
+  },
+  "structure_prompt_version": "2026-11-28.1",
+  "source": "base"
+ },
+ {
+  "_id": "i2dl/1",
+  "content_sha256": "4aeab49f5918f208aa564fdf771bf6f5cd42ebf3d3b6c9a6f8960e492848ba31",
+  "course": "i2dl",
+  "kind": "lecture",
+  "no": "1",
+  "pages": 79,
+  "pdf_path": "i2dl/lecture/1.Intro.pdf",
+  "pdf_rel": "lecture/1.Intro.pdf",
+  "problem": null,
+  "raw_key": "i2dl/lecture/1.Intro.pdf",
+  "sections": [
+   {
+    "index": 1,
+    "title": "What is this lecture about?",
+    "start": 4,
+    "end": 7
+   },
+   {
+    "index": 2,
+    "title": "Computer vision and why it is hard",
+    "start": 8,
+    "end": 14
+   },
+   {
+    "index": 3,
+    "title": "History of computer vision",
+    "start": 15,
+    "end": 21
+   },
+   {
+    "index": 4,
+    "title": "Why deep learning now?",
+    "start": 22,
+    "end": 29
+   },
+   {
+    "index": 5,
+    "title": "Deep learning applications today",
+    "start": 30,
+    "end": 45
+   },
+   {
+    "index": 6,
+    "title": "How deep models learn",
+    "start": 46,
+    "end": 48
+   },
+   {
+    "index": 7,
+    "title": "Deep learning at TUM",
+    "start": 49,
+    "end": 62
+   },
+   {
+    "index": 8,
+    "title": "Relation to other TUM lectures",
+    "start": 63,
+    "end": 66
+   },
+   {
+    "index": 9,
+    "title": "Course logistics and exercises",
+    "start": 67,
+    "end": 79
+   }
+  ],
+  "sha256": "d2a621c7f62013863eebb0d58626ea9aa84c26d580e919f5075240820db5b23b",
+  "solution": null,
+  "structured": true,
+  "title": "Introduction to Deep Learning",
+  "updated_at": {
+   "$date": "2026-11-28T14:11:01.100Z"
+  },
+  "structure_prompt_version": "2026-11-28.1",
+  "source": "base"
+ },
+ {
+  "_id": "i2dl/2",
+  "content_sha256": "369930a2bb6b7cc82059cb040f99771fae71a0dac54fd3fd31a821d161e86108",
+  "course": "i2dl",
+  "kind": "lecture",
+  "no": "2",
+  "pages": 85,
+  "pdf_path": "i2dl/lecture/2.Linear.pdf",
+  "pdf_rel": "lecture/2.Linear.pdf",
+  "problem": null,
+  "raw_key": "i2dl/lecture/2.Linear.pdf",
+  "sections": [
+   {
+    "index": 1,
+    "title": "Image Classification Task",
+    "start": 2,
+    "end": 8
+   },
+   {
+    "index": 2,
+    "title": "A Simple Classifier: Nearest Neighbor",
+    "start": 9,
+    "end": 14
+   },
+   {
+    "index": 3,
+    "title": "Machine Learning for Classification",
+    "start": 15,
+    "end": 31
+   },
+   {
+    "index": 4,
+    "title": "Linear Regression",
+    "start": 32,
+    "end": 54
+   },
+   {
+    "index": 5,
+    "title": "Maximum Likelihood Estimation",
+    "start": 55,
+    "end": 71
+   },
+   {
+    "index": 6,
+    "title": "Logistic Regression",
+    "start": 72,
+    "end": 85
+   }
+  ],
+  "sha256": "8a5a520419cb188ec30a770964c17294b864826be6ccd3aa1926693124b51034",
+  "solution": null,
+  "structured": true,
+  "title": "Machine Learning Basics",
+  "updated_at": {
+   "$date": "2026-11-28T14:11:13.621Z"
+  },
+  "structure_prompt_version": "2026-11-28.1",
+  "source": "base"
+ },
+ {
+  "_id": "i2dl/3",
+  "content_sha256": "f84e67d70fffefdc046486f6c2d743583f53d47c18127f37319401aed0fcbe49",
+  "course": "i2dl",
+  "kind": "lecture",
+  "no": "3",
+  "pages": 70,
+  "pdf_path": "i2dl/lecture/3.Intro2NN.pdf",
+  "pdf_rel": "lecture/3.Intro2NN.pdf",
+  "problem": null,
+  "raw_key": "i2dl/lecture/3.Intro2NN.pdf",
+  "sections": [
+   {
+    "index": 1,
+    "title": "From Linear and Logistic Regression",
+    "start": 2,
+    "end": 12
+   },
+   {
+    "index": 2,
+    "title": "Neural Networks",
+    "start": 13,
+    "end": 33
+   },
+   {
+    "index": 3,
+    "title": "Computational Graphs",
+    "start": 34,
+    "end": 44
+   },
+   {
+    "index": 4,
+    "title": "Loss Functions",
+    "start": 45,
+    "end": 58
+   },
+   {
+    "index": 5,
+    "title": "Gradient Descent and Optimization",
+    "start": 59,
+    "end": 70
+   }
+  ],
+  "sha256": "630cd029b519928b6b4a6d15feec6e159df3e92494e9c082cea8716892503e01",
+  "solution": null,
+  "structured": true,
+  "title": "Introduction to Neural Networks",
+  "updated_at": {
+   "$date": "2026-11-28T14:10:57.772Z"
+  },
+  "structure_prompt_version": "2026-11-28.1",
+  "source": "base"
+ },
+ {
+  "_id": "i2dl/4",
+  "content_sha256": "e504a8ca2d4f739bcb6322c5cba25c1c797a99a1057cb8cb75e5b76af61c3a8a",
+  "course": "i2dl",
+  "kind": "lecture",
+  "no": "4",
+  "pages": 80,
+  "pdf_path": "i2dl/lecture/4.Optimization_and_Backprop.pdf",
+  "pdf_rel": "lecture/4.Optimization_and_Backprop.pdf",
+  "problem": null,
+  "raw_key": "i2dl/lecture/4.Optimization_and_Backprop.pdf",
+  "sections": [
+   {
+    "index": 1,
+    "title": "Neural Networks Basics",
+    "start": 3,
+    "end": 6
+   },
+   {
+    "index": 2,
+    "title": "Activation Functions and Loss Functions",
+    "start": 7,
+    "end": 8
+   },
+   {
+    "index": 3,
+    "title": "Computational Graphs",
+    "start": 9,
+    "end": 9
+   },
+   {
+    "index": 4,
+    "title": "Backpropagation",
+    "start": 10,
+    "end": 33
+   },
+   {
+    "index": 5,
+    "title": "Gradient Descent",
+    "start": 34,
+    "end": 57
+   },
+   {
+    "index": 6,
+    "title": "Regularization",
+    "start": 58,
+    "end": 80
+   }
+  ],
+  "sha256": "360db5aaebd51f64cc53208ce572226d7a219fc9c71082f3cdddff0532842577",
+  "solution": null,
+  "structured": true,
+  "title": "Optimization and Backpropagation",
+  "updated_at": {
+   "$date": "2026-11-28T14:11:14.211Z"
+  },
+  "structure_prompt_version": "2026-11-28.1",
+  "source": "base"
+ },
+ {
+  "_id": "i2dl/5",
+  "content_sha256": "209ea91c399aaaa784191ad6e65d07165aae8fdb85c7db2c42dcee10c9902f7c",
+  "course": "i2dl",
+  "kind": "lecture",
+  "no": "5",
+  "pages": 70,
+  "pdf_path": "i2dl/lecture/5.Scaling_Optimization.pdf",
+  "pdf_rel": "lecture/5.Scaling_Optimization.pdf",
+  "problem": null,
+  "raw_key": "i2dl/lecture/5.Scaling_Optimization.pdf",
+  "sections": [
+   {
+    "index": 1,
+    "title": "Neural network gradients",
+    "start": 4,
+    "end": 6
+   },
+   {
+    "index": 2,
+    "title": "Gradient descent basics",
+    "start": 7,
+    "end": 18
+   },
+   {
+    "index": 3,
+    "title": "Gradient descent for neural networks",
+    "start": 19,
+    "end": 21
+   },
+   {
+    "index": 4,
+    "title": "Stochastic gradient descent and minibatches",
+    "start": 22,
+    "end": 35
+   },
+   {
+    "index": 5,
+    "title": "Momentum and adaptive learning rates",
+    "start": 36,
+    "end": 45
+   },
+   {
+    "index": 6,
+    "title": "Adam and AdamW",
+    "start": 46,
+    "end": 55
+   },
+   {
+    "index": 7,
+    "title": "Second-order methods",
+    "start": 56,
+    "end": 64
+   },
+   {
+    "index": 8,
+    "title": "Which optimizer to use",
+    "start": 65,
+    "end": 70
+   }
+  ],
+  "sha256": "f8d0c935d658947a6e25e474020831e61bc7c570903816d6ff600a22452166d2",
+  "solution": null,
+  "structured": true,
+  "title": "Scaling Optimization",
+  "updated_at": {
+   "$date": "2026-11-28T14:10:58.849Z"
+  },
+  "structure_prompt_version": "2026-11-28.1",
+  "source": "base"
+ },
+ {
+  "_id": "i2dl/6",
+  "content_sha256": "de721c1a367b1ec58c2c747b6d5b0c071b0e71921e622b12f8e8d866500f99a2",
+  "course": "i2dl",
+  "kind": "lecture",
+  "no": "6",
+  "pages": 70,
+  "pdf_path": "i2dl/lecture/6.TrainingNN.pdf",
+  "pdf_rel": "lecture/6.TrainingNN.pdf",
+  "problem": null,
+  "raw_key": "i2dl/lecture/6.TrainingNN.pdf",
+  "sections": [
+   {
+    "index": 1,
+    "title": "Gradient descent for neural networks",
+    "start": 3,
+    "end": 3
+   },
+   {
+    "index": 2,
+    "title": "Stochastic gradient descent and momentum",
+    "start": 4,
+    "end": 5
+   },
+   {
+    "index": 3,
+    "title": "RMSProp and Adam optimizers",
+    "start": 6,
+    "end": 8
+   },
+   {
+    "index": 4,
+    "title": "Learning rate and decay schedules",
+    "start": 9,
+    "end": 16
+   },
+   {
+    "index": 5,
+    "title": "Training recipe and data splits",
+    "start": 17,
+    "end": 24
+   },
+   {
+    "index": 6,
+    "title": "Hyperparameter tuning and cross validation",
+    "start": 25,
+    "end": 26
+   },
+   {
+    "index": 7,
+    "title": "Over- and underfitting diagnostics",
+    "start": 27,
+    "end": 42
+   },
+   {
+    "index": 8,
+    "title": "Tensorboard visualization in practice",
+    "start": 43,
+    "end": 51
+   },
+   {
+    "index": 9,
+    "title": "Debugging and overfitting strategies",
+    "start": 52,
+    "end": 65
+   },
+   {
+    "index": 10,
+    "title": "Exploding gradients and clipping",
+    "start": 66,
+    "end": 70
+   }
+  ],
+  "sha256": "d9e5388853ee60e5b095557435d5952e313ccc0cf29a6eeadb436f2dff98e927",
+  "solution": null,
+  "structured": true,
+  "title": "Training Neural Networks",
+  "updated_at": {
+   "$date": "2026-11-28T14:11:13.097Z"
+  },
+  "structure_prompt_version": "2026-11-28.1",
+  "source": "base"
+ },
+ {
+  "_id": "i2dl/exercise/ss-2024-solutions-anon",
+  "content_sha256": "fa1585fe9bc229ecae95ef9b402023e1ca17dc93c3b3b52e7ba8ac56cbab3419",
+  "course": "i2dl",
+  "kind": "exercise",
+  "no": "ss-2024-solutions-anon",
+  "pages": 16,
+  "pdf_path": "i2dl/exercise/Altklausuren/SS_2024_Solutions_anon.pdf",
+  "pdf_rel": "exercise/Altklausuren/SS_2024_Solutions_anon.pdf",
+  "problem": null,
+  "raw_key": "i2dl/exercise/Altklausuren/SS_2024_Solutions_anon.pdf",
+  "sections": [
+   {
+    "index": 1,
+    "title": "SS 2024 Solutions anon (pages 1–4)",
+    "start": 1,
+    "end": 4
+   },
+   {
+    "index": 2,
+    "title": "SS 2024 Solutions anon (pages 5–8)",
+    "start": 5,
+    "end": 8
+   },
+   {
+    "index": 3,
+    "title": "SS 2024 Solutions anon (pages 9–12)",
+    "start": 9,
+    "end": 12
+   },
+   {
+    "index": 4,
+    "title": "SS 2024 Solutions anon (pages 13–16)",
+    "start": 13,
+    "end": 16
+   }
+  ],
+  "sha256": "675bf07d7a4a9b498d2e691bbfdf7e0ee7267e56a98622f31ab761ed3c89d096",
+  "solution": null,
+  "structured": true,
+  "title": "SS 2024 Solutions anon",
+  "updated_at": {
+   "$date": "2026-11-28T14:01:38.213Z"
+  },
+  "source": "base"
+ },
+ {
+  "_id": "i2dl/reading/i2dl-student-lecture-notes",
+  "content_sha256": "483e18e36f201a36ff2db0fb63969088379cf3e632a4f6c708a4edc370a93e20",
+  "course": "i2dl",
+  "kind": "reading",
+  "no": "i2dl-student-lecture-notes",
+  "pages": 97,
+  "pdf_path": "i2dl/reading/I2DL-student-lecture-notes.pdf",
+  "pdf_rel": "reading/I2DL-student-lecture-notes.pdf",
+  "problem": null,
+  "raw_key": "i2dl/reading/I2DL-student-lecture-notes.pdf",
+  "sections": [
+   {
+    "index": 1,
+    "title": "Machine Learning Basics",
+    "start": 5,
+    "end": 9
+   },
+   {
+    "index": 2,
+    "title": "Neural Networks",
+    "start": 10,
+    "end": 12
+   },
+   {
+    "index": 3,
+    "title": "Activation functions",
+    "start": 13,
+    "end": 21
+   },
+   {
+    "index": 4,
+    "title": "Loss functions",
+    "start": 22,
+    "end": 24
+   },
+   {
+    "index": 5,
+    "title": "Linear Regression",
+    "start": 25,
+    "end": 25
+   },
+   {
+    "index": 6,
+    "title": "Logistic Regression",
+    "start": 26,
+    "end": 26
+   },
+   {
+    "index": 7,
+    "title": "Complete Schematic of a Fully Connected Neural Network",
+    "start": 27,
+    "end": 27
+   },
+   {
+    "index": 8,
+    "title": "Questions",
+    "start": 28,
+    "end": 28
+   },
+   {
+    "index": 9,
+    "title": "Answers",
+    "start": 29,
+    "end": 30
+   },
+   {
+    "index": 10,
+    "title": "Convolutions",
+    "start": 31,
+    "end": 39
+   },
+   {
+    "index": 11,
+    "title": "Optimization algorithms",
+    "start": 40,
+    "end": 46
+   },
+   {
+    "index": 12,
+    "title": "Optimization problems and solutions",
+    "start": 47,
+    "end": 58
+   },
+   {
+    "index": 13,
+    "title": "Transfer Learning",
+    "start": 59,
+    "end": 59
+   },
+   {
+    "index": 14,
+    "title": "Questions",
+    "start": 60,
+    "end": 60
+   },
+   {
+    "index": 15,
+    "title": "Answers",
+    "start": 61,
+    "end": 63
+   },
+   {
+    "index": 16,
+    "title": "Popular Architectures",
+    "start": 64,
+    "end": 76
+   },
+   {
+    "index": 17,
+    "title": "Recurrent Neural Networks and Transformers",
+    "start": 77,
+    "end": 86
+   },
+   {
+    "index": 18,
+    "title": "Appendix",
+    "start": 87,
+    "end": 97
+   }
+  ],
+  "sha256": "7e9b17698f9eb9399ddc3f706eaa5c002e896a02dc042d4bfff58cd24137409a",
+  "solution": null,
+  "structured": true,
+  "title": "I2DL-student-lecture-notes",
+  "updated_at": {
+   "$date": "2026-11-28T14:01:42.422Z"
+  },
+  "source": "base"
+ },
+ {
+  "_id": "ml/1",
+  "content_sha256": "4b8db580ac2729a1b9b9c8e35777f77a1082bfd50a5d868645b199a2f977eb25",
+  "course": "ml",
+  "kind": "lecture",
+  "no": "1",
+  "pages": 27,
+  "pdf_path": "ml/lecture/1_introduction.pdf",
+  "pdf_rel": "lecture/1_introduction.pdf",
+  "problem": null,
+  "raw_key": "ml/lecture/1_introduction.pdf",
+  "sections": [
+   {
+    "index": 1,
+    "title": "Applications and progress of ML",
+    "start": 2,
+    "end": 10
+   },
+   {
+    "index": 2,
+    "title": "What is machine learning",
+    "start": 11,
+    "end": 12
+   },
+   {
+    "index": 3,
+    "title": "Supervised learning",
+    "start": 13,
+    "end": 15
+   },
+   {
+    "index": 4,
+    "title": "Unsupervised learning and other categories",
+    "start": 16,
+    "end": 18
+   },
+   {
+    "index": 5,
+    "title": "Course organization and logistics",
+    "start": 19,
+    "end": 23
+   },
+   {
+    "index": 6,
+    "title": "Course contents and preparation",
+    "start": 24,
+    "end": 27
+   }
+  ],
+  "sha256": "a9dbf522332ede301924997f93a3e42fc3390280c30001ff42010db2fafdb616",
+  "solution": null,
+  "structured": true,
+  "title": "Introduction",
+  "updated_at": {
+   "$date": "2026-11-28T14:11:59.524Z"
+  },
+  "structure_prompt_version": "2026-11-28.1",
+  "source": "base"
+ },
+ {
+  "_id": "ml/2.1",
+  "content_sha256": "60195827c0fe285a572219353eb860df790f30464376a40475562b70d3ef85ac",
+  "course": "ml",
+  "kind": "lecture",
+  "no": "2.1",
+  "pages": 34,
+  "pdf_path": "ml/lecture/2.1_kNN.pdf",
+  "pdf_rel": "lecture/2.1_kNN.pdf",
+  "problem": null,
+  "raw_key": "ml/lecture/2.1_kNN.pdf",
+  "sections": [
+   {
+    "index": 1,
+    "title": "Iris dataset and intuition",
+    "start": 2,
+    "end": 3
+   },
+   {
+    "index": 2,
+    "title": "1-NN algorithm",
+    "start": 4,
+    "end": 5
+   },
+   {
+    "index": 3,
+    "title": "k-NN classification and regression",
+    "start": 6,
+    "end": 8
+   },
+   {
+    "index": 4,
+    "title": "Probability refresher and weighting",
+    "start": 9,
+    "end": 11
+   },
+   {
+    "index": 5,
+    "title": "Choosing k and evaluation",
+    "start": 12,
+    "end": 15
+   },
+   {
+    "index": 6,
+    "title": "Distance measures and scaling",
+    "start": 16,
+    "end": 27
+   },
+   {
+    "index": 7,
+    "title": "Curse of dimensionality and practical issues",
+    "start": 28,
+    "end": 32
+   },
+   {
+    "index": 8,
+    "title": "Summary and reading",
+    "start": 33,
+    "end": 34
+   }
+  ],
+  "sha256": "40efb58e89c299406d072d63f4c3818c5c95add0e610a49532212e8458976a78",
+  "solution": null,
+  "structured": true,
+  "title": "k-Nearest Neighbors",
+  "updated_at": {
+   "$date": "2026-11-28T14:12:49.144Z"
+  },
+  "structure_prompt_version": "2026-11-28.1",
+  "source": "base"
+ },
+ {
+  "_id": "ml/2.2",
+  "content_sha256": "1495fdb307bceb5f3450b5d48d5c7cbf10035ed4217c9dbc6688d5824438ab59",
+  "course": "ml",
+  "kind": "lecture",
+  "no": "2.2",
+  "pages": 56,
+  "pdf_path": "ml/lecture/2.2_dt.pdf",
+  "pdf_rel": "lecture/2.2_dt.pdf",
+  "problem": null,
+  "raw_key": "ml/lecture/2.2_dt.pdf",
+  "sections": [
+   {
+    "index": 1,
+    "title": "Intuition: The 20-Questions Game",
+    "start": 2,
+    "end": 2
+   },
+   {
+    "index": 2,
+    "title": "Tennis Dataset and Decision Trees",
+    "start": 3,
+    "end": 5
+   },
+   {
+    "index": 3,
+    "title": "Numerical Features and Binary Splits",
+    "start": 6,
+    "end": 7
+   },
+   {
+    "index": 4,
+    "title": "Interpreting and Inferring with Trees",
+    "start": 8,
+    "end": 12
+   },
+   {
+    "index": 5,
+    "title": "Greedy Tree Construction and Impurity",
+    "start": 13,
+    "end": 29
+   },
+   {
+    "index": 6,
+    "title": "Overfitting and Model Selection",
+    "start": 30,
+    "end": 44
+   },
+   {
+    "index": 7,
+    "title": "Stopping Criteria and Pruning",
+    "start": 45,
+    "end": 48
+   },
+   {
+    "index": 8,
+    "title": "Variants, Regression and Ensembles",
+    "start": 49,
+    "end": 56
+   }
+  ],
+  "sha256": "c45817fdcf9589925435067828d531a5dc45c49df0afb1d20c2f5abfd5d5809a",
+  "solution": null,
+  "structured": true,
+  "title": "Decision Trees",
+  "updated_at": {
+   "$date": "2026-11-28T14:12:59.773Z"
+  },
+  "structure_prompt_version": "2026-11-28.1",
+  "source": "base"
+ },
+ {
+  "_id": "ml/3",
+  "content_sha256": "43e47ad76b514ec8bc505f889ea7d0192bd3f3ab6801c139cf94f28afcd764d6",
+  "course": "ml",
+  "kind": "lecture",
+  "no": "3",
+  "pages": 68,
+  "pdf_path": "ml/lecture/3_probabilistic_inference.pdf",
+  "pdf_rel": "lecture/3_probabilistic_inference.pdf",
+  "problem": null,
+  "raw_key": "ml/lecture/3_probabilistic_inference.pdf",
+  "sections": [
+   {
+    "index": 1,
+    "title": "Coin flip motivation",
+    "start": 2,
+    "end": 7
+   },
+   {
+    "index": 2,
+    "title": "Maximum likelihood estimation",
+    "start": 8,
+    "end": 20
+   },
+   {
+    "index": 3,
+    "title": "Bayesian inference",
+    "start": 21,
+    "end": 31
+   },
+   {
+    "index": 4,
+    "title": "Maximum a posteriori estimation",
+    "start": 32,
+    "end": 40
+   },
+   {
+    "index": 5,
+    "title": "Estimating the posterior distribution",
+    "start": 41,
+    "end": 56
+   },
+   {
+    "index": 6,
+    "title": "Predicting the next flip",
+    "start": 57,
+    "end": 68
+   }
+  ],
+  "sha256": "1479a2d45ac24274b18b933a84fa3f1bdbfbe03b13141f57a101176e7e802c67",
+  "solution": null,
+  "structured": true,
+  "title": "Probabilistic Inference",
+  "updated_at": {
+   "$date": "2026-11-28T14:13:55.118Z"
+  },
+  "structure_prompt_version": "2026-11-28.1",
+  "source": "base"
+ },
+ {
+  "_id": "ml/4",
+  "content_sha256": "0f20eb0b7ff36c812cd96f6e77881144692d4313dbcd70c8e71a84cf2a8a826e",
+  "course": "ml",
+  "kind": "lecture",
+  "no": "4",
+  "pages": 53,
+  "pdf_path": "ml/lecture/4_linear_regression.pdf",
+  "pdf_rel": "lecture/4_linear_regression.pdf",
+  "problem": null,
+  "raw_key": "ml/lecture/4_linear_regression.pdf",
+  "sections": [
+   {
+    "index": 1,
+    "title": "Basic Linear Regression",
+    "start": 3,
+    "end": 12
+   },
+   {
+    "index": 2,
+    "title": "Nonlinear Features and Basis Functions",
+    "start": 13,
+    "end": 23
+   },
+   {
+    "index": 3,
+    "title": "Regularization and Bias-Variance Tradeoff",
+    "start": 24,
+    "end": 30
+   },
+   {
+    "index": 4,
+    "title": "Correlation and Causation",
+    "start": 31,
+    "end": 32
+   },
+   {
+    "index": 5,
+    "title": "Probabilistic Linear Regression",
+    "start": 33,
+    "end": 51
+   },
+   {
+    "index": 6,
+    "title": "Summary and Reading",
+    "start": 52,
+    "end": 53
+   }
+  ],
+  "sha256": "7293415f3a0fa3c39cb03e838403ebcbfcd7c71b66f808db63c0199e384a2311",
+  "solution": null,
+  "structured": true,
+  "title": "Linear Regression",
+  "updated_at": {
+   "$date": "2026-11-28T14:13:56.219Z"
+  },
+  "structure_prompt_version": "2026-11-28.1",
+  "source": "base"
+ },
+ {
+  "_id": "ml/5",
+  "content_sha256": "10f78c625de085c03a2234e8894a49bb5a89198b948cc7eb7e293fa4ce092aec",
+  "course": "ml",
+  "kind": "lecture",
+  "no": "5",
+  "pages": 45,
+  "pdf_path": "ml/lecture/5_linear_classification.pdf",
+  "pdf_rel": "lecture/5_linear_classification.pdf",
+  "problem": null,
+  "raw_key": "ml/lecture/5_linear_classification.pdf",
+  "sections": [
+   {
+    "index": 1,
+    "title": "Classification vs. regression",
+    "start": 4,
+    "end": 4
+   },
+   {
+    "index": 2,
+    "title": "Classification problem and zero-one loss",
+    "start": 5,
+    "end": 6
+   },
+   {
+    "index": 3,
+    "title": "Hyperplanes and perceptron",
+    "start": 7,
+    "end": 12
+   },
+   {
+    "index": 4,
+    "title": "Multiclass extensions and basis functions",
+    "start": 13,
+    "end": 17
+   },
+   {
+    "index": 5,
+    "title": "Probabilistic models for classification",
+    "start": 18,
+    "end": 19
+   },
+   {
+    "index": 6,
+    "title": "Generative models for linear classification",
+    "start": 20,
+    "end": 33
+   },
+   {
+    "index": 7,
+    "title": "Discriminative models: logistic regression",
+    "start": 34,
+    "end": 43
+   },
+   {
+    "index": 8,
+    "title": "Generative vs. discriminative models",
+    "start": 44,
+    "end": 45
+   }
+  ],
+  "sha256": "c1dd35a90bf2977f3a6fb16c0d8279b28299cc733babfef6afa48f3d391937ad",
+  "solution": null,
+  "structured": true,
+  "title": "Linear Classification",
+  "updated_at": {
+   "$date": "2026-11-28T14:14:27.659Z"
+  },
+  "structure_prompt_version": "2026-11-28.1",
+  "source": "base"
+ },
+ {
+  "_id": "ml/6",
+  "content_sha256": "3c15c68776012ca3d6776f0d63fe2422be7bbb5d488fec7cf022dabc469b9c80",
+  "course": "ml",
+  "kind": "lecture",
+  "no": "6",
+  "pages": 53,
+  "pdf_path": "ml/lecture/6_optimization.pdf",
+  "pdf_rel": "lecture/6_optimization.pdf",
+  "problem": null,
+  "raw_key": "ml/lecture/6_optimization.pdf",
+  "sections": [
+   {
+    "index": 1,
+    "title": "Motivation and General Task",
+    "start": 2,
+    "end": 3
+   },
+   {
+    "index": 2,
+    "title": "Convexity of Sets and Functions",
+    "start": 4,
+    "end": 13
+   },
+   {
+    "index": 3,
+    "title": "Easy Problems and Outlook",
+    "start": 14,
+    "end": 15
+   },
+   {
+    "index": 4,
+    "title": "One-dimensional Optimization Methods",
+    "start": 16,
+    "end": 22
+   },
+   {
+    "index": 5,
+    "title": "Gradient Descent and Learning Rates",
+    "start": 23,
+    "end": 34
+   },
+   {
+    "index": 6,
+    "title": "Higher-order Methods: Newton",
+    "start": 35,
+    "end": 39
+   },
+   {
+    "index": 7,
+    "title": "Stochastic and Distributed Learning",
+    "start": 40,
+    "end": 53
+   }
+  ],
+  "sha256": "9da1f6bb596cf6982100ccebe4df2ab0fcf08af2a71e2e14bcc41d537125e365",
+  "solution": null,
+  "structured": true,
+  "title": "Optimization",
+  "updated_at": {
+   "$date": "2026-11-28T14:14:39.124Z"
+  },
+  "structure_prompt_version": "2026-11-28.1",
+  "source": "base"
+ },
+ {
+  "_id": "ml/7",
+  "content_sha256": "692efc5eddcdb09f0aca1786c41b912dc8a8ac0ffd899f07e87079c184f82425",
+  "course": "ml",
+  "kind": "lecture",
+  "no": "7",
+  "pages": 48,
+  "pdf_path": "ml/lecture/7_deep_learning.pdf",
+  "pdf_rel": "lecture/7_deep_learning.pdf",
+  "problem": null,
+  "raw_key": "ml/lecture/7_deep_learning.pdf",
+  "sections": [
+   {
+    "index": 1,
+    "title": "Introduction",
+    "start": 2,
+    "end": 15
+   },
+   {
+    "index": 2,
+    "title": "Beyond binary classification",
+    "start": 16,
+    "end": 22
+   },
+   {
+    "index": 3,
+    "title": "Parameter learning",
+    "start": 23,
+    "end": 48
+   }
+  ],
+  "sha256": "48619df61a135f6365bbf982a4f40ddef8f3534f9c4a90f370e5a1d8bf0b9680",
+  "solution": null,
+  "structured": true,
+  "title": "Deep Learning I",
+  "updated_at": {
+   "$date": "2026-11-28T14:15:09.964Z"
+  },
+  "structure_prompt_version": "2026-11-28.1",
+  "source": "base"
+ },
+ {
+  "_id": "ml/exercise/solution-5-a-b",
+  "content_sha256": "86ed4ebdfbc9e797185e4cbeaab2a53344195d600e61e1dd74e6fb62c58456d8",
+  "course": "ml",
+  "kind": "exercise",
+  "no": "solution-5-a-b",
+  "pages": 16,
+  "pdf_path": "ml/exercise/Old exams/solution-5 - a b.pdf",
+  "pdf_rel": "exercise/Old exams/solution-5 - a b.pdf",
+  "problem": null,
+  "raw_key": "ml/exercise/Old exams/solution-5 - a b.pdf",
+  "sections": [
+   {
+    "index": 1,
+    "title": "solution-5 - a b (pages 1–4)",
+    "start": 1,
+    "end": 4
+   },
+   {
+    "index": 2,
+    "title": "solution-5 - a b (pages 5–8)",
+    "start": 5,
+    "end": 8
+   },
+   {
+    "index": 3,
+    "title": "solution-5 - a b (pages 9–12)",
+    "start": 9,
+    "end": 12
+   },
+   {
+    "index": 4,
+    "title": "solution-5 - a b (pages 13–16)",
+    "start": 13,
+    "end": 16
+   }
+  ],
+  "sha256": "ce3a56b6ddd95e48948bd5f381e514467cea743d9786c7cf319a8a6c2535675f",
+  "solution": null,
+  "structured": true,
+  "title": "solution-5 - a b",
+  "updated_at": {
+   "$date": "2026-11-28T14:01:38.413Z"
+  },
+  "source": "base"
+ },
+ {
+  "_id": "ml/reading/cs229-linalg",
+  "content_sha256": "1705d118b50e3d8c102ca0e7b909109fbb9ad9b64f7167ffab792bcf8fb68673",
+  "course": "ml",
+  "kind": "reading",
+  "no": "cs229-linalg",
+  "pages": 26,
+  "pdf_path": "ml/reading/prerequisites/cs229-linalg.pdf",
+  "pdf_rel": "reading/prerequisites/cs229-linalg.pdf",
+  "problem": null,
+  "raw_key": "ml/reading/prerequisites/cs229-linalg.pdf",
+  "sections": [
+   {
+    "index": 1,
+    "title": "cs229-linalg (pages 1–20)",
+    "start": 1,
+    "end": 20
+   },
+   {
+    "index": 2,
+    "title": "cs229-linalg (pages 21–26)",
+    "start": 21,
+    "end": 26
+   }
+  ],
+  "sha256": "44cc900706f6d06a972b5cb9eb47d25a59c454d82c763abaf271dadc07f71734",
+  "solution": null,
+  "structured": true,
+  "title": "cs229-linalg",
+  "updated_at": {
+   "$date": "2026-11-28T14:01:38.824Z"
+  },
+  "source": "base"
+ }
+]

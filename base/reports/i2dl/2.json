@@ -1,0 +1,1076 @@
+{
+ "_id": "i2dl/2",
+ "course": "i2dl",
+ "lecture_no": "2",
+ "title": "Linear",
+ "label": "I2DL 2",
+ "pdf_path": "i2dl/lecture/2.Linear.pdf",
+ "model": "eu.anthropic.claude-haiku-5-5",
+ "prompt_version": "2026-11-29.1",
+ "fingerprint": "e5823b8c0ede239240c9505164b0ce4e8c962c5e",
+ "computed_at": "2026-11-28T14:11:11+00:00",
+ "informativity": {
+  "stars": 3.0,
+  "raw": 0.461,
+  "pages_total": 85,
+  "pages_counted": 81,
+  "pages_excluded_organizational": 4,
+  "pages_unrated": [],
+  "pages_by_category": {
+   "organizational": 4,
+   "structure": 6,
+   "content": 51,
+   "example": 19,
+   "recap": 5
+  },
+  "pages_without_new_information": [
+   {
+    "page": 2,
+    "category": "structure",
+    "note": "Section divider for image classification."
+   },
+   {
+    "page": 4,
+    "category": "content",
+    "note": ""
+   },
+   {
+    "page": 9,
+    "category": "structure",
+    "note": "Section divider for simple classifier."
+   },
+   {
+    "page": 15,
+    "category": "structure",
+    "note": "Section divider for machine learning for classification."
+   },
+   {
+    "page": 30,
+    "category": "recap",
+    "note": "Repeats previous slide with supervised learning highlighted."
+   },
+   {
+    "page": 32,
+    "category": "structure",
+    "note": "Section divider for linear regression."
+   },
+   {
+    "page": 55,
+    "category": "structure",
+    "note": "Section divider for maximum likelihood."
+   },
+   {
+    "page": 64,
+    "category": "content",
+    "note": ""
+   },
+   {
+    "page": 71,
+    "category": "recap",
+    "note": "Repeats the image classification figure from earlier."
+   },
+   {
+    "page": 85,
+    "category": "structure",
+    "note": "Closing slide."
+   }
+  ],
+  "note": "Of 81 counted pages, 32 content pages add some new information, but only page 75 adds much. The score is lowered by 10 pages that add none, such as section dividers 2 and 9 and recap pages 30 and 71, and by 16 content pages that add little."
+ },
+ "self_containedness": {
+  "stars": 4.0,
+  "raw": 0.766,
+  "concepts": [
+   {
+    "name": "Image classification task",
+    "first_page": 2,
+    "last_page": 8,
+    "role": "supporting",
+    "defined": "yes",
+    "motivated": "yes",
+    "derivation": "not_applicable",
+    "notation": "not_applicable",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "",
+    "stars": 5.0,
+    "raw": 1.0
+   },
+   {
+    "name": "k-Nearest Neighbor classifier",
+    "first_page": 10,
+    "last_page": 13,
+    "role": "core",
+    "defined": "partly",
+    "motivated": "yes",
+    "derivation": "not_applicable",
+    "notation": "partly",
+    "example": "yes",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "distance metrics"
+    ],
+    "gap": "Slides show NN and k-NN decisions by example but never state the k-NN algorithm formally (majority vote over k nearest by distance).",
+    "stars": 4.0,
+    "raw": 0.7
+   },
+   {
+    "name": "Hyperparameters (distance metric, k)",
+    "first_page": 14,
+    "last_page": 14,
+    "role": "supporting",
+    "defined": "partly",
+    "motivated": "partly",
+    "derivation": "not_applicable",
+    "notation": "defined",
+    "example": "no",
+    "self_contained": "partly",
+    "missing_prerequisites": [],
+    "gap": "Slides say hyperparameters are problem dependent and ask how to choose them but do not answer; selection is only addressed through the validation split on later pages.",
+    "stars": 3.0,
+    "raw": 0.5
+   },
+   {
+    "name": "Train / validation / test split",
+    "first_page": 19,
+    "last_page": 21,
+    "role": "supporting",
+    "defined": "yes",
+    "motivated": "partly",
+    "derivation": "not_applicable",
+    "notation": "not_applicable",
+    "example": "no",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "Why the split is needed (overfitting, generalization) is not explained on the slides beyond the warning that the test set is used once.",
+    "stars": 3.5,
+    "raw": 0.625
+   },
+   {
+    "name": "Supervised vs unsupervised learning",
+    "first_page": 23,
+    "last_page": 28,
+    "role": "supporting",
+    "defined": "yes",
+    "motivated": "yes",
+    "derivation": "not_applicable",
+    "notation": "not_applicable",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "",
+    "stars": 5.0,
+    "raw": 1.0
+   },
+   {
+    "name": "Reinforcement learning",
+    "first_page": 28,
+    "last_page": 30,
+    "role": "supporting",
+    "defined": "partly",
+    "motivated": "partly",
+    "derivation": "not_applicable",
+    "notation": "not_applicable",
+    "example": "yes",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "Markov decision processes"
+    ],
+    "gap": "Only an agent-environment-reward diagram is shown; the concepts of state, action and policy are not introduced.",
+    "stars": 3.5,
+    "raw": 0.625
+   },
+   {
+    "name": "Linear decision boundaries",
+    "first_page": 31,
+    "last_page": 31,
+    "role": "supporting",
+    "defined": "partly",
+    "motivated": "yes",
+    "derivation": "not_applicable",
+    "notation": "not_applicable",
+    "example": "yes",
+    "self_contained": "partly",
+    "missing_prerequisites": [],
+    "gap": "The slide poses pros and cons as a question without answering it, so the limitation of linear models is left for the student to work out.",
+    "stars": 4.0,
+    "raw": 0.75
+   },
+   {
+    "name": "Linear regression model",
+    "first_page": 33,
+    "last_page": 37,
+    "role": "core",
+    "defined": "yes",
+    "motivated": "yes",
+    "derivation": "not_applicable",
+    "notation": "defined",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "",
+    "stars": 5.0,
+    "raw": 1.0
+   },
+   {
+    "name": "Linear prediction in matrix form (y-hat = X theta)",
+    "first_page": 39,
+    "last_page": 41,
+    "role": "core",
+    "defined": "yes",
+    "motivated": "yes",
+    "derivation": "steps_missing",
+    "notation": "defined",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "The step that prepends a column of ones to X to absorb the bias theta_0 is shown but its rationale is only implied.",
+    "stars": 4.5,
+    "raw": 0.917
+   },
+   {
+    "name": "Loss function (squared error)",
+    "first_page": 43,
+    "last_page": 47,
+    "role": "core",
+    "defined": "yes",
+    "motivated": "yes",
+    "derivation": "not_applicable",
+    "notation": "defined",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "",
+    "stars": 5.0,
+    "raw": 1.0
+   },
+   {
+    "name": "Least squares optimization (closed form)",
+    "first_page": 48,
+    "last_page": 53,
+    "role": "core",
+    "defined": "yes",
+    "motivated": "partly",
+    "derivation": "steps_missing",
+    "notation": "defined",
+    "example": "no",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "matrix calculus",
+     "invertibility of X^T X"
+    ],
+    "gap": "The gradient 2X^T X theta - 2X^T y is given without the matrix-derivative steps, and the closed form is stated as theta = (X^T X)^-1 X^T y while the convexity argument is only sketched.",
+    "stars": 3.5,
+    "raw": 0.583
+   },
+   {
+    "name": "Maximum likelihood estimation",
+    "first_page": 56,
+    "last_page": 60,
+    "role": "core",
+    "defined": "yes",
+    "motivated": "yes",
+    "derivation": "steps_missing",
+    "notation": "defined",
+    "example": "no",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "probability density functions",
+     "log-likelihood properties"
+    ],
+    "gap": "The i.i.d. product is factored and logs applied, but the argmax of the product is not shown to equal the argmax of the log-sum without explanation.",
+    "stars": 3.5,
+    "raw": 0.667
+   },
+   {
+    "name": "Gaussian noise assumption for regression",
+    "first_page": 63,
+    "last_page": 66,
+    "role": "core",
+    "defined": "yes",
+    "motivated": "yes",
+    "derivation": "steps_missing",
+    "notation": "defined",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [
+     "Gaussian distribution"
+    ],
+    "gap": "The slide substitutes mean x_i theta into the Gaussian density, but the normalizing constant and variance sigma^2 role are not fully discussed.",
+    "stars": 4.5,
+    "raw": 0.917
+   },
+   {
+    "name": "Linear regression via MLE equals least squares",
+    "first_page": 67,
+    "last_page": 70,
+    "role": "core",
+    "defined": "partly",
+    "motivated": "yes",
+    "derivation": "steps_missing",
+    "notation": "partly",
+    "example": "no",
+    "self_contained": "partly",
+    "missing_prerequisites": [],
+    "gap": "The log-likelihood is reduced to a least-squares objective by dropping constant terms, but the dropped terms and the sign flip from maximizing to minimizing are only partly shown.",
+    "stars": 3.0,
+    "raw": 0.5
+   },
+   {
+    "name": "Regression vs classification",
+    "first_page": 72,
+    "last_page": 72,
+    "role": "supporting",
+    "defined": "yes",
+    "motivated": "yes",
+    "derivation": "not_applicable",
+    "notation": "not_applicable",
+    "example": "no",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "",
+    "stars": 4.0,
+    "raw": 0.75
+   },
+   {
+    "name": "Logistic regression model",
+    "first_page": 73,
+    "last_page": 76,
+    "role": "core",
+    "defined": "yes",
+    "motivated": "partly",
+    "derivation": "not_applicable",
+    "notation": "defined",
+    "example": "yes",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "neurons and activation functions"
+    ],
+    "gap": "The slides show a classifier mapping but the motivation for using a sigmoid over a linear score is brief.",
+    "stars": 4.0,
+    "raw": 0.8
+   },
+   {
+    "name": "Sigmoid function",
+    "first_page": 75,
+    "last_page": 76,
+    "role": "supporting",
+    "defined": "yes",
+    "motivated": "partly",
+    "derivation": "not_applicable",
+    "notation": "defined",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "Only its probability interpretation is stated; why it squashes to (0,1) is not derived.",
+    "stars": 4.5,
+    "raw": 0.9
+   },
+   {
+    "name": "Bernoulli likelihood for logistic regression",
+    "first_page": 77,
+    "last_page": 78,
+    "role": "core",
+    "defined": "yes",
+    "motivated": "yes",
+    "derivation": "steps_missing",
+    "notation": "defined",
+    "example": "yes",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "Bernoulli distribution"
+    ],
+    "gap": "The product of Bernoulli terms is turned into a log-sum in one line without showing the intermediate steps.",
+    "stars": 4.5,
+    "raw": 0.833
+   },
+   {
+    "name": "Binary cross-entropy loss",
+    "first_page": 79,
+    "last_page": 80,
+    "role": "core",
+    "defined": "yes",
+    "motivated": "yes",
+    "derivation": "complete",
+    "notation": "defined",
+    "example": "no",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "",
+    "stars": 4.5,
+    "raw": 0.833
+   },
+   {
+    "name": "Gradient descent for logistic regression",
+    "first_page": 81,
+    "last_page": 81,
+    "role": "supporting",
+    "defined": "no",
+    "motivated": "partly",
+    "derivation": "result_only",
+    "notation": "not_applicable",
+    "example": "no",
+    "self_contained": "no",
+    "missing_prerequisites": [
+     "gradient descent",
+     "gradient computation"
+    ],
+    "gap": "Only states there is no closed form and that gradient descent will be used; the algorithm and update rule are deferred to later slides not in this lecture.",
+    "stars": 1.5,
+    "raw": 0.1
+   }
+  ],
+  "weakest": [
+   {
+    "name": "Gradient descent for logistic regression",
+    "first_page": 81,
+    "last_page": 81,
+    "role": "supporting",
+    "defined": "no",
+    "motivated": "partly",
+    "derivation": "result_only",
+    "notation": "not_applicable",
+    "example": "no",
+    "self_contained": "no",
+    "missing_prerequisites": [
+     "gradient descent",
+     "gradient computation"
+    ],
+    "gap": "Only states there is no closed form and that gradient descent will be used; the algorithm and update rule are deferred to later slides not in this lecture.",
+    "stars": 1.5,
+    "raw": 0.1
+   },
+   {
+    "name": "Hyperparameters (distance metric, k)",
+    "first_page": 14,
+    "last_page": 14,
+    "role": "supporting",
+    "defined": "partly",
+    "motivated": "partly",
+    "derivation": "not_applicable",
+    "notation": "defined",
+    "example": "no",
+    "self_contained": "partly",
+    "missing_prerequisites": [],
+    "gap": "Slides say hyperparameters are problem dependent and ask how to choose them but do not answer; selection is only addressed through the validation split on later pages.",
+    "stars": 3.0,
+    "raw": 0.5
+   },
+   {
+    "name": "Linear regression via MLE equals least squares",
+    "first_page": 67,
+    "last_page": 70,
+    "role": "core",
+    "defined": "partly",
+    "motivated": "yes",
+    "derivation": "steps_missing",
+    "notation": "partly",
+    "example": "no",
+    "self_contained": "partly",
+    "missing_prerequisites": [],
+    "gap": "The log-likelihood is reduced to a least-squares objective by dropping constant terms, but the dropped terms and the sign flip from maximizing to minimizing are only partly shown.",
+    "stars": 3.0,
+    "raw": 0.5
+   },
+   {
+    "name": "Least squares optimization (closed form)",
+    "first_page": 48,
+    "last_page": 53,
+    "role": "core",
+    "defined": "yes",
+    "motivated": "partly",
+    "derivation": "steps_missing",
+    "notation": "defined",
+    "example": "no",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "matrix calculus",
+     "invertibility of X^T X"
+    ],
+    "gap": "The gradient 2X^T X theta - 2X^T y is given without the matrix-derivative steps, and the closed form is stated as theta = (X^T X)^-1 X^T y while the convexity argument is only sketched.",
+    "stars": 3.5,
+    "raw": 0.583
+   },
+   {
+    "name": "Train / validation / test split",
+    "first_page": 19,
+    "last_page": 21,
+    "role": "supporting",
+    "defined": "yes",
+    "motivated": "partly",
+    "derivation": "not_applicable",
+    "notation": "not_applicable",
+    "example": "no",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "Why the split is needed (overfitting, generalization) is not explained on the slides beyond the warning that the test set is used once.",
+    "stars": 3.5,
+    "raw": 0.625
+   }
+  ],
+  "assumed_prerequisites": [
+   "distance metrics",
+   "Markov decision processes",
+   "matrix calculus",
+   "invertibility of X^T X",
+   "probability density functions",
+   "log-likelihood properties",
+   "Gaussian distribution",
+   "neurons and activation functions",
+   "Bernoulli distribution",
+   "gradient descent",
+   "gradient computation"
+  ],
+  "criteria": {
+   "defined": {
+    "fully_met": 14,
+    "applicable": 20
+   },
+   "motivated": {
+    "fully_met": 13,
+    "applicable": 20
+   },
+   "derivation": {
+    "fully_met": 1,
+    "applicable": 8
+   },
+   "notation": {
+    "fully_met": 11,
+    "applicable": 13
+   },
+   "example": {
+    "fully_met": 12,
+    "applicable": 20
+   },
+   "self_contained": {
+    "fully_met": 10,
+    "applicable": 20
+   }
+  },
+  "note": "Derivations are the weakest criterion, with only 1 of 8 applicable derivations fully met. Steps are missing in least squares (pages 48-53), maximum likelihood (56-60) and the MLE-to-least-squares link (67-70), and gradient descent on page 81 is undefined and shown as result only."
+ },
+ "text_signals": {
+  "incremental_build_pages": [
+   4,
+   17,
+   24,
+   39,
+   41,
+   64
+  ],
+  "text_repeat_pages": []
+ },
+ "page_ratings": [
+  {
+   "page": 1,
+   "category": "organizational",
+   "new_information": "none",
+   "note": "Title page for the lecture."
+  },
+  {
+   "page": 2,
+   "category": "structure",
+   "new_information": "none",
+   "note": "Section divider for image classification."
+  },
+  {
+   "page": 3,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 4,
+   "category": "content",
+   "new_information": "none",
+   "note": ""
+  },
+  {
+   "page": 5,
+   "category": "example",
+   "new_information": "little",
+   "note": ""
+  },
+  {
+   "page": 6,
+   "category": "example",
+   "new_information": "little",
+   "note": ""
+  },
+  {
+   "page": 7,
+   "category": "example",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 8,
+   "category": "content",
+   "new_information": "little",
+   "note": ""
+  },
+  {
+   "page": 9,
+   "category": "structure",
+   "new_information": "none",
+   "note": "Section divider for simple classifier."
+  },
+  {
+   "page": 10,
+   "category": "example",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 11,
+   "category": "example",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 12,
+   "category": "example",
+   "new_information": "little",
+   "note": ""
+  },
+  {
+   "page": 13,
+   "category": "example",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 14,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 15,
+   "category": "structure",
+   "new_information": "none",
+   "note": "Section divider for machine learning for classification."
+  },
+  {
+   "page": 16,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 17,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 18,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 19,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 20,
+   "category": "content",
+   "new_information": "little",
+   "note": ""
+  },
+  {
+   "page": 21,
+   "category": "content",
+   "new_information": "little",
+   "note": ""
+  },
+  {
+   "page": 22,
+   "category": "recap",
+   "new_information": "little",
+   "note": "Adds performance measure accuracy to the task-experience framework."
+  },
+  {
+   "page": 23,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 24,
+   "category": "example",
+   "new_information": "little",
+   "note": ""
+  },
+  {
+   "page": 25,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 26,
+   "category": "example",
+   "new_information": "little",
+   "note": ""
+  },
+  {
+   "page": 27,
+   "category": "example",
+   "new_information": "little",
+   "note": ""
+  },
+  {
+   "page": 28,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 29,
+   "category": "content",
+   "new_information": "little",
+   "note": ""
+  },
+  {
+   "page": 30,
+   "category": "recap",
+   "new_information": "none",
+   "note": "Repeats previous slide with supervised learning highlighted."
+  },
+  {
+   "page": 31,
+   "category": "example",
+   "new_information": "little",
+   "note": ""
+  },
+  {
+   "page": 32,
+   "category": "structure",
+   "new_information": "none",
+   "note": "Section divider for linear regression."
+  },
+  {
+   "page": 33,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 34,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 35,
+   "category": "content",
+   "new_information": "little",
+   "note": ""
+  },
+  {
+   "page": 36,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 37,
+   "category": "example",
+   "new_information": "little",
+   "note": ""
+  },
+  {
+   "page": 38,
+   "category": "example",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 39,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 40,
+   "category": "content",
+   "new_information": "little",
+   "note": ""
+  },
+  {
+   "page": 41,
+   "category": "example",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 42,
+   "category": "content",
+   "new_information": "little",
+   "note": ""
+  },
+  {
+   "page": 43,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 44,
+   "category": "content",
+   "new_information": "little",
+   "note": ""
+  },
+  {
+   "page": 45,
+   "category": "example",
+   "new_information": "little",
+   "note": ""
+  },
+  {
+   "page": 46,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 47,
+   "category": "example",
+   "new_information": "little",
+   "note": ""
+  },
+  {
+   "page": 48,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 49,
+   "category": "content",
+   "new_information": "little",
+   "note": ""
+  },
+  {
+   "page": 50,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 51,
+   "category": "organizational",
+   "new_information": "none",
+   "note": "Points to next exercise session for matrix notation details."
+  },
+  {
+   "page": 52,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 53,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 54,
+   "category": "content",
+   "new_information": "little",
+   "note": ""
+  },
+  {
+   "page": 55,
+   "category": "structure",
+   "new_information": "none",
+   "note": "Section divider for maximum likelihood."
+  },
+  {
+   "page": 56,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 57,
+   "category": "content",
+   "new_information": "little",
+   "note": ""
+  },
+  {
+   "page": 58,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 59,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 60,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 61,
+   "category": "content",
+   "new_information": "little",
+   "note": ""
+  },
+  {
+   "page": 62,
+   "category": "content",
+   "new_information": "little",
+   "note": ""
+  },
+  {
+   "page": 63,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 64,
+   "category": "content",
+   "new_information": "none",
+   "note": ""
+  },
+  {
+   "page": 65,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 66,
+   "category": "example",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 67,
+   "category": "content",
+   "new_information": "little",
+   "note": ""
+  },
+  {
+   "page": 68,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 69,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 70,
+   "category": "recap",
+   "new_information": "little",
+   "note": "Summarizes linear regression via MLE and loss functions."
+  },
+  {
+   "page": 71,
+   "category": "recap",
+   "new_information": "none",
+   "note": "Repeats the image classification figure from earlier."
+  },
+  {
+   "page": 72,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 73,
+   "category": "example",
+   "new_information": "little",
+   "note": ""
+  },
+  {
+   "page": 74,
+   "category": "example",
+   "new_information": "little",
+   "note": ""
+  },
+  {
+   "page": 75,
+   "category": "content",
+   "new_information": "much",
+   "note": ""
+  },
+  {
+   "page": 76,
+   "category": "content",
+   "new_information": "little",
+   "note": ""
+  },
+  {
+   "page": 77,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 78,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 79,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 80,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 81,
+   "category": "content",
+   "new_information": "little",
+   "note": ""
+  },
+  {
+   "page": 82,
+   "category": "recap",
+   "new_information": "little",
+   "note": "Summarizes key takeaways from the lecture."
+  },
+  {
+   "page": 83,
+   "category": "organizational",
+   "new_information": "none",
+   "note": "Announces next exercise session and next lecture."
+  },
+  {
+   "page": 84,
+   "category": "organizational",
+   "new_information": "none",
+   "note": "Literature list for further reading."
+  },
+  {
+   "page": 85,
+   "category": "structure",
+   "new_information": "none",
+   "note": "Closing slide."
+  }
+ ]
+}

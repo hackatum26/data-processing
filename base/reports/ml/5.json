@@ -1,0 +1,917 @@
+{
+ "_id": "ml/5",
+ "course": "ml",
+ "lecture_no": "5",
+ "title": "linear classification",
+ "label": "ML 5",
+ "pdf_path": "ml/lecture/5_linear_classification.pdf",
+ "model": "eu.anthropic.claude-haiku-5-5",
+ "prompt_version": "2026-11-29.1",
+ "fingerprint": "86061547be51a6d51b6d7e0e877ead1712e4a631",
+ "computed_at": "2026-11-28T14:14:44+00:00",
+ "informativity": {
+  "stars": 4.0,
+  "raw": 0.778,
+  "pages_total": 45,
+  "pages_counted": 42,
+  "pages_excluded_organizational": 3,
+  "pages_unrated": [],
+  "pages_by_category": {
+   "organizational": 3,
+   "structure": 3,
+   "content": 34,
+   "example": 4,
+   "recap": 1
+  },
+  "pages_without_new_information": [
+   {
+    "page": 3,
+    "category": "structure",
+    "note": "Section 1 divider"
+   },
+   {
+    "page": 20,
+    "category": "structure",
+    "note": "Section 2 divider"
+   },
+   {
+    "page": 34,
+    "category": "structure",
+    "note": "Section 3 divider"
+   }
+  ],
+  "note": "Most counted pages add new information (24 of 34 content pages add much, 6 add some, 4 add little), and the three section dividers (pages 3, 20, 34) contribute none and are excluded. Lower-scoring pages include the recap on page 44 and the little-new pages 11, 12, 22, and 37, along with the example pages 29 and 32."
+ },
+ "self_containedness": {
+  "stars": 4.0,
+  "raw": 0.733,
+  "concepts": [
+   {
+    "name": "Classification vs. regression",
+    "first_page": 4,
+    "last_page": 4,
+    "role": "supporting",
+    "defined": "yes",
+    "motivated": "partly",
+    "derivation": "not_applicable",
+    "notation": "defined",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "",
+    "stars": 4.5,
+    "raw": 0.9
+   },
+   {
+    "name": "Classification problem formulation (find f: R^D to C)",
+    "first_page": 5,
+    "last_page": 5,
+    "role": "core",
+    "defined": "yes",
+    "motivated": "partly",
+    "derivation": "not_applicable",
+    "notation": "defined",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "",
+    "stars": 4.5,
+    "raw": 0.9
+   },
+   {
+    "name": "Zero-one loss",
+    "first_page": 6,
+    "last_page": 6,
+    "role": "supporting",
+    "defined": "yes",
+    "motivated": "partly",
+    "derivation": "not_applicable",
+    "notation": "defined",
+    "example": "no",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "The slide asks how to choose a good f but the zero-one loss is non-differentiable and the slides do not explain why it is then not used for learning.",
+    "stars": 4.0,
+    "raw": 0.7
+   },
+   {
+    "name": "Hyperplane as decision boundary",
+    "first_page": 7,
+    "last_page": 9,
+    "role": "core",
+    "defined": "yes",
+    "motivated": "yes",
+    "derivation": "steps_missing",
+    "notation": "defined",
+    "example": "yes",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "orthogonal projection geometry",
+     "dummy-input augmentation of w and x"
+    ],
+    "gap": "The derivation of the signed distance r = y(x)/||w|| is shown only as a reference image and the augmented notation w=(w0,w) is introduced without the full steps.",
+    "stars": 4.5,
+    "raw": 0.833
+   },
+   {
+    "name": "Linear separability",
+    "first_page": 9,
+    "last_page": 9,
+    "role": "supporting",
+    "defined": "yes",
+    "motivated": "partly",
+    "derivation": "not_applicable",
+    "notation": "defined",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "",
+    "stars": 4.5,
+    "raw": 0.9
+   },
+   {
+    "name": "Perceptron decision rule with step function",
+    "first_page": 10,
+    "last_page": 10,
+    "role": "core",
+    "defined": "yes",
+    "motivated": "partly",
+    "derivation": "not_applicable",
+    "notation": "defined",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "",
+    "stars": 4.5,
+    "raw": 0.9
+   },
+   {
+    "name": "Perceptron learning rule",
+    "first_page": 11,
+    "last_page": 12,
+    "role": "core",
+    "defined": "yes",
+    "motivated": "partly",
+    "derivation": "complete",
+    "notation": "defined",
+    "example": "no",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "The update rule is stated without explaining why adding or subtracting x_i moves the hyperplane toward correct classification, and no worked example is given.",
+    "stars": 4.0,
+    "raw": 0.75
+   },
+   {
+    "name": "One-versus-rest multiclass scheme",
+    "first_page": 13,
+    "last_page": 13,
+    "role": "supporting",
+    "defined": "partly",
+    "motivated": "partly",
+    "derivation": "not_applicable",
+    "notation": "partly",
+    "example": "yes",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "ambiguous region handling"
+    ],
+    "gap": "The figure shows an ambiguous region but the slide does not state how ties or ambiguous regions are resolved.",
+    "stars": 3.5,
+    "raw": 0.6
+   },
+   {
+    "name": "One-versus-one multiclass scheme",
+    "first_page": 14,
+    "last_page": 14,
+    "role": "supporting",
+    "defined": "partly",
+    "motivated": "partly",
+    "derivation": "not_applicable",
+    "notation": "partly",
+    "example": "yes",
+    "self_contained": "partly",
+    "missing_prerequisites": [],
+    "gap": "Majority voting is mentioned but the slide does not explain how ties are broken.",
+    "stars": 3.5,
+    "raw": 0.6
+   },
+   {
+    "name": "Multiclass linear discriminant with argmax decision",
+    "first_page": 15,
+    "last_page": 15,
+    "role": "core",
+    "defined": "yes",
+    "motivated": "partly",
+    "derivation": "not_applicable",
+    "notation": "defined",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "",
+    "stars": 4.5,
+    "raw": 0.9
+   },
+   {
+    "name": "Basis functions (fixed nonlinear feature map)",
+    "first_page": 17,
+    "last_page": 17,
+    "role": "supporting",
+    "defined": "yes",
+    "motivated": "yes",
+    "derivation": "not_applicable",
+    "notation": "partly",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "The angle-and-norm map phi(x) is given for the example, but the general notion of how to choose phi is not developed.",
+    "stars": 4.5,
+    "raw": 0.9
+   },
+   {
+    "name": "Limitations of hard-decision classifiers",
+    "first_page": 18,
+    "last_page": 18,
+    "role": "supporting",
+    "defined": "no",
+    "motivated": "yes",
+    "derivation": "not_applicable",
+    "notation": "not_applicable",
+    "example": "yes",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "uncertainty and calibration concepts"
+    ],
+    "gap": "Each limitation is listed as a bullet without explanation of why it arises.",
+    "stars": 3.5,
+    "raw": 0.625
+   },
+   {
+    "name": "Probabilistic classification via class posterior (Bayes rule)",
+    "first_page": 19,
+    "last_page": 19,
+    "role": "core",
+    "defined": "yes",
+    "motivated": "yes",
+    "derivation": "not_applicable",
+    "notation": "defined",
+    "example": "no",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "",
+    "stars": 4.0,
+    "raw": 0.8
+   },
+   {
+    "name": "Generative vs. discriminative models",
+    "first_page": 19,
+    "last_page": 19,
+    "role": "core",
+    "defined": "yes",
+    "motivated": "partly",
+    "derivation": "not_applicable",
+    "notation": "defined",
+    "example": "no",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "",
+    "stars": 4.0,
+    "raw": 0.7
+   },
+   {
+    "name": "Class prior with categorical distribution and MLE",
+    "first_page": 23,
+    "last_page": 23,
+    "role": "supporting",
+    "defined": "yes",
+    "motivated": "partly",
+    "derivation": "result_only",
+    "notation": "defined",
+    "example": "no",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "maximum likelihood estimation"
+    ],
+    "gap": "The MLE formula is stated but its derivation from the categorical likelihood is not shown.",
+    "stars": 3.0,
+    "raw": 0.5
+   },
+   {
+    "name": "Class-conditional multivariate Gaussian with shared covariance",
+    "first_page": 24,
+    "last_page": 24,
+    "role": "supporting",
+    "defined": "yes",
+    "motivated": "partly",
+    "derivation": "result_only",
+    "notation": "defined",
+    "example": "yes",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "multivariate normal density"
+    ],
+    "gap": "MLE estimates for means and covariance are deferred to the tutorial or Bishop, so they are not on the slides.",
+    "stars": 3.5,
+    "raw": 0.667
+   },
+   {
+    "name": "Linear discriminant analysis (LDA) for two classes",
+    "first_page": 26,
+    "last_page": 27,
+    "role": "core",
+    "defined": "yes",
+    "motivated": "partly",
+    "derivation": "steps_missing",
+    "notation": "defined",
+    "example": "yes",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "completing the square for Gaussian log-ratio"
+    ],
+    "gap": "The algebra from the log-ratio of Gaussians to the linear form w^T x + w0 is skipped between lines (8) and (11).",
+    "stars": 4.0,
+    "raw": 0.75
+   },
+   {
+    "name": "LDA posterior for C>2 classes (softmax)",
+    "first_page": 28,
+    "last_page": 29,
+    "role": "core",
+    "defined": "yes",
+    "motivated": "partly",
+    "derivation": "steps_missing",
+    "notation": "defined",
+    "example": "no",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "log-sum-exp algebra"
+    ],
+    "gap": "The step from Bayes' theorem to the softmax form with w_c and w_c0 is described as worked out but the intermediate steps are omitted.",
+    "stars": 3.5,
+    "raw": 0.583
+   },
+   {
+    "name": "Softmax function",
+    "first_page": 29,
+    "last_page": 29,
+    "role": "supporting",
+    "defined": "yes",
+    "motivated": "partly",
+    "derivation": "not_applicable",
+    "notation": "defined",
+    "example": "no",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "",
+    "stars": 4.0,
+    "raw": 0.7
+   },
+   {
+    "name": "Naive Bayes classifier",
+    "first_page": 30,
+    "last_page": 31,
+    "role": "core",
+    "defined": "yes",
+    "motivated": "yes",
+    "derivation": "steps_missing",
+    "notation": "partly",
+    "example": "yes",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "log-determinant identities"
+    ],
+    "gap": "The quadratic form derivation is given without intermediate steps, and the pi symbols are used without being defined as class priors on the slide.",
+    "stars": 4.0,
+    "raw": 0.75
+   },
+   {
+    "name": "Naive Bayes quadratic decision boundary vs. LDA linear boundary",
+    "first_page": 32,
+    "last_page": 32,
+    "role": "supporting",
+    "defined": "partly",
+    "motivated": "partly",
+    "derivation": "not_applicable",
+    "notation": "not_applicable",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "",
+    "stars": 4.0,
+    "raw": 0.75
+   },
+   {
+    "name": "Naive Bayes advantage for mixed data types",
+    "first_page": 33,
+    "last_page": 33,
+    "role": "supporting",
+    "defined": "partly",
+    "motivated": "yes",
+    "derivation": "not_applicable",
+    "notation": "not_applicable",
+    "example": "no",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "",
+    "stars": 3.5,
+    "raw": 0.625
+   },
+   {
+    "name": "Logistic regression model (sigmoid posterior)",
+    "first_page": 36,
+    "last_page": 36,
+    "role": "core",
+    "defined": "yes",
+    "motivated": "partly",
+    "derivation": "not_applicable",
+    "notation": "defined",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "",
+    "stars": 4.5,
+    "raw": 0.9
+   },
+   {
+    "name": "Negative log-likelihood and binary cross entropy for logistic regression",
+    "first_page": 38,
+    "last_page": 39,
+    "role": "core",
+    "defined": "yes",
+    "motivated": "partly",
+    "derivation": "steps_missing",
+    "notation": "defined",
+    "example": "no",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "i.i.d. likelihood factorization"
+    ],
+    "gap": "The step from the likelihood to the cross-entropy sum is shown only in compressed form, without explaining the indicator-style exponents.",
+    "stars": 3.5,
+    "raw": 0.583
+   },
+   {
+    "name": "Absence of closed-form solution and reliance on numerical optimization",
+    "first_page": 40,
+    "last_page": 40,
+    "role": "supporting",
+    "defined": "partly",
+    "motivated": "yes",
+    "derivation": "result_only",
+    "notation": "not_applicable",
+    "example": "no",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "gradient-based optimization"
+    ],
+    "gap": "The slide defers optimization to the next lecture, so the student cannot yet compute w*.",
+    "stars": 2.5,
+    "raw": 0.4
+   },
+   {
+    "name": "L2/Lq weight regularization for logistic regression",
+    "first_page": 41,
+    "last_page": 41,
+    "role": "supporting",
+    "defined": "yes",
+    "motivated": "yes",
+    "derivation": "not_applicable",
+    "notation": "partly",
+    "example": "no",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "MAP estimation with Gaussian prior"
+    ],
+    "gap": "The link between q=2 and a Gaussian prior is asserted without derivation, and lambda is not explicitly introduced as a hyperparameter.",
+    "stars": 3.5,
+    "raw": 0.6
+   },
+   {
+    "name": "Multiclass logistic regression (softmax) and cross entropy with one-hot encoding",
+    "first_page": 42,
+    "last_page": 43,
+    "role": "core",
+    "defined": "yes",
+    "motivated": "partly",
+    "derivation": "steps_missing",
+    "notation": "defined",
+    "example": "no",
+    "self_contained": "partly",
+    "missing_prerequisites": [],
+    "gap": "The step from the multiclass likelihood to the cross entropy with one-hot Y is compressed and the relation to multiclass LDA is posed as a question but not answered.",
+    "stars": 3.5,
+    "raw": 0.583
+   }
+  ],
+  "weakest": [
+   {
+    "name": "Absence of closed-form solution and reliance on numerical optimization",
+    "first_page": 40,
+    "last_page": 40,
+    "role": "supporting",
+    "defined": "partly",
+    "motivated": "yes",
+    "derivation": "result_only",
+    "notation": "not_applicable",
+    "example": "no",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "gradient-based optimization"
+    ],
+    "gap": "The slide defers optimization to the next lecture, so the student cannot yet compute w*.",
+    "stars": 2.5,
+    "raw": 0.4
+   },
+   {
+    "name": "Class prior with categorical distribution and MLE",
+    "first_page": 23,
+    "last_page": 23,
+    "role": "supporting",
+    "defined": "yes",
+    "motivated": "partly",
+    "derivation": "result_only",
+    "notation": "defined",
+    "example": "no",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "maximum likelihood estimation"
+    ],
+    "gap": "The MLE formula is stated but its derivation from the categorical likelihood is not shown.",
+    "stars": 3.0,
+    "raw": 0.5
+   },
+   {
+    "name": "LDA posterior for C>2 classes (softmax)",
+    "first_page": 28,
+    "last_page": 29,
+    "role": "core",
+    "defined": "yes",
+    "motivated": "partly",
+    "derivation": "steps_missing",
+    "notation": "defined",
+    "example": "no",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "log-sum-exp algebra"
+    ],
+    "gap": "The step from Bayes' theorem to the softmax form with w_c and w_c0 is described as worked out but the intermediate steps are omitted.",
+    "stars": 3.5,
+    "raw": 0.583
+   },
+   {
+    "name": "Negative log-likelihood and binary cross entropy for logistic regression",
+    "first_page": 38,
+    "last_page": 39,
+    "role": "core",
+    "defined": "yes",
+    "motivated": "partly",
+    "derivation": "steps_missing",
+    "notation": "defined",
+    "example": "no",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "i.i.d. likelihood factorization"
+    ],
+    "gap": "The step from the likelihood to the cross-entropy sum is shown only in compressed form, without explaining the indicator-style exponents.",
+    "stars": 3.5,
+    "raw": 0.583
+   },
+   {
+    "name": "Multiclass logistic regression (softmax) and cross entropy with one-hot encoding",
+    "first_page": 42,
+    "last_page": 43,
+    "role": "core",
+    "defined": "yes",
+    "motivated": "partly",
+    "derivation": "steps_missing",
+    "notation": "defined",
+    "example": "no",
+    "self_contained": "partly",
+    "missing_prerequisites": [],
+    "gap": "The step from the multiclass likelihood to the cross entropy with one-hot Y is compressed and the relation to multiclass LDA is posed as a question but not answered.",
+    "stars": 3.5,
+    "raw": 0.583
+   }
+  ],
+  "assumed_prerequisites": [
+   "orthogonal projection geometry",
+   "dummy-input augmentation of w and x",
+   "ambiguous region handling",
+   "uncertainty and calibration concepts",
+   "maximum likelihood estimation",
+   "multivariate normal density",
+   "completing the square for Gaussian log-ratio",
+   "log-sum-exp algebra",
+   "log-determinant identities",
+   "i.i.d. likelihood factorization",
+   "gradient-based optimization",
+   "MAP estimation with Gaussian prior"
+  ],
+  "criteria": {
+   "defined": {
+    "fully_met": 21,
+    "applicable": 27
+   },
+   "motivated": {
+    "fully_met": 8,
+    "applicable": 27
+   },
+   "derivation": {
+    "fully_met": 1,
+    "applicable": 10
+   },
+   "notation": {
+    "fully_met": 18,
+    "applicable": 23
+   },
+   "example": {
+    "fully_met": 15,
+    "applicable": 27
+   },
+   "self_contained": {
+    "fully_met": 14,
+    "applicable": 27
+   }
+  },
+  "note": "Most criteria are met on most applicable concepts: notation is fully met on 18 of 23 and self_contained on 14 of 27. Derivation is the weakest criterion, fully met on only 1 of 10 applicable concepts, and motivated is fully met on 8 of 27, with gaps such as the derivations on pages 26-29, 30-31, and 38-39 and the examples on pages 11-12 and 40."
+ },
+ "text_signals": {
+  "incremental_build_pages": [],
+  "text_repeat_pages": [
+   8,
+   9,
+   12
+  ]
+ },
+ "page_ratings": [
+  {
+   "page": 1,
+   "category": "organizational",
+   "new_information": "none",
+   "note": "Title page with lecture name, lecturers, and term"
+  },
+  {
+   "page": 2,
+   "category": "organizational",
+   "new_information": "little",
+   "note": "Notation table and bias term footnote"
+  },
+  {
+   "page": 3,
+   "category": "structure",
+   "new_information": "none",
+   "note": "Section 1 divider"
+  },
+  {
+   "page": 4,
+   "category": "content",
+   "new_information": "much",
+   "note": ""
+  },
+  {
+   "page": 5,
+   "category": "content",
+   "new_information": "much",
+   "note": ""
+  },
+  {
+   "page": 6,
+   "category": "content",
+   "new_information": "much",
+   "note": ""
+  },
+  {
+   "page": 7,
+   "category": "content",
+   "new_information": "much",
+   "note": ""
+  },
+  {
+   "page": 8,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 9,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 10,
+   "category": "content",
+   "new_information": "much",
+   "note": ""
+  },
+  {
+   "page": 11,
+   "category": "content",
+   "new_information": "little",
+   "note": ""
+  },
+  {
+   "page": 12,
+   "category": "content",
+   "new_information": "little",
+   "note": ""
+  },
+  {
+   "page": 13,
+   "category": "content",
+   "new_information": "much",
+   "note": ""
+  },
+  {
+   "page": 14,
+   "category": "content",
+   "new_information": "much",
+   "note": ""
+  },
+  {
+   "page": 15,
+   "category": "content",
+   "new_information": "much",
+   "note": ""
+  },
+  {
+   "page": 16,
+   "category": "example",
+   "new_information": "much",
+   "note": ""
+  },
+  {
+   "page": 17,
+   "category": "example",
+   "new_information": "much",
+   "note": ""
+  },
+  {
+   "page": 18,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 19,
+   "category": "content",
+   "new_information": "much",
+   "note": ""
+  },
+  {
+   "page": 20,
+   "category": "structure",
+   "new_information": "none",
+   "note": "Section 2 divider"
+  },
+  {
+   "page": 21,
+   "category": "content",
+   "new_information": "much",
+   "note": ""
+  },
+  {
+   "page": 22,
+   "category": "content",
+   "new_information": "little",
+   "note": ""
+  },
+  {
+   "page": 23,
+   "category": "content",
+   "new_information": "much",
+   "note": ""
+  },
+  {
+   "page": 24,
+   "category": "content",
+   "new_information": "much",
+   "note": ""
+  },
+  {
+   "page": 25,
+   "category": "content",
+   "new_information": "much",
+   "note": ""
+  },
+  {
+   "page": 26,
+   "category": "content",
+   "new_information": "much",
+   "note": ""
+  },
+  {
+   "page": 27,
+   "category": "content",
+   "new_information": "much",
+   "note": ""
+  },
+  {
+   "page": 28,
+   "category": "content",
+   "new_information": "much",
+   "note": ""
+  },
+  {
+   "page": 29,
+   "category": "example",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 30,
+   "category": "content",
+   "new_information": "much",
+   "note": ""
+  },
+  {
+   "page": 31,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 32,
+   "category": "example",
+   "new_information": "little",
+   "note": ""
+  },
+  {
+   "page": 33,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 34,
+   "category": "structure",
+   "new_information": "none",
+   "note": "Section 3 divider"
+  },
+  {
+   "page": 35,
+   "category": "content",
+   "new_information": "much",
+   "note": ""
+  },
+  {
+   "page": 36,
+   "category": "content",
+   "new_information": "much",
+   "note": ""
+  },
+  {
+   "page": 37,
+   "category": "content",
+   "new_information": "little",
+   "note": ""
+  },
+  {
+   "page": 38,
+   "category": "content",
+   "new_information": "much",
+   "note": ""
+  },
+  {
+   "page": 39,
+   "category": "content",
+   "new_information": "much",
+   "note": ""
+  },
+  {
+   "page": 40,
+   "category": "content",
+   "new_information": "much",
+   "note": ""
+  },
+  {
+   "page": 41,
+   "category": "content",
+   "new_information": "much",
+   "note": ""
+  },
+  {
+   "page": 42,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 43,
+   "category": "content",
+   "new_information": "much",
+   "note": ""
+  },
+  {
+   "page": 44,
+   "category": "recap",
+   "new_information": "little",
+   "note": "Summarizes generative versus discriminative trade-offs"
+  },
+  {
+   "page": 45,
+   "category": "organizational",
+   "new_information": "none",
+   "note": "Reading list with main textbook reference"
+  }
+ ]
+}

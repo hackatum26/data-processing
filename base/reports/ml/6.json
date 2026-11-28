@@ -1,0 +1,903 @@
+{
+ "_id": "ml/6",
+ "course": "ml",
+ "lecture_no": "6",
+ "title": "optimization",
+ "label": "ML 6",
+ "pdf_path": "ml/lecture/6_optimization.pdf",
+ "model": "eu.anthropic.claude-haiku-5-5",
+ "prompt_version": "2026-11-29.1",
+ "fingerprint": "4a0b9302d11cc97b38b6eafbc7b7cc7a8f352e89",
+ "computed_at": "2026-11-28T14:14:52+00:00",
+ "informativity": {
+  "stars": 3.5,
+  "raw": 0.627,
+  "pages_total": 53,
+  "pages_counted": 50,
+  "pages_excluded_organizational": 3,
+  "pages_unrated": [],
+  "pages_by_category": {
+   "organizational": 3,
+   "structure": 0,
+   "content": 36,
+   "example": 10,
+   "recap": 4
+  },
+  "pages_without_new_information": [
+   {
+    "page": 8,
+    "category": "content",
+    "note": "Repeats slide 7 text; only figure build differs"
+   },
+   {
+    "page": 52,
+    "category": "recap",
+    "note": "Summary repeats the lecture's main points"
+   }
+  ],
+  "note": "Most counted pages add some or much new information (28 of 50 at some or much, 10 with much), but 8 pages add little or none. Pages 8 and 52 add nothing new, and examples 17, 30 and 50 add little, while 3 organizational pages were excluded."
+ },
+ "self_containedness": {
+  "stars": 4.0,
+  "raw": 0.768,
+  "concepts": [
+   {
+    "name": "General optimization task (argmin over domain X)",
+    "first_page": 3,
+    "last_page": 3,
+    "role": "supporting",
+    "defined": "yes",
+    "motivated": "yes",
+    "derivation": "not_applicable",
+    "notation": "defined",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "",
+    "stars": 5.0,
+    "raw": 1.0
+   },
+   {
+    "name": "Convex set",
+    "first_page": 5,
+    "last_page": 5,
+    "role": "supporting",
+    "defined": "yes",
+    "motivated": "partly",
+    "derivation": "not_applicable",
+    "notation": "defined",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "",
+    "stars": 4.5,
+    "raw": 0.9
+   },
+   {
+    "name": "Convex function",
+    "first_page": 6,
+    "last_page": 7,
+    "role": "core",
+    "defined": "yes",
+    "motivated": "yes",
+    "derivation": "steps_missing",
+    "notation": "defined",
+    "example": "yes",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "linear interpolation argument for proofs"
+    ],
+    "gap": "The proof that convex functions have no non-global local minima is only sketched as proof by contradiction with no steps shown.",
+    "stars": 4.5,
+    "raw": 0.833
+   },
+   {
+    "name": "First-order convexity condition",
+    "first_page": 9,
+    "last_page": 10,
+    "role": "core",
+    "defined": "yes",
+    "motivated": "yes",
+    "derivation": "result_only",
+    "notation": "defined",
+    "example": "no",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "directional derivative limit argument",
+     "Boyd proof of theorem"
+    ],
+    "gap": "The theorem f(y) ≥ f(x)+(y−x)^T∇f(x) is stated and its proof is only referenced to Boyd, not shown.",
+    "stars": 3.5,
+    "raw": 0.583
+   },
+   {
+    "name": "Second-order (Hessian PSD) convexity test",
+    "first_page": 11,
+    "last_page": 14,
+    "role": "supporting",
+    "defined": "partly",
+    "motivated": "partly",
+    "derivation": "result_only",
+    "notation": "partly",
+    "example": "yes",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "positive semidefinite matrices",
+     "Hessian matrix"
+    ],
+    "gap": "Positive semidefiniteness is named but not defined, and the convexity example is not worked out via the Hessian.",
+    "stars": 3.0,
+    "raw": 0.5
+   },
+   {
+    "name": "Convexity-preserving operations (construction rules)",
+    "first_page": 16,
+    "last_page": 16,
+    "role": "supporting",
+    "defined": "yes",
+    "motivated": "partly",
+    "derivation": "result_only",
+    "notation": "defined",
+    "example": "yes",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "concave function definition"
+    ],
+    "gap": "Rules are listed without proofs, and the example is only asserted to be convex rather than derived.",
+    "stars": 3.5,
+    "raw": 0.667
+   },
+   {
+    "name": "Convexity of sets via intersection rule",
+    "first_page": 17,
+    "last_page": 17,
+    "role": "supporting",
+    "defined": "yes",
+    "motivated": "partly",
+    "derivation": "result_only",
+    "notation": "defined",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "",
+    "stars": 4.0,
+    "raw": 0.75
+   },
+   {
+    "name": "Closed-form solution via zero gradient (easy convex problem)",
+    "first_page": 18,
+    "last_page": 18,
+    "role": "supporting",
+    "defined": "partly",
+    "motivated": "yes",
+    "derivation": "result_only",
+    "notation": "defined",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "Only one example is given and no worked solution of f'(θ)=0 is shown.",
+    "stars": 4.0,
+    "raw": 0.75
+   },
+   {
+    "name": "Interval bisection for 1D problems",
+    "first_page": 20,
+    "last_page": 21,
+    "role": "supporting",
+    "defined": "yes",
+    "motivated": "yes",
+    "derivation": "steps_missing",
+    "notation": "defined",
+    "example": "yes",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "monotonicity of derivative for convex functions"
+    ],
+    "gap": "The stopping criterion and the extension to nondifferentiable functions are stated without explanation of why they work.",
+    "stars": 4.5,
+    "raw": 0.833
+   },
+   {
+    "name": "Gradient descent with line search",
+    "first_page": 23,
+    "last_page": 23,
+    "role": "core",
+    "defined": "yes",
+    "motivated": "yes",
+    "derivation": "steps_missing",
+    "notation": "defined",
+    "example": "yes",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "one-dimensional line search methods"
+    ],
+    "gap": "The line search step arg min over t is stated without describing how t* is computed in practice.",
+    "stars": 4.5,
+    "raw": 0.833
+   },
+   {
+    "name": "Linear convergence of gradient descent",
+    "first_page": 24,
+    "last_page": 24,
+    "role": "supporting",
+    "defined": "partly",
+    "motivated": "partly",
+    "derivation": "result_only",
+    "notation": "partly",
+    "example": "no",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "strong convexity definition"
+    ],
+    "gap": "Strong convexity is only described as replacing ≥ with >, and the rate constant c and the residual ρ notation are used inconsistently; no proof is given.",
+    "stars": 2.5,
+    "raw": 0.333
+   },
+   {
+    "name": "Distributed gradient computation via sum decomposition",
+    "first_page": 25,
+    "last_page": 26,
+    "role": "supporting",
+    "defined": "yes",
+    "motivated": "yes",
+    "derivation": "not_applicable",
+    "notation": "defined",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "",
+    "stars": 5.0,
+    "raw": 1.0
+   },
+   {
+    "name": "Gradient descent with fixed learning rate",
+    "first_page": 28,
+    "last_page": 29,
+    "role": "core",
+    "defined": "yes",
+    "motivated": "yes",
+    "derivation": "not_applicable",
+    "notation": "defined",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "",
+    "stars": 5.0,
+    "raw": 1.0
+   },
+   {
+    "name": "Learning rate schedule",
+    "first_page": 31,
+    "last_page": 31,
+    "role": "supporting",
+    "defined": "yes",
+    "motivated": "yes",
+    "derivation": "result_only",
+    "notation": "defined",
+    "example": "yes",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "convergence of infinite series"
+    ],
+    "gap": "The conditions for convergence to a minimum are stated without proof or explanation of why a summable series stalls.",
+    "stars": 4.0,
+    "raw": 0.75
+   },
+   {
+    "name": "Momentum",
+    "first_page": 32,
+    "last_page": 32,
+    "role": "supporting",
+    "defined": "yes",
+    "motivated": "yes",
+    "derivation": "not_applicable",
+    "notation": "defined",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "",
+    "stars": 5.0,
+    "raw": 1.0
+   },
+   {
+    "name": "AdaGrad",
+    "first_page": 32,
+    "last_page": 32,
+    "role": "supporting",
+    "defined": "partly",
+    "motivated": "yes",
+    "derivation": "result_only",
+    "notation": "partly",
+    "example": "yes",
+    "self_contained": "partly",
+    "missing_prerequisites": [],
+    "gap": "No update equation is given, so the per-parameter learning rate mechanism cannot be reproduced from the slides.",
+    "stars": 3.5,
+    "raw": 0.583
+   },
+   {
+    "name": "Adam",
+    "first_page": 33,
+    "last_page": 33,
+    "role": "core",
+    "defined": "yes",
+    "motivated": "partly",
+    "derivation": "complete",
+    "notation": "defined",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "",
+    "stars": 4.5,
+    "raw": 0.917
+   },
+   {
+    "name": "Newton method",
+    "first_page": 36,
+    "last_page": 37,
+    "role": "supporting",
+    "defined": "yes",
+    "motivated": "partly",
+    "derivation": "steps_missing",
+    "notation": "defined",
+    "example": "no",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "Taylor expansion",
+     "Hessian inverse"
+    ],
+    "gap": "The step from the Taylor approximation to the update rule via minimizing the quadratic is not shown.",
+    "stars": 3.5,
+    "raw": 0.583
+   },
+   {
+    "name": "Stochastic gradient descent (mini-batch)",
+    "first_page": 40,
+    "last_page": 42,
+    "role": "core",
+    "defined": "yes",
+    "motivated": "yes",
+    "derivation": "steps_missing",
+    "notation": "defined",
+    "example": "yes",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "unbiased estimator",
+     "empirical risk minimization"
+    ],
+    "gap": "The scaling factor n/|S| and the claim of unbiasedness are stated without derivation.",
+    "stars": 4.5,
+    "raw": 0.833
+   },
+   {
+    "name": "Perceptron as SGD example",
+    "first_page": 43,
+    "last_page": 45,
+    "role": "supporting",
+    "defined": "yes",
+    "motivated": "yes",
+    "derivation": "steps_missing",
+    "notation": "defined",
+    "example": "yes",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "hinge-type loss gradient derivation"
+    ],
+    "gap": "The update rule is given directly without showing its derivation from the loss gradient.",
+    "stars": 4.5,
+    "raw": 0.833
+   },
+   {
+    "name": "Convergence of SGD in expectation",
+    "first_page": 46,
+    "last_page": 46,
+    "role": "supporting",
+    "defined": "partly",
+    "motivated": "partly",
+    "derivation": "result_only",
+    "notation": "partly",
+    "example": "no",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "almost sure convergence",
+     "residual error definition"
+    ],
+    "gap": "The E[ρ] ~ t^{-1} rate is asserted without the residual definition or any proof.",
+    "stars": 2.5,
+    "raw": 0.333
+   },
+   {
+    "name": "Parameter server architecture",
+    "first_page": 50,
+    "last_page": 50,
+    "role": "supporting",
+    "defined": "partly",
+    "motivated": "yes",
+    "derivation": "not_applicable",
+    "notation": "partly",
+    "example": "yes",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "distributed systems basics"
+    ],
+    "gap": "The push/pull protocol between workers and parameter servers is only shown in a figure and not described in detail.",
+    "stars": 4.0,
+    "raw": 0.7
+   }
+  ],
+  "weakest": [
+   {
+    "name": "Linear convergence of gradient descent",
+    "first_page": 24,
+    "last_page": 24,
+    "role": "supporting",
+    "defined": "partly",
+    "motivated": "partly",
+    "derivation": "result_only",
+    "notation": "partly",
+    "example": "no",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "strong convexity definition"
+    ],
+    "gap": "Strong convexity is only described as replacing ≥ with >, and the rate constant c and the residual ρ notation are used inconsistently; no proof is given.",
+    "stars": 2.5,
+    "raw": 0.333
+   },
+   {
+    "name": "Convergence of SGD in expectation",
+    "first_page": 46,
+    "last_page": 46,
+    "role": "supporting",
+    "defined": "partly",
+    "motivated": "partly",
+    "derivation": "result_only",
+    "notation": "partly",
+    "example": "no",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "almost sure convergence",
+     "residual error definition"
+    ],
+    "gap": "The E[ρ] ~ t^{-1} rate is asserted without the residual definition or any proof.",
+    "stars": 2.5,
+    "raw": 0.333
+   },
+   {
+    "name": "Second-order (Hessian PSD) convexity test",
+    "first_page": 11,
+    "last_page": 14,
+    "role": "supporting",
+    "defined": "partly",
+    "motivated": "partly",
+    "derivation": "result_only",
+    "notation": "partly",
+    "example": "yes",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "positive semidefinite matrices",
+     "Hessian matrix"
+    ],
+    "gap": "Positive semidefiniteness is named but not defined, and the convexity example is not worked out via the Hessian.",
+    "stars": 3.0,
+    "raw": 0.5
+   },
+   {
+    "name": "First-order convexity condition",
+    "first_page": 9,
+    "last_page": 10,
+    "role": "core",
+    "defined": "yes",
+    "motivated": "yes",
+    "derivation": "result_only",
+    "notation": "defined",
+    "example": "no",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "directional derivative limit argument",
+     "Boyd proof of theorem"
+    ],
+    "gap": "The theorem f(y) ≥ f(x)+(y−x)^T∇f(x) is stated and its proof is only referenced to Boyd, not shown.",
+    "stars": 3.5,
+    "raw": 0.583
+   },
+   {
+    "name": "AdaGrad",
+    "first_page": 32,
+    "last_page": 32,
+    "role": "supporting",
+    "defined": "partly",
+    "motivated": "yes",
+    "derivation": "result_only",
+    "notation": "partly",
+    "example": "yes",
+    "self_contained": "partly",
+    "missing_prerequisites": [],
+    "gap": "No update equation is given, so the per-parameter learning rate mechanism cannot be reproduced from the slides.",
+    "stars": 3.5,
+    "raw": 0.583
+   }
+  ],
+  "assumed_prerequisites": [
+   "linear interpolation argument for proofs",
+   "directional derivative limit argument",
+   "Boyd proof of theorem",
+   "positive semidefinite matrices",
+   "Hessian matrix",
+   "concave function definition",
+   "monotonicity of derivative for convex functions",
+   "one-dimensional line search methods",
+   "strong convexity definition",
+   "convergence of infinite series",
+   "Taylor expansion",
+   "Hessian inverse",
+   "unbiased estimator",
+   "empirical risk minimization",
+   "hinge-type loss gradient derivation",
+   "almost sure convergence",
+   "residual error definition",
+   "distributed systems basics"
+  ],
+  "criteria": {
+   "defined": {
+    "fully_met": 16,
+    "applicable": 22
+   },
+   "motivated": {
+    "fully_met": 14,
+    "applicable": 22
+   },
+   "derivation": {
+    "fully_met": 1,
+    "applicable": 16
+   },
+   "notation": {
+    "fully_met": 17,
+    "applicable": 22
+   },
+   "example": {
+    "fully_met": 18,
+    "applicable": 22
+   },
+   "self_contained": {
+    "fully_met": 8,
+    "applicable": 22
+   }
+  },
+  "note": "Most criteria are met: 16 of 22 concepts are fully defined and 18 of 22 have examples. Derivations are the weak spot, with only 1 of 16 fully met, mainly result-only statements such as the first-order convexity condition on pages 9-10 and linear convergence on page 24."
+ },
+ "text_signals": {
+  "incremental_build_pages": [
+   43
+  ],
+  "text_repeat_pages": [
+   8,
+   12,
+   13,
+   14,
+   21,
+   22,
+   37
+  ]
+ },
+ "page_ratings": [
+  {
+   "page": 1,
+   "category": "organizational",
+   "new_information": "none",
+   "note": "Title page with lecture name and lecturer"
+  },
+  {
+   "page": 2,
+   "category": "recap",
+   "new_information": "little",
+   "note": "Motivates optimization by listing ML examples seen before"
+  },
+  {
+   "page": 3,
+   "category": "content",
+   "new_information": "much",
+   "note": ""
+  },
+  {
+   "page": 4,
+   "category": "example",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 5,
+   "category": "content",
+   "new_information": "much",
+   "note": ""
+  },
+  {
+   "page": 6,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 7,
+   "category": "content",
+   "new_information": "much",
+   "note": ""
+  },
+  {
+   "page": 8,
+   "category": "content",
+   "new_information": "none",
+   "note": "Repeats slide 7 text; only figure build differs"
+  },
+  {
+   "page": 9,
+   "category": "content",
+   "new_information": "much",
+   "note": ""
+  },
+  {
+   "page": 10,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 11,
+   "category": "content",
+   "new_information": "little",
+   "note": ""
+  },
+  {
+   "page": 12,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 13,
+   "category": "content",
+   "new_information": "little",
+   "note": ""
+  },
+  {
+   "page": 14,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 15,
+   "category": "content",
+   "new_information": "little",
+   "note": ""
+  },
+  {
+   "page": 16,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 17,
+   "category": "example",
+   "new_information": "little",
+   "note": ""
+  },
+  {
+   "page": 18,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 19,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 20,
+   "category": "content",
+   "new_information": "much",
+   "note": ""
+  },
+  {
+   "page": 21,
+   "category": "content",
+   "new_information": "little",
+   "note": ""
+  },
+  {
+   "page": 22,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 23,
+   "category": "content",
+   "new_information": "much",
+   "note": ""
+  },
+  {
+   "page": 24,
+   "category": "content",
+   "new_information": "much",
+   "note": ""
+  },
+  {
+   "page": 25,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 26,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 27,
+   "category": "content",
+   "new_information": "little",
+   "note": ""
+  },
+  {
+   "page": 28,
+   "category": "content",
+   "new_information": "much",
+   "note": ""
+  },
+  {
+   "page": 29,
+   "category": "example",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 30,
+   "category": "example",
+   "new_information": "little",
+   "note": ""
+  },
+  {
+   "page": 31,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 32,
+   "category": "content",
+   "new_information": "much",
+   "note": ""
+  },
+  {
+   "page": 33,
+   "category": "content",
+   "new_information": "much",
+   "note": ""
+  },
+  {
+   "page": 34,
+   "category": "example",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 35,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 36,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 37,
+   "category": "example",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 38,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 39,
+   "category": "content",
+   "new_information": "little",
+   "note": ""
+  },
+  {
+   "page": 40,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 41,
+   "category": "example",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 42,
+   "category": "example",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 43,
+   "category": "recap",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 44,
+   "category": "recap",
+   "new_information": "little",
+   "note": "Summarizes the lecture's main topics"
+  },
+  {
+   "page": 45,
+   "category": "organizational",
+   "new_information": "little",
+   "note": "Reading list with Boyd and Ruder references"
+  },
+  {
+   "page": 46,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 47,
+   "category": "content",
+   "new_information": "little",
+   "note": ""
+  },
+  {
+   "page": 48,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 49,
+   "category": "example",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 50,
+   "category": "example",
+   "new_information": "little",
+   "note": ""
+  },
+  {
+   "page": 51,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 52,
+   "category": "recap",
+   "new_information": "none",
+   "note": "Summary repeats the lecture's main points"
+  },
+  {
+   "page": 53,
+   "category": "organizational",
+   "new_information": "none",
+   "note": "Reading material list only"
+  }
+ ]
+}

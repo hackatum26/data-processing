@@ -1,8 +1,7 @@
-# The wiki's base material: which files under mock-data/ `python -m pipeline base` uploads into the queue bucket
-# (queue/{course id}/{lecture|exercise|reading}/…). The worker builds the base wiki from them; these course ids are the
-# wiki's courses. Afterwards new material is added on top, one item at a time, to an existing course id
-# (`python -m pipeline demo …` or any S3 upload). Course titles, lecture sections and the concept graph all come
-# from the uploaded files.
+# Where the PDFs of the base wiki are in mock-data/. The base wiki itself (courses, summaries, concept graph, pages,
+# reports) is a curated snapshot in base/ and is loaded with `python -m pipeline base load`; this file only maps
+# its raw-bucket keys (queue layout {course id}/{lecture|exercise|reading}/…) to the local PDFs, which are not in
+# the repo. Everything new is added on top, one lecture at a time (`python -m pipeline upload …`).
 #
 #   folder    course folder under mock-data/
 #   lecture   lecture slides            (globs relative to the folder)

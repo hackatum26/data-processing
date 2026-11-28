@@ -1,0 +1,635 @@
+{
+ "_id": "dbs/5",
+ "course": "dbs",
+ "lecture_no": "5",
+ "title": "dbs1 05",
+ "label": "DBS 5",
+ "pdf_path": "dbs/lecture/dbs1_05.pdf",
+ "model": "eu.anthropic.claude-haiku-5-5",
+ "prompt_version": "2026-11-29.1",
+ "fingerprint": "6cc9d254b57196fcd7e108ab463a9619b8713f26",
+ "computed_at": "2026-11-28T14:26:51+00:00",
+ "informativity": {
+  "stars": 4.0,
+  "raw": 0.781,
+  "pages_total": 33,
+  "pages_counted": 32,
+  "pages_excluded_organizational": 1,
+  "pages_unrated": [],
+  "pages_by_category": {
+   "organizational": 1,
+   "structure": 0,
+   "content": 16,
+   "example": 15,
+   "recap": 1
+  },
+  "pages_without_new_information": [],
+  "note": "Of 32 counted pages, 15 add much new information and 13 add some, with only 4 adding little (pages 3, 10, 15, 24). Example pages carry much of the new material, for instance pages 7, 14, 19, 25 and 26."
+ },
+ "self_containedness": {
+  "stars": 4.5,
+  "raw": 0.822,
+  "concepts": [
+   {
+    "name": "Sortieren mit ORDER BY",
+    "first_page": 2,
+    "last_page": 3,
+    "role": "supporting",
+    "defined": "yes",
+    "motivated": "partly",
+    "derivation": "not_applicable",
+    "notation": "defined",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "",
+    "stars": 4.5,
+    "raw": 0.9
+   },
+   {
+    "name": "Aggregatfunktionen (count, sum, avg, max, min)",
+    "first_page": 4,
+    "last_page": 6,
+    "role": "core",
+    "defined": "yes",
+    "motivated": "yes",
+    "derivation": "not_applicable",
+    "notation": "defined",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "",
+    "stars": 5.0,
+    "raw": 1.0
+   },
+   {
+    "name": "Gruppierung mit GROUP BY",
+    "first_page": 7,
+    "last_page": 12,
+    "role": "core",
+    "defined": "yes",
+    "motivated": "yes",
+    "derivation": "not_applicable",
+    "notation": "defined",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "",
+    "stars": 5.0,
+    "raw": 1.0
+   },
+   {
+    "name": "Having-Klausel",
+    "first_page": 13,
+    "last_page": 15,
+    "role": "core",
+    "defined": "yes",
+    "motivated": "yes",
+    "derivation": "complete",
+    "notation": "defined",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [
+     "nested relation concept"
+    ],
+    "gap": "",
+    "stars": 5.0,
+    "raw": 1.0
+   },
+   {
+    "name": "Drei-Ebenen-Architektur und Datenunabhängigkeit",
+    "first_page": 16,
+    "last_page": 17,
+    "role": "supporting",
+    "defined": "partly",
+    "motivated": "yes",
+    "derivation": "not_applicable",
+    "notation": "defined",
+    "example": "yes",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "ANSI/SPARC architecture background"
+    ],
+    "gap": "Physical and logical data independence are named in the figure but not explained in text beyond labels.",
+    "stars": 4.0,
+    "raw": 0.8
+   },
+   {
+    "name": "Sicht (View)",
+    "first_page": 18,
+    "last_page": 19,
+    "role": "core",
+    "defined": "yes",
+    "motivated": "yes",
+    "derivation": "not_applicable",
+    "notation": "defined",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "",
+    "stars": 5.0,
+    "raw": 1.0
+   },
+   {
+    "name": "View-Anfrage-Ersetzung (Query Modification)",
+    "first_page": 20,
+    "last_page": 20,
+    "role": "supporting",
+    "defined": "yes",
+    "motivated": "partly",
+    "derivation": "complete",
+    "notation": "defined",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "",
+    "stars": 4.5,
+    "raw": 0.917
+   },
+   {
+    "name": "Erlaubte Konstrukte in Views",
+    "first_page": 22,
+    "last_page": 22,
+    "role": "supporting",
+    "defined": "yes",
+    "motivated": "no",
+    "derivation": "not_applicable",
+    "notation": "not_applicable",
+    "example": "no",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "",
+    "stars": 3.0,
+    "raw": 0.5
+   },
+   {
+    "name": "Updatable Views und Effekt-Konformität",
+    "first_page": 23,
+    "last_page": 24,
+    "role": "core",
+    "defined": "partly",
+    "motivated": "yes",
+    "derivation": "not_applicable",
+    "notation": "partly",
+    "example": "no",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "relational update semantics"
+    ],
+    "gap": "The formal criterion for effect conformity and what makes a view updatable is only described informally.",
+    "stars": 3.0,
+    "raw": 0.5
+   },
+   {
+    "name": "Projektionssichten und Update-Problematik",
+    "first_page": 25,
+    "last_page": 26,
+    "role": "core",
+    "defined": "partly",
+    "motivated": "yes",
+    "derivation": "steps_missing",
+    "notation": "partly",
+    "example": "yes",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "default values in table definitions"
+    ],
+    "gap": "Why distinct and arithmetic block updates is argued briefly; the reverse mapping is not formalized.",
+    "stars": 3.5,
+    "raw": 0.667
+   },
+   {
+    "name": "Selektionssichten und Tupel-Migration",
+    "first_page": 27,
+    "last_page": 28,
+    "role": "core",
+    "defined": "yes",
+    "motivated": "yes",
+    "derivation": "not_applicable",
+    "notation": "defined",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "",
+    "stars": 5.0,
+    "raw": 1.0
+   },
+   {
+    "name": "WITH CHECK OPTION",
+    "first_page": 28,
+    "last_page": 28,
+    "role": "supporting",
+    "defined": "partly",
+    "motivated": "yes",
+    "derivation": "not_applicable",
+    "notation": "defined",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "The exact error behavior beyond the stated example is not shown.",
+    "stars": 4.5,
+    "raw": 0.9
+   },
+   {
+    "name": "Join-Views und fehlende Updatability",
+    "first_page": 29,
+    "last_page": 29,
+    "role": "supporting",
+    "defined": "partly",
+    "motivated": "yes",
+    "derivation": "steps_missing",
+    "notation": "partly",
+    "example": "yes",
+    "self_contained": "partly",
+    "missing_prerequisites": [],
+    "gap": "Several candidate translations are listed without stating which one SQL would choose or why none is unique.",
+    "stars": 3.5,
+    "raw": 0.667
+   },
+   {
+    "name": "Materialisierte Views",
+    "first_page": 31,
+    "last_page": 31,
+    "role": "supporting",
+    "defined": "yes",
+    "motivated": "partly",
+    "derivation": "not_applicable",
+    "notation": "partly",
+    "example": "no",
+    "self_contained": "yes",
+    "missing_prerequisites": [
+     "snapshots and triggers"
+    ],
+    "gap": "Snapshots and triggers are named as vendor mechanisms without explanation.",
+    "stars": 3.5,
+    "raw": 0.6
+   },
+   {
+    "name": "Rechtevergabe (GRANT)",
+    "first_page": 32,
+    "last_page": 33,
+    "role": "supporting",
+    "defined": "yes",
+    "motivated": "partly",
+    "derivation": "not_applicable",
+    "notation": "defined",
+    "example": "no",
+    "self_contained": "yes",
+    "missing_prerequisites": [
+     "database user and password concepts"
+    ],
+    "gap": "No example of a GRANT statement is given.",
+    "stars": 4.0,
+    "raw": 0.7
+   },
+   {
+    "name": "Rücknahme von Rechten (REVOKE)",
+    "first_page": 33,
+    "last_page": 33,
+    "role": "supporting",
+    "defined": "yes",
+    "motivated": "partly",
+    "derivation": "not_applicable",
+    "notation": "defined",
+    "example": "no",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "grant option semantics"
+    ],
+    "gap": "No example illustrates restrict versus cascade behavior.",
+    "stars": 3.5,
+    "raw": 0.6
+   }
+  ],
+  "weakest": [
+   {
+    "name": "Updatable Views und Effekt-Konformität",
+    "first_page": 23,
+    "last_page": 24,
+    "role": "core",
+    "defined": "partly",
+    "motivated": "yes",
+    "derivation": "not_applicable",
+    "notation": "partly",
+    "example": "no",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "relational update semantics"
+    ],
+    "gap": "The formal criterion for effect conformity and what makes a view updatable is only described informally.",
+    "stars": 3.0,
+    "raw": 0.5
+   },
+   {
+    "name": "Materialisierte Views",
+    "first_page": 31,
+    "last_page": 31,
+    "role": "supporting",
+    "defined": "yes",
+    "motivated": "partly",
+    "derivation": "not_applicable",
+    "notation": "partly",
+    "example": "no",
+    "self_contained": "yes",
+    "missing_prerequisites": [
+     "snapshots and triggers"
+    ],
+    "gap": "Snapshots and triggers are named as vendor mechanisms without explanation.",
+    "stars": 3.5,
+    "raw": 0.6
+   },
+   {
+    "name": "Rücknahme von Rechten (REVOKE)",
+    "first_page": 33,
+    "last_page": 33,
+    "role": "supporting",
+    "defined": "yes",
+    "motivated": "partly",
+    "derivation": "not_applicable",
+    "notation": "defined",
+    "example": "no",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "grant option semantics"
+    ],
+    "gap": "No example illustrates restrict versus cascade behavior.",
+    "stars": 3.5,
+    "raw": 0.6
+   },
+   {
+    "name": "Projektionssichten und Update-Problematik",
+    "first_page": 25,
+    "last_page": 26,
+    "role": "core",
+    "defined": "partly",
+    "motivated": "yes",
+    "derivation": "steps_missing",
+    "notation": "partly",
+    "example": "yes",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "default values in table definitions"
+    ],
+    "gap": "Why distinct and arithmetic block updates is argued briefly; the reverse mapping is not formalized.",
+    "stars": 3.5,
+    "raw": 0.667
+   },
+   {
+    "name": "Join-Views und fehlende Updatability",
+    "first_page": 29,
+    "last_page": 29,
+    "role": "supporting",
+    "defined": "partly",
+    "motivated": "yes",
+    "derivation": "steps_missing",
+    "notation": "partly",
+    "example": "yes",
+    "self_contained": "partly",
+    "missing_prerequisites": [],
+    "gap": "Several candidate translations are listed without stating which one SQL would choose or why none is unique.",
+    "stars": 3.5,
+    "raw": 0.667
+   }
+  ],
+  "assumed_prerequisites": [
+   "nested relation concept",
+   "ANSI/SPARC architecture background",
+   "relational update semantics",
+   "default values in table definitions",
+   "snapshots and triggers",
+   "database user and password concepts",
+   "grant option semantics"
+  ],
+  "criteria": {
+   "defined": {
+    "fully_met": 11,
+    "applicable": 16
+   },
+   "motivated": {
+    "fully_met": 10,
+    "applicable": 16
+   },
+   "derivation": {
+    "fully_met": 2,
+    "applicable": 4
+   },
+   "notation": {
+    "fully_met": 11,
+    "applicable": 15
+   },
+   "example": {
+    "fully_met": 11,
+    "applicable": 16
+   },
+   "self_contained": {
+    "fully_met": 11,
+    "applicable": 16
+   }
+  },
+  "note": "Derivation is the weakest criterion, with only 2 of 4 applicable pages fully met, and steps are missing on pages 25 and 29. Gaps in the explanations appear on pages 16, 23, 31 and elsewhere, while motivation is fully met on 10 of 16 applicable pages."
+ },
+ "text_signals": {
+  "incremental_build_pages": [],
+  "text_repeat_pages": []
+ },
+ "page_ratings": [
+  {
+   "page": 1,
+   "category": "organizational",
+   "new_information": "none",
+   "note": "Title page with course, semester, lecturer, and copyright."
+  },
+  {
+   "page": 2,
+   "category": "content",
+   "new_information": "much",
+   "note": ""
+  },
+  {
+   "page": 3,
+   "category": "example",
+   "new_information": "little",
+   "note": ""
+  },
+  {
+   "page": 4,
+   "category": "content",
+   "new_information": "much",
+   "note": ""
+  },
+  {
+   "page": 5,
+   "category": "example",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 6,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 7,
+   "category": "example",
+   "new_information": "much",
+   "note": ""
+  },
+  {
+   "page": 8,
+   "category": "example",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 9,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 10,
+   "category": "example",
+   "new_information": "little",
+   "note": ""
+  },
+  {
+   "page": 11,
+   "category": "example",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 12,
+   "category": "example",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 13,
+   "category": "content",
+   "new_information": "much",
+   "note": ""
+  },
+  {
+   "page": 14,
+   "category": "example",
+   "new_information": "much",
+   "note": ""
+  },
+  {
+   "page": 15,
+   "category": "example",
+   "new_information": "little",
+   "note": ""
+  },
+  {
+   "page": 16,
+   "category": "content",
+   "new_information": "much",
+   "note": ""
+  },
+  {
+   "page": 17,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 18,
+   "category": "content",
+   "new_information": "much",
+   "note": ""
+  },
+  {
+   "page": 19,
+   "category": "example",
+   "new_information": "much",
+   "note": ""
+  },
+  {
+   "page": 20,
+   "category": "example",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 21,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 22,
+   "category": "recap",
+   "new_information": "some",
+   "note": "Lists constructs allowed in views; summarizes view rules."
+  },
+  {
+   "page": 23,
+   "category": "content",
+   "new_information": "much",
+   "note": ""
+  },
+  {
+   "page": 24,
+   "category": "content",
+   "new_information": "little",
+   "note": ""
+  },
+  {
+   "page": 25,
+   "category": "example",
+   "new_information": "much",
+   "note": ""
+  },
+  {
+   "page": 26,
+   "category": "example",
+   "new_information": "much",
+   "note": ""
+  },
+  {
+   "page": 27,
+   "category": "example",
+   "new_information": "much",
+   "note": ""
+  },
+  {
+   "page": 28,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 29,
+   "category": "example",
+   "new_information": "much",
+   "note": ""
+  },
+  {
+   "page": 30,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 31,
+   "category": "content",
+   "new_information": "much",
+   "note": ""
+  },
+  {
+   "page": 32,
+   "category": "content",
+   "new_information": "much",
+   "note": ""
+  },
+  {
+   "page": 33,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  }
+ ]
+}

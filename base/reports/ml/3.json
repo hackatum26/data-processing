@@ -1,0 +1,1012 @@
+{
+ "_id": "ml/3",
+ "course": "ml",
+ "lecture_no": "3",
+ "title": "probabilistic inference",
+ "label": "ML 3",
+ "pdf_path": "ml/lecture/3_probabilistic_inference.pdf",
+ "model": "eu.anthropic.claude-haiku-5-5",
+ "prompt_version": "2026-11-29.1",
+ "fingerprint": "f83e5c8502d244e054674690a9ea5c209322c660",
+ "computed_at": "2026-11-28T14:14:08+00:00",
+ "informativity": {
+  "stars": 3.0,
+  "raw": 0.485,
+  "pages_total": 68,
+  "pages_counted": 66,
+  "pages_excluded_organizational": 2,
+  "pages_unrated": [],
+  "pages_by_category": {
+   "organizational": 2,
+   "structure": 4,
+   "content": 47,
+   "example": 10,
+   "recap": 5
+  },
+  "pages_without_new_information": [
+   {
+    "page": 8,
+    "category": "structure",
+    "note": "Section 1 divider"
+   },
+   {
+    "page": 21,
+    "category": "structure",
+    "note": "Section 2 divider"
+   },
+   {
+    "page": 32,
+    "category": "structure",
+    "note": "Section 3 divider"
+   },
+   {
+    "page": 44,
+    "category": "content",
+    "note": ""
+   },
+   {
+    "page": 45,
+    "category": "content",
+    "note": ""
+   },
+   {
+    "page": 46,
+    "category": "content",
+    "note": ""
+   },
+   {
+    "page": 48,
+    "category": "content",
+    "note": ""
+   },
+   {
+    "page": 52,
+    "category": "recap",
+    "note": "Recap of three estimation approaches"
+   },
+   {
+    "page": 57,
+    "category": "structure",
+    "note": "Section 5 divider"
+   },
+   {
+    "page": 67,
+    "category": "recap",
+    "note": "Summary of lecture concepts"
+   }
+  ],
+  "note": "Of 66 counted pages, 6 content pages add much new information and 23 add little, while content pages 44, 45, 46 and 48 add none. The four section dividers (8, 21, 32, 57) and recap pages 52 and 67 add nothing new, which lowers the average."
+ },
+ "self_containedness": {
+  "stars": 4.5,
+  "raw": 0.816,
+  "concepts": [
+   {
+    "name": "Maximum likelihood estimation (MLE)",
+    "first_page": 5,
+    "last_page": 19,
+    "role": "core",
+    "defined": "yes",
+    "motivated": "yes",
+    "derivation": "steps_missing",
+    "notation": "defined",
+    "example": "yes",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "log-likelihood trick",
+     "critical points and second derivative test"
+    ],
+    "gap": "The closed form theta_MLE = |T|/(|T|+|H|) is stated with derivation deferred to an exercise sheet, so the algebra is not shown on the slides.",
+    "stars": 4.5,
+    "raw": 0.833
+   },
+   {
+    "name": "i.i.d. assumption for coin flips",
+    "first_page": 6,
+    "last_page": 12,
+    "role": "core",
+    "defined": "yes",
+    "motivated": "yes",
+    "derivation": "complete",
+    "notation": "defined",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [
+     "independence of random variables"
+    ],
+    "gap": "",
+    "stars": 5.0,
+    "raw": 1.0
+   },
+   {
+    "name": "Likelihood function p(D | theta)",
+    "first_page": 9,
+    "last_page": 14,
+    "role": "core",
+    "defined": "yes",
+    "motivated": "yes",
+    "derivation": "complete",
+    "notation": "defined",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "",
+    "stars": 5.0,
+    "raw": 1.0
+   },
+   {
+    "name": "Bernoulli distribution for coin flips",
+    "first_page": 3,
+    "last_page": 7,
+    "role": "supporting",
+    "defined": "partly",
+    "motivated": "partly",
+    "derivation": "not_applicable",
+    "notation": "partly",
+    "example": "yes",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "Bernoulli distribution definition"
+    ],
+    "gap": "Ber is used as notation with no explicit formula for its pmf on the slides, only the shorthand Fi ~ Ber(theta).",
+    "stars": 3.5,
+    "raw": 0.6
+   },
+   {
+    "name": "Prior distribution p(theta)",
+    "first_page": 22,
+    "last_page": 23,
+    "role": "core",
+    "defined": "yes",
+    "motivated": "yes",
+    "derivation": "not_applicable",
+    "notation": "defined",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "",
+    "stars": 5.0,
+    "raw": 1.0
+   },
+   {
+    "name": "Bayes formula and posterior",
+    "first_page": 25,
+    "last_page": 27,
+    "role": "core",
+    "defined": "yes",
+    "motivated": "yes",
+    "derivation": "complete",
+    "notation": "defined",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "",
+    "stars": 5.0,
+    "raw": 1.0
+   },
+   {
+    "name": "Evidence (normalizing constant) p(D)",
+    "first_page": 25,
+    "last_page": 26,
+    "role": "supporting",
+    "defined": "yes",
+    "motivated": "partly",
+    "derivation": "result_only",
+    "notation": "defined",
+    "example": "no",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "sum rule of probability and integration"
+    ],
+    "gap": "The slides give the integral form of p(D) but never evaluate it for the coin model, leaving the normalizer unexplained until the Beta trick.",
+    "stars": 3.0,
+    "raw": 0.5
+   },
+   {
+    "name": "Beta distribution",
+    "first_page": 36,
+    "last_page": 37,
+    "role": "core",
+    "defined": "yes",
+    "motivated": "partly",
+    "derivation": "not_applicable",
+    "notation": "defined",
+    "example": "yes",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "gamma function properties"
+    ],
+    "gap": "The slides say the choice will become clear later but give no direct reason for Beta beyond later conjugacy, and the Gamma function is only defined for integers.",
+    "stars": 4.0,
+    "raw": 0.8
+   },
+   {
+    "name": "Maximum a posteriori (MAP) estimation",
+    "first_page": 21,
+    "last_page": 26,
+    "role": "core",
+    "defined": "yes",
+    "motivated": "yes",
+    "derivation": "complete",
+    "notation": "defined",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "",
+    "stars": 5.0,
+    "raw": 1.0
+   },
+   {
+    "name": "Posterior distribution estimation via normalization trick",
+    "first_page": 29,
+    "last_page": 30,
+    "role": "core",
+    "defined": "yes",
+    "motivated": "yes",
+    "derivation": "steps_missing",
+    "notation": "defined",
+    "example": "yes",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "Beta normalizing constant"
+    ],
+    "gap": "The step that the normalizing constant equals Gamma(|T|+a+|H|+b)/(Gamma(|T|+a)Gamma(|H|+b)) is asserted by pattern matching without showing the integral calculation.",
+    "stars": 4.5,
+    "raw": 0.833
+   },
+   {
+    "name": "Conjugate prior",
+    "first_page": 31,
+    "last_page": 31,
+    "role": "core",
+    "defined": "yes",
+    "motivated": "yes",
+    "derivation": "result_only",
+    "notation": "defined",
+    "example": "yes",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "exponential family or likelihood-prior family matching"
+    ],
+    "gap": "Conjugacy is stated for Beta and Bernoulli but no general definition or proof that the posterior stays in the same family is given.",
+    "stars": 4.0,
+    "raw": 0.75
+   },
+   {
+    "name": "Prior interpretation as pseudo-counts",
+    "first_page": 31,
+    "last_page": 31,
+    "role": "supporting",
+    "defined": "partly",
+    "motivated": "yes",
+    "derivation": "not_applicable",
+    "notation": "defined",
+    "example": "no",
+    "self_contained": "partly",
+    "missing_prerequisites": [],
+    "gap": "The slide says a and b can be read as past tails and heads but does not show how this interpretation follows from the update rule.",
+    "stars": 3.5,
+    "raw": 0.6
+   },
+   {
+    "name": "Fully Bayesian analysis of the posterior",
+    "first_page": 32,
+    "last_page": 34,
+    "role": "core",
+    "defined": "yes",
+    "motivated": "yes",
+    "derivation": "not_applicable",
+    "notation": "defined",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "",
+    "stars": 5.0,
+    "raw": 1.0
+   },
+   {
+    "name": "Credible interval",
+    "first_page": 32,
+    "last_page": 32,
+    "role": "supporting",
+    "defined": "partly",
+    "motivated": "yes",
+    "derivation": "not_applicable",
+    "notation": "partly",
+    "example": "no",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "interval probability under a density"
+    ],
+    "gap": "Credible interval is named and given a probability constraint, but no construction or worked example is shown.",
+    "stars": 3.0,
+    "raw": 0.5
+   },
+   {
+    "name": "Posterior predictive distribution",
+    "first_page": 39,
+    "last_page": 42,
+    "role": "core",
+    "defined": "yes",
+    "motivated": "yes",
+    "derivation": "steps_missing",
+    "notation": "defined",
+    "example": "yes",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "marginalization of latent variables",
+     "conditional independence"
+    ],
+    "gap": "The integral is written and the final Bernoulli form is given, but the intermediate Beta integral computation is skipped as boring algebra.",
+    "stars": 4.5,
+    "raw": 0.833
+   },
+   {
+    "name": "Marginalization of parameters in prediction",
+    "first_page": 41,
+    "last_page": 41,
+    "role": "supporting",
+    "defined": "partly",
+    "motivated": "partly",
+    "derivation": "steps_missing",
+    "notation": "defined",
+    "example": "no",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "sum rule of probability"
+    ],
+    "gap": "The slides say theta is marginalized out but do not explain why integrating over the posterior is preferred to plugging in a point estimate.",
+    "stars": 3.0,
+    "raw": 0.5
+   },
+   {
+    "name": "Hoeffding's inequality sampling bound",
+    "first_page": 36,
+    "last_page": 36,
+    "role": "supporting",
+    "defined": "partly",
+    "motivated": "partly",
+    "derivation": "result_only",
+    "notation": "partly",
+    "example": "yes",
+    "self_contained": "no",
+    "missing_prerequisites": [
+     "concentration inequalities",
+     "Hoeffding inequality statement"
+    ],
+    "gap": "The inequality and sample size N ≈ 265 are given without derivation, and the meaning of delta and epsilon in the bound is only briefly indicated.",
+    "stars": 2.5,
+    "raw": 0.417
+   },
+   {
+    "name": "Comparison of MLE, MAP and fully Bayesian predictions",
+    "first_page": 42,
+    "last_page": 42,
+    "role": "supporting",
+    "defined": "yes",
+    "motivated": "yes",
+    "derivation": "complete",
+    "notation": "defined",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "",
+    "stars": 5.0,
+    "raw": 1.0
+   },
+   {
+    "name": "Gamma function",
+    "first_page": 36,
+    "last_page": 36,
+    "role": "supporting",
+    "defined": "partly",
+    "motivated": "no",
+    "derivation": "not_applicable",
+    "notation": "defined",
+    "example": "no",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "factorial and special functions"
+    ],
+    "gap": "Only defined for natural numbers as Gamma(n)=(n-1)!, which does not cover the real-valued arguments used in the Beta density.",
+    "stars": 2.5,
+    "raw": 0.4
+   },
+   {
+    "name": "Monotonic transform preserves argmax",
+    "first_page": 16,
+    "last_page": 16,
+    "role": "supporting",
+    "defined": "partly",
+    "motivated": "yes",
+    "derivation": "result_only",
+    "notation": "defined",
+    "example": "yes",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "monotonic functions"
+    ],
+    "gap": "Stated as luckily preserving critical points with a log-example plot, but no justification is given.",
+    "stars": 3.5,
+    "raw": 0.667
+   }
+  ],
+  "weakest": [
+   {
+    "name": "Gamma function",
+    "first_page": 36,
+    "last_page": 36,
+    "role": "supporting",
+    "defined": "partly",
+    "motivated": "no",
+    "derivation": "not_applicable",
+    "notation": "defined",
+    "example": "no",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "factorial and special functions"
+    ],
+    "gap": "Only defined for natural numbers as Gamma(n)=(n-1)!, which does not cover the real-valued arguments used in the Beta density.",
+    "stars": 2.5,
+    "raw": 0.4
+   },
+   {
+    "name": "Hoeffding's inequality sampling bound",
+    "first_page": 36,
+    "last_page": 36,
+    "role": "supporting",
+    "defined": "partly",
+    "motivated": "partly",
+    "derivation": "result_only",
+    "notation": "partly",
+    "example": "yes",
+    "self_contained": "no",
+    "missing_prerequisites": [
+     "concentration inequalities",
+     "Hoeffding inequality statement"
+    ],
+    "gap": "The inequality and sample size N ≈ 265 are given without derivation, and the meaning of delta and epsilon in the bound is only briefly indicated.",
+    "stars": 2.5,
+    "raw": 0.417
+   },
+   {
+    "name": "Evidence (normalizing constant) p(D)",
+    "first_page": 25,
+    "last_page": 26,
+    "role": "supporting",
+    "defined": "yes",
+    "motivated": "partly",
+    "derivation": "result_only",
+    "notation": "defined",
+    "example": "no",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "sum rule of probability and integration"
+    ],
+    "gap": "The slides give the integral form of p(D) but never evaluate it for the coin model, leaving the normalizer unexplained until the Beta trick.",
+    "stars": 3.0,
+    "raw": 0.5
+   },
+   {
+    "name": "Credible interval",
+    "first_page": 32,
+    "last_page": 32,
+    "role": "supporting",
+    "defined": "partly",
+    "motivated": "yes",
+    "derivation": "not_applicable",
+    "notation": "partly",
+    "example": "no",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "interval probability under a density"
+    ],
+    "gap": "Credible interval is named and given a probability constraint, but no construction or worked example is shown.",
+    "stars": 3.0,
+    "raw": 0.5
+   },
+   {
+    "name": "Marginalization of parameters in prediction",
+    "first_page": 41,
+    "last_page": 41,
+    "role": "supporting",
+    "defined": "partly",
+    "motivated": "partly",
+    "derivation": "steps_missing",
+    "notation": "defined",
+    "example": "no",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "sum rule of probability"
+    ],
+    "gap": "The slides say theta is marginalized out but do not explain why integrating over the posterior is preferred to plugging in a point estimate.",
+    "stars": 3.0,
+    "raw": 0.5
+   }
+  ],
+  "assumed_prerequisites": [
+   "log-likelihood trick",
+   "critical points and second derivative test",
+   "independence of random variables",
+   "Bernoulli distribution definition",
+   "sum rule of probability and integration",
+   "gamma function properties",
+   "Beta normalizing constant",
+   "exponential family or likelihood-prior family matching",
+   "interval probability under a density",
+   "marginalization of latent variables",
+   "conditional independence",
+   "sum rule of probability",
+   "concentration inequalities",
+   "Hoeffding inequality statement",
+   "factorial and special functions",
+   "monotonic functions"
+  ],
+  "criteria": {
+   "defined": {
+    "fully_met": 13,
+    "applicable": 20
+   },
+   "motivated": {
+    "fully_met": 14,
+    "applicable": 20
+   },
+   "derivation": {
+    "fully_met": 5,
+    "applicable": 13
+   },
+   "notation": {
+    "fully_met": 17,
+    "applicable": 20
+   },
+   "example": {
+    "fully_met": 15,
+    "applicable": 20
+   },
+   "self_contained": {
+    "fully_met": 7,
+    "applicable": 20
+   }
+  },
+  "note": "Derivation is the weakest criterion, fully met on only 5 of 13 applicable checks, and self-containment on 7 of 20. Gaps cluster around pages 5, 25, 36 and 41, where algebra is deferred or skipped and concepts like the Gamma function are given without full definition."
+ },
+ "text_signals": {
+  "incremental_build_pages": [],
+  "text_repeat_pages": [
+   3,
+   5,
+   6,
+   7,
+   14,
+   16,
+   18,
+   20,
+   23,
+   26,
+   30,
+   31,
+   34,
+   39,
+   44,
+   45,
+   47,
+   49,
+   50,
+   56,
+   61,
+   63,
+   65,
+   66
+  ]
+ },
+ "page_ratings": [
+  {
+   "page": 1,
+   "category": "organizational",
+   "new_information": "none",
+   "note": "Title page"
+  },
+  {
+   "page": 2,
+   "category": "content",
+   "new_information": "much",
+   "note": ""
+  },
+  {
+   "page": 3,
+   "category": "example",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 4,
+   "category": "content",
+   "new_information": "little",
+   "note": ""
+  },
+  {
+   "page": 5,
+   "category": "content",
+   "new_information": "little",
+   "note": ""
+  },
+  {
+   "page": 6,
+   "category": "content",
+   "new_information": "little",
+   "note": ""
+  },
+  {
+   "page": 7,
+   "category": "content",
+   "new_information": "little",
+   "note": ""
+  },
+  {
+   "page": 8,
+   "category": "structure",
+   "new_information": "none",
+   "note": "Section 1 divider"
+  },
+  {
+   "page": 9,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 10,
+   "category": "content",
+   "new_information": "little",
+   "note": ""
+  },
+  {
+   "page": 11,
+   "category": "content",
+   "new_information": "little",
+   "note": ""
+  },
+  {
+   "page": 12,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 13,
+   "category": "content",
+   "new_information": "little",
+   "note": ""
+  },
+  {
+   "page": 14,
+   "category": "content",
+   "new_information": "much",
+   "note": ""
+  },
+  {
+   "page": 15,
+   "category": "content",
+   "new_information": "little",
+   "note": ""
+  },
+  {
+   "page": 16,
+   "category": "content",
+   "new_information": "little",
+   "note": ""
+  },
+  {
+   "page": 17,
+   "category": "content",
+   "new_information": "little",
+   "note": ""
+  },
+  {
+   "page": 18,
+   "category": "content",
+   "new_information": "little",
+   "note": ""
+  },
+  {
+   "page": 19,
+   "category": "content",
+   "new_information": "little",
+   "note": ""
+  },
+  {
+   "page": 20,
+   "category": "content",
+   "new_information": "little",
+   "note": ""
+  },
+  {
+   "page": 21,
+   "category": "structure",
+   "new_information": "none",
+   "note": "Section 2 divider"
+  },
+  {
+   "page": 22,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 23,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 24,
+   "category": "example",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 25,
+   "category": "content",
+   "new_information": "much",
+   "note": ""
+  },
+  {
+   "page": 26,
+   "category": "content",
+   "new_information": "little",
+   "note": ""
+  },
+  {
+   "page": 27,
+   "category": "example",
+   "new_information": "much",
+   "note": ""
+  },
+  {
+   "page": 28,
+   "category": "example",
+   "new_information": "much",
+   "note": ""
+  },
+  {
+   "page": 29,
+   "category": "content",
+   "new_information": "little",
+   "note": ""
+  },
+  {
+   "page": 30,
+   "category": "content",
+   "new_information": "little",
+   "note": ""
+  },
+  {
+   "page": 31,
+   "category": "content",
+   "new_information": "little",
+   "note": ""
+  },
+  {
+   "page": 32,
+   "category": "structure",
+   "new_information": "none",
+   "note": "Section 3 divider"
+  },
+  {
+   "page": 33,
+   "category": "recap",
+   "new_information": "little",
+   "note": "Summary of three estimation approaches"
+  },
+  {
+   "page": 34,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 35,
+   "category": "example",
+   "new_information": "much",
+   "note": ""
+  },
+  {
+   "page": 36,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 37,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 38,
+   "category": "content",
+   "new_information": "little",
+   "note": ""
+  },
+  {
+   "page": 39,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 40,
+   "category": "content",
+   "new_information": "little",
+   "note": ""
+  },
+  {
+   "page": 41,
+   "category": "content",
+   "new_information": "much",
+   "note": ""
+  },
+  {
+   "page": 42,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 43,
+   "category": "example",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 44,
+   "category": "content",
+   "new_information": "none",
+   "note": ""
+  },
+  {
+   "page": 45,
+   "category": "content",
+   "new_information": "none",
+   "note": ""
+  },
+  {
+   "page": 46,
+   "category": "content",
+   "new_information": "none",
+   "note": ""
+  },
+  {
+   "page": 47,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 48,
+   "category": "content",
+   "new_information": "none",
+   "note": ""
+  },
+  {
+   "page": 49,
+   "category": "content",
+   "new_information": "little",
+   "note": ""
+  },
+  {
+   "page": 50,
+   "category": "content",
+   "new_information": "little",
+   "note": ""
+  },
+  {
+   "page": 51,
+   "category": "example",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 52,
+   "category": "recap",
+   "new_information": "none",
+   "note": "Recap of three estimation approaches"
+  },
+  {
+   "page": 53,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 54,
+   "category": "example",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 55,
+   "category": "content",
+   "new_information": "little",
+   "note": ""
+  },
+  {
+   "page": 56,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 57,
+   "category": "structure",
+   "new_information": "none",
+   "note": "Section 5 divider"
+  },
+  {
+   "page": 58,
+   "category": "recap",
+   "new_information": "little",
+   "note": "Restates MLE and MAP predictions"
+  },
+  {
+   "page": 59,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 60,
+   "category": "content",
+   "new_information": "little",
+   "note": ""
+  },
+  {
+   "page": 61,
+   "category": "content",
+   "new_information": "much",
+   "note": ""
+  },
+  {
+   "page": 62,
+   "category": "content",
+   "new_information": "much",
+   "note": ""
+  },
+  {
+   "page": 63,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 64,
+   "category": "recap",
+   "new_information": "little",
+   "note": "Side-by-side comparison of predictions"
+  },
+  {
+   "page": 65,
+   "category": "example",
+   "new_information": "much",
+   "note": ""
+  },
+  {
+   "page": 66,
+   "category": "example",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 67,
+   "category": "recap",
+   "new_information": "none",
+   "note": "Summary of lecture concepts"
+  },
+  {
+   "page": 68,
+   "category": "organizational",
+   "new_information": "little",
+   "note": "Reading list and slide credit"
+  }
+ ]
+}

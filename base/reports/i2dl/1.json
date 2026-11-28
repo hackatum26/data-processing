@@ -1,0 +1,922 @@
+{
+ "_id": "i2dl/1",
+ "course": "i2dl",
+ "lecture_no": "1",
+ "title": "Intro",
+ "label": "I2DL 1",
+ "pdf_path": "i2dl/lecture/1.Intro.pdf",
+ "model": "eu.anthropic.claude-haiku-5-5",
+ "prompt_version": "2026-11-29.1",
+ "fingerprint": "32281b6c0a5e5e972edcddf952959873d03ea919",
+ "computed_at": "2026-11-28T14:11:40+00:00",
+ "informativity": {
+  "stars": 3.0,
+  "raw": 0.505,
+  "pages_total": 79,
+  "pages_counted": 62,
+  "pages_excluded_organizational": 17,
+  "pages_unrated": [],
+  "pages_by_category": {
+   "organizational": 17,
+   "structure": 8,
+   "content": 15,
+   "example": 39,
+   "recap": 0
+  },
+  "pages_without_new_information": [
+   {
+    "page": 8,
+    "category": "structure",
+    "note": "Section divider for Computer Vision"
+   },
+   {
+    "page": 22,
+    "category": "structure",
+    "note": "Section divider for Why Deep Learning"
+   },
+   {
+    "page": 49,
+    "category": "structure",
+    "note": "Section divider for Deep Learning at TUM"
+   },
+   {
+    "page": 63,
+    "category": "structure",
+    "note": "Section divider for relations to other lectures"
+   },
+   {
+    "page": 66,
+    "category": "structure",
+    "note": "Section divider for logistics"
+   },
+   {
+    "page": 75,
+    "category": "structure",
+    "note": "Section divider for practical exercises"
+   },
+   {
+    "page": 79,
+    "category": "structure",
+    "note": "Closing page"
+   }
+  ],
+  "note": "Most counted pages add information, but 17 organizational pages are excluded and 7 structure pages (8, 22, 49, 63, 66, 75, 79) add none, as they are section dividers or a closing page. Examples with little new information include pages 9, 27 and 40, and the example pages 53-62 mostly add little."
+ },
+ "self_containedness": {
+  "stars": 3.5,
+  "raw": 0.625,
+  "concepts": [
+   {
+    "name": "Deep learning as a subset of machine learning and AI",
+    "first_page": 4,
+    "last_page": 7,
+    "role": "core",
+    "defined": "yes",
+    "motivated": "partly",
+    "derivation": "not_applicable",
+    "notation": "not_applicable",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "",
+    "stars": 4.5,
+    "raw": 0.875
+   },
+   {
+    "name": "Computer vision as a field",
+    "first_page": 15,
+    "last_page": 18,
+    "role": "supporting",
+    "defined": "partly",
+    "motivated": "yes",
+    "derivation": "not_applicable",
+    "notation": "not_applicable",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "",
+    "stars": 4.5,
+    "raw": 0.875
+   },
+   {
+    "name": "Handcrafted-feature image classification pipeline (pre-2012)",
+    "first_page": 19,
+    "last_page": 19,
+    "role": "core",
+    "defined": "partly",
+    "motivated": "partly",
+    "derivation": "not_applicable",
+    "notation": "not_applicable",
+    "example": "yes",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "HOG/SIFT/HAAR feature descriptors",
+     "SVM and random forest classifiers"
+    ],
+    "gap": "Students do not learn what these features compute or why they were later replaced.",
+    "stars": 3.5,
+    "raw": 0.625
+   },
+   {
+    "name": "End-to-end deep neural network image classification",
+    "first_page": 20,
+    "last_page": 20,
+    "role": "core",
+    "defined": "partly",
+    "motivated": "partly",
+    "derivation": "not_applicable",
+    "notation": "not_applicable",
+    "example": "yes",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "neural network basics"
+    ],
+    "gap": "The network is shown only as a box, so how image maps to label is not explained.",
+    "stars": 3.5,
+    "raw": 0.625
+   },
+   {
+    "name": "Learned hierarchical features (low, mid, high level)",
+    "first_page": 21,
+    "last_page": 21,
+    "role": "core",
+    "defined": "partly",
+    "motivated": "yes",
+    "derivation": "not_applicable",
+    "notation": "not_applicable",
+    "example": "yes",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "convolutional filters"
+    ],
+    "gap": "Filter visualizations are shown but no mechanism explains how layers learn them.",
+    "stars": 4.0,
+    "raw": 0.75
+   },
+   {
+    "name": "ILSVRC top-5 error decline on ImageNet",
+    "first_page": 25,
+    "last_page": 25,
+    "role": "supporting",
+    "defined": "partly",
+    "motivated": "partly",
+    "derivation": "not_applicable",
+    "notation": "not_applicable",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [
+     "top-5 error metric"
+    ],
+    "gap": "The top-5 error metric is named but not defined.",
+    "stars": 4.0,
+    "raw": 0.75
+   },
+   {
+    "name": "Growth of training data scale",
+    "first_page": 26,
+    "last_page": 27,
+    "role": "supporting",
+    "defined": "partly",
+    "motivated": "yes",
+    "derivation": "not_applicable",
+    "notation": "not_applicable",
+    "example": "yes",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "meaning of pixels-used-in-training as a metric"
+    ],
+    "gap": "The pixel-count comparison is informal and its counting method is not stated.",
+    "stars": 4.0,
+    "raw": 0.75
+   },
+   {
+    "name": "Growth of training compute and cost",
+    "first_page": 28,
+    "last_page": 28,
+    "role": "supporting",
+    "defined": "partly",
+    "motivated": "partly",
+    "derivation": "not_applicable",
+    "notation": "not_applicable",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [
+     "FLOP as a compute unit"
+    ],
+    "gap": "Figures are listed without explaining how compute or cost was estimated.",
+    "stars": 4.0,
+    "raw": 0.75
+   },
+   {
+    "name": "Deep learning history timeline",
+    "first_page": 23,
+    "last_page": 24,
+    "role": "supporting",
+    "defined": "no",
+    "motivated": "partly",
+    "derivation": "not_applicable",
+    "notation": "not_applicable",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "Milestones such as perceptron, backpropagation and AlexNet are listed without explaining their ideas.",
+    "stars": 3.5,
+    "raw": 0.625
+   },
+   {
+    "name": "Enablers of deep learning: big data, hardware, model depth",
+    "first_page": 29,
+    "last_page": 29,
+    "role": "core",
+    "defined": "partly",
+    "motivated": "yes",
+    "derivation": "not_applicable",
+    "notation": "not_applicable",
+    "example": "no",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "overfitting and generalization"
+    ],
+    "gap": "Each enabler gets a one-line slogan with no evidence or mechanism.",
+    "stars": 3.0,
+    "raw": 0.5
+   },
+   {
+    "name": "Learning loop: data, model, loss, gradient",
+    "first_page": 46,
+    "last_page": 46,
+    "role": "core",
+    "defined": "yes",
+    "motivated": "partly",
+    "derivation": "steps_missing",
+    "notation": "defined",
+    "example": "no",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "loss function choice",
+     "chain rule and backpropagation"
+    ],
+    "gap": "The diagram names each stage but does not show how the gradient is computed.",
+    "stars": 3.5,
+    "raw": 0.583
+   },
+   {
+    "name": "Gradient descent parameter update",
+    "first_page": 46,
+    "last_page": 46,
+    "role": "core",
+    "defined": "partly",
+    "motivated": "no",
+    "derivation": "result_only",
+    "notation": "partly",
+    "example": "no",
+    "self_contained": "no",
+    "missing_prerequisites": [
+     "gradient descent update rule",
+     "learning rate"
+    ],
+    "gap": "The update rule is only described as update theta and repeat, with no formula or step size.",
+    "stars": 1.5,
+    "raw": 0.167
+   },
+   {
+    "name": "Convolutional neural network architecture",
+    "first_page": 26,
+    "last_page": 26,
+    "role": "supporting",
+    "defined": "no",
+    "motivated": "partly",
+    "derivation": "not_applicable",
+    "notation": "not_applicable",
+    "example": "yes",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "convolution operation",
+     "subsampling and pooling"
+    ],
+    "gap": "Convolution and subsampling layers are labeled in the figure but never explained.",
+    "stars": 3.0,
+    "raw": 0.5
+   }
+  ],
+  "weakest": [
+   {
+    "name": "Gradient descent parameter update",
+    "first_page": 46,
+    "last_page": 46,
+    "role": "core",
+    "defined": "partly",
+    "motivated": "no",
+    "derivation": "result_only",
+    "notation": "partly",
+    "example": "no",
+    "self_contained": "no",
+    "missing_prerequisites": [
+     "gradient descent update rule",
+     "learning rate"
+    ],
+    "gap": "The update rule is only described as update theta and repeat, with no formula or step size.",
+    "stars": 1.5,
+    "raw": 0.167
+   },
+   {
+    "name": "Enablers of deep learning: big data, hardware, model depth",
+    "first_page": 29,
+    "last_page": 29,
+    "role": "core",
+    "defined": "partly",
+    "motivated": "yes",
+    "derivation": "not_applicable",
+    "notation": "not_applicable",
+    "example": "no",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "overfitting and generalization"
+    ],
+    "gap": "Each enabler gets a one-line slogan with no evidence or mechanism.",
+    "stars": 3.0,
+    "raw": 0.5
+   },
+   {
+    "name": "Convolutional neural network architecture",
+    "first_page": 26,
+    "last_page": 26,
+    "role": "supporting",
+    "defined": "no",
+    "motivated": "partly",
+    "derivation": "not_applicable",
+    "notation": "not_applicable",
+    "example": "yes",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "convolution operation",
+     "subsampling and pooling"
+    ],
+    "gap": "Convolution and subsampling layers are labeled in the figure but never explained.",
+    "stars": 3.0,
+    "raw": 0.5
+   },
+   {
+    "name": "Learning loop: data, model, loss, gradient",
+    "first_page": 46,
+    "last_page": 46,
+    "role": "core",
+    "defined": "yes",
+    "motivated": "partly",
+    "derivation": "steps_missing",
+    "notation": "defined",
+    "example": "no",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "loss function choice",
+     "chain rule and backpropagation"
+    ],
+    "gap": "The diagram names each stage but does not show how the gradient is computed.",
+    "stars": 3.5,
+    "raw": 0.583
+   },
+   {
+    "name": "Handcrafted-feature image classification pipeline (pre-2012)",
+    "first_page": 19,
+    "last_page": 19,
+    "role": "core",
+    "defined": "partly",
+    "motivated": "partly",
+    "derivation": "not_applicable",
+    "notation": "not_applicable",
+    "example": "yes",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "HOG/SIFT/HAAR feature descriptors",
+     "SVM and random forest classifiers"
+    ],
+    "gap": "Students do not learn what these features compute or why they were later replaced.",
+    "stars": 3.5,
+    "raw": 0.625
+   }
+  ],
+  "assumed_prerequisites": [
+   "HOG/SIFT/HAAR feature descriptors",
+   "SVM and random forest classifiers",
+   "neural network basics",
+   "convolutional filters",
+   "top-5 error metric",
+   "meaning of pixels-used-in-training as a metric",
+   "FLOP as a compute unit",
+   "overfitting and generalization",
+   "loss function choice",
+   "chain rule and backpropagation",
+   "gradient descent update rule",
+   "learning rate",
+   "convolution operation",
+   "subsampling and pooling"
+  ],
+  "criteria": {
+   "defined": {
+    "fully_met": 2,
+    "applicable": 13
+   },
+   "motivated": {
+    "fully_met": 4,
+    "applicable": 13
+   },
+   "derivation": {
+    "fully_met": 0,
+    "applicable": 2
+   },
+   "notation": {
+    "fully_met": 1,
+    "applicable": 2
+   },
+   "example": {
+    "fully_met": 10,
+    "applicable": 13
+   },
+   "self_contained": {
+    "fully_met": 5,
+    "applicable": 13
+   }
+  },
+  "note": "Most criteria are met for the core concepts, but the gradient descent parameter update on page 46 is weak: result only, not motivated, no example, not self-contained. Learned hierarchical features (page 21) and the handcrafted pipeline (page 19) are only partly self-contained, and the derivation and notation criteria are rarely applicable or met."
+ },
+ "text_signals": {
+  "incremental_build_pages": [],
+  "text_repeat_pages": []
+ },
+ "page_ratings": [
+  {
+   "page": 1,
+   "category": "organizational",
+   "new_information": "none",
+   "note": "Title page"
+  },
+  {
+   "page": 2,
+   "category": "organizational",
+   "new_information": "little",
+   "note": "Introduces lecturer and TAs"
+  },
+  {
+   "page": 3,
+   "category": "organizational",
+   "new_information": "little",
+   "note": "Introduces student tutors"
+  },
+  {
+   "page": 4,
+   "category": "structure",
+   "new_information": "little",
+   "note": "Shows AI, ML, DL nested scope of lecture"
+  },
+  {
+   "page": 5,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 6,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 7,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 8,
+   "category": "structure",
+   "new_information": "none",
+   "note": "Section divider for Computer Vision"
+  },
+  {
+   "page": 9,
+   "category": "example",
+   "new_information": "little",
+   "note": ""
+  },
+  {
+   "page": 10,
+   "category": "example",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 11,
+   "category": "example",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 12,
+   "category": "example",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 13,
+   "category": "example",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 14,
+   "category": "example",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 15,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 16,
+   "category": "content",
+   "new_information": "little",
+   "note": ""
+  },
+  {
+   "page": 17,
+   "category": "content",
+   "new_information": "little",
+   "note": ""
+  },
+  {
+   "page": 18,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 19,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 20,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 21,
+   "category": "example",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 22,
+   "category": "structure",
+   "new_information": "none",
+   "note": "Section divider for Why Deep Learning"
+  },
+  {
+   "page": 23,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 24,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 25,
+   "category": "example",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 26,
+   "category": "example",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 27,
+   "category": "example",
+   "new_information": "little",
+   "note": ""
+  },
+  {
+   "page": 28,
+   "category": "example",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 29,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 30,
+   "category": "example",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 31,
+   "category": "example",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 32,
+   "category": "example",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 33,
+   "category": "example",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 34,
+   "category": "example",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 35,
+   "category": "example",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 36,
+   "category": "example",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 37,
+   "category": "example",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 38,
+   "category": "example",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 39,
+   "category": "example",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 40,
+   "category": "example",
+   "new_information": "little",
+   "note": ""
+  },
+  {
+   "page": 41,
+   "category": "example",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 42,
+   "category": "example",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 43,
+   "category": "example",
+   "new_information": "little",
+   "note": ""
+  },
+  {
+   "page": 44,
+   "category": "example",
+   "new_information": "little",
+   "note": ""
+  },
+  {
+   "page": 45,
+   "category": "example",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 46,
+   "category": "content",
+   "new_information": "much",
+   "note": ""
+  },
+  {
+   "page": 47,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 48,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 49,
+   "category": "structure",
+   "new_information": "none",
+   "note": "Section divider for Deep Learning at TUM"
+  },
+  {
+   "page": 50,
+   "category": "organizational",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 51,
+   "category": "example",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 52,
+   "category": "example",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 53,
+   "category": "example",
+   "new_information": "little",
+   "note": ""
+  },
+  {
+   "page": 54,
+   "category": "example",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 55,
+   "category": "example",
+   "new_information": "little",
+   "note": ""
+  },
+  {
+   "page": 56,
+   "category": "example",
+   "new_information": "little",
+   "note": ""
+  },
+  {
+   "page": 57,
+   "category": "example",
+   "new_information": "little",
+   "note": ""
+  },
+  {
+   "page": 58,
+   "category": "example",
+   "new_information": "little",
+   "note": ""
+  },
+  {
+   "page": 59,
+   "category": "example",
+   "new_information": "little",
+   "note": ""
+  },
+  {
+   "page": 60,
+   "category": "example",
+   "new_information": "little",
+   "note": ""
+  },
+  {
+   "page": 61,
+   "category": "example",
+   "new_information": "little",
+   "note": ""
+  },
+  {
+   "page": 62,
+   "category": "example",
+   "new_information": "little",
+   "note": ""
+  },
+  {
+   "page": 63,
+   "category": "structure",
+   "new_information": "none",
+   "note": "Section divider for relations to other lectures"
+  },
+  {
+   "page": 64,
+   "category": "organizational",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 65,
+   "category": "organizational",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 66,
+   "category": "structure",
+   "new_information": "none",
+   "note": "Section divider for logistics"
+  },
+  {
+   "page": 67,
+   "category": "organizational",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 68,
+   "category": "organizational",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 69,
+   "category": "organizational",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 70,
+   "category": "organizational",
+   "new_information": "little",
+   "note": ""
+  },
+  {
+   "page": 71,
+   "category": "organizational",
+   "new_information": "little",
+   "note": ""
+  },
+  {
+   "page": 72,
+   "category": "organizational",
+   "new_information": "little",
+   "note": ""
+  },
+  {
+   "page": 73,
+   "category": "organizational",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 74,
+   "category": "organizational",
+   "new_information": "little",
+   "note": ""
+  },
+  {
+   "page": 75,
+   "category": "structure",
+   "new_information": "none",
+   "note": "Section divider for practical exercises"
+  },
+  {
+   "page": 76,
+   "category": "organizational",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 77,
+   "category": "organizational",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 78,
+   "category": "organizational",
+   "new_information": "little",
+   "note": ""
+  },
+  {
+   "page": 79,
+   "category": "structure",
+   "new_information": "none",
+   "note": "Closing page"
+  }
+ ]
+}

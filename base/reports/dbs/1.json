@@ -1,0 +1,899 @@
+{
+ "_id": "dbs/1",
+ "course": "dbs",
+ "lecture_no": "1",
+ "title": "dbs1 01",
+ "label": "DBS 1",
+ "pdf_path": "dbs/lecture/dbs1_01.pdf",
+ "model": "eu.anthropic.claude-haiku-5-5",
+ "prompt_version": "2026-11-29.1",
+ "fingerprint": "3a796056c9b4a8771bb94b349e9344b26d15e406",
+ "computed_at": "2026-11-28T14:26:59+00:00",
+ "informativity": {
+  "stars": 3.5,
+  "raw": 0.633,
+  "pages_total": 53,
+  "pages_counted": 49,
+  "pages_excluded_organizational": 4,
+  "pages_unrated": [],
+  "pages_by_category": {
+   "organizational": 4,
+   "structure": 1,
+   "content": 32,
+   "example": 16,
+   "recap": 0
+  },
+  "pages_without_new_information": [
+   {
+    "page": 15,
+    "category": "example",
+    "note": "Repeats hard disk photo from page 12"
+   },
+   {
+    "page": 53,
+    "category": "structure",
+    "note": "Lecture outline listing chapters 1 to 11"
+   }
+  ],
+  "note": "Most counted pages add some or much new information (26 some, 4 much among content pages, and 10 of 16 example pages add some). The score is held back by 4 low-information example pages (7, 12, 15, 46, 48 are little or none) and by page 53, an outline listing chapters 1 to 11 that adds no new information."
+ },
+ "self_containedness": {
+  "stars": 4.0,
+  "raw": 0.758,
+  "concepts": [
+   {
+    "name": "Persistente Datenspeicherung (Externspeicher vs. Arbeitsspeicher)",
+    "first_page": 6,
+    "last_page": 6,
+    "role": "supporting",
+    "defined": "partly",
+    "motivated": "yes",
+    "derivation": "not_applicable",
+    "notation": "not_applicable",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "",
+    "stars": 4.5,
+    "raw": 0.875
+   },
+   {
+    "name": "Datenbanksystem (DBS), DB und DBMS",
+    "first_page": 25,
+    "last_page": 25,
+    "role": "core",
+    "defined": "yes",
+    "motivated": "partly",
+    "derivation": "not_applicable",
+    "notation": "not_applicable",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "",
+    "stars": 4.5,
+    "raw": 0.875
+   },
+   {
+    "name": "Anforderungen an ein DBS (Integration, Transaktionen, Synchronisation, Datensicherung u.a.)",
+    "first_page": 27,
+    "last_page": 28,
+    "role": "core",
+    "defined": "partly",
+    "motivated": "yes",
+    "derivation": "not_applicable",
+    "notation": "not_applicable",
+    "example": "no",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "Transaktions-Begriff (ACID) in Grundzügen"
+    ],
+    "gap": "Die Anforderungen werden nur als Stichpunkte genannt; Transaktion und Synchronisation werden nicht über ein Beispiel erläutert.",
+    "stars": 3.0,
+    "raw": 0.5
+   },
+   {
+    "name": "Datenbankschema vs. Datenbank-Ausprägung (Zustand)",
+    "first_page": 29,
+    "last_page": 30,
+    "role": "core",
+    "defined": "yes",
+    "motivated": "yes",
+    "derivation": "not_applicable",
+    "notation": "not_applicable",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "",
+    "stars": 5.0,
+    "raw": 1.0
+   },
+   {
+    "name": "Data Definition Language (DDL)",
+    "first_page": 33,
+    "last_page": 33,
+    "role": "supporting",
+    "defined": "yes",
+    "motivated": "partly",
+    "derivation": "not_applicable",
+    "notation": "not_applicable",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [
+     "Grundkenntnisse SQL"
+    ],
+    "gap": "",
+    "stars": 4.5,
+    "raw": 0.875
+   },
+   {
+    "name": "Data Manipulation Language (DML) und Anfragesprache",
+    "first_page": 34,
+    "last_page": 35,
+    "role": "supporting",
+    "defined": "yes",
+    "motivated": "partly",
+    "derivation": "not_applicable",
+    "notation": "not_applicable",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [
+     "Grundkenntnisse SQL"
+    ],
+    "gap": "",
+    "stars": 4.5,
+    "raw": 0.875
+   },
+   {
+    "name": "Datenmodell (Formalismus zur Schemabeschreibung)",
+    "first_page": 36,
+    "last_page": 37,
+    "role": "core",
+    "defined": "yes",
+    "motivated": "partly",
+    "derivation": "not_applicable",
+    "notation": "not_applicable",
+    "example": "yes",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "Begriffe Baum und Graph"
+    ],
+    "gap": "Die Abgrenzung der Datenmodelle wird nur über Beispiele angedeutet; formale Bedeutung von Integritätsbedingungen bleibt offen.",
+    "stars": 4.0,
+    "raw": 0.75
+   },
+   {
+    "name": "Hierarchisches Datenmodell",
+    "first_page": 40,
+    "last_page": 40,
+    "role": "supporting",
+    "defined": "partly",
+    "motivated": "partly",
+    "derivation": "not_applicable",
+    "notation": "partly",
+    "example": "yes",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "Baumstruktur der Datensätze"
+    ],
+    "gap": "Die Regeln für Baumstrukturen und ihre Grenzen werden nicht formal erklärt, nur an einem Beispiel gezeigt.",
+    "stars": 3.5,
+    "raw": 0.6
+   },
+   {
+    "name": "Netzwerk-Datenmodell",
+    "first_page": 41,
+    "last_page": 41,
+    "role": "supporting",
+    "defined": "partly",
+    "motivated": "partly",
+    "derivation": "not_applicable",
+    "notation": "partly",
+    "example": "yes",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "Graphen als Datenstruktur"
+    ],
+    "gap": "Die Semantik der Pfeile und Set-Beziehungen wird nicht definiert, nur illustriert.",
+    "stars": 3.5,
+    "raw": 0.6
+   },
+   {
+    "name": "Relationales Modell (Relation, Tupel, Attribut)",
+    "first_page": 38,
+    "last_page": 39,
+    "role": "core",
+    "defined": "yes",
+    "motivated": "yes",
+    "derivation": "not_applicable",
+    "notation": "partly",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "",
+    "stars": 4.5,
+    "raw": 0.9
+   },
+   {
+    "name": "Objekt-orientiertes und objekt-relationales Datenmodell",
+    "first_page": 42,
+    "last_page": 42,
+    "role": "supporting",
+    "defined": "partly",
+    "motivated": "partly",
+    "derivation": "not_applicable",
+    "notation": "not_applicable",
+    "example": "no",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "Klassen, Vererbung aus OOP"
+    ],
+    "gap": "Keine Beispiele oder Definitionen für Objekte, Vererbung in der Datenbank; nur kurze Aussagen.",
+    "stars": 2.5,
+    "raw": 0.375
+   },
+   {
+    "name": "NoSQL-Datenbanken",
+    "first_page": 43,
+    "last_page": 43,
+    "role": "supporting",
+    "defined": "partly",
+    "motivated": "partly",
+    "derivation": "not_applicable",
+    "notation": "not_applicable",
+    "example": "no",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "Dokument-, Graph- und Key-Value-Modelle"
+    ],
+    "gap": "Nur Sammelbegriff mit Stichpunkten; die Modelle werden nicht erklärt.",
+    "stars": 2.5,
+    "raw": 0.375
+   },
+   {
+    "name": "Datenunabhängigkeit (physisch und logisch)",
+    "first_page": 49,
+    "last_page": 52,
+    "role": "core",
+    "defined": "yes",
+    "motivated": "yes",
+    "derivation": "not_applicable",
+    "notation": "partly",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "",
+    "stars": 4.5,
+    "raw": 0.9
+   },
+   {
+    "name": "Drei-Ebenen-Architektur (externes, konzeptionelles, internes Schema)",
+    "first_page": 49,
+    "last_page": 52,
+    "role": "core",
+    "defined": "yes",
+    "motivated": "yes",
+    "derivation": "not_applicable",
+    "notation": "partly",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "",
+    "stars": 4.5,
+    "raw": 0.9
+   },
+   {
+    "name": "Konzeptionelles/logisches Schema",
+    "first_page": 50,
+    "last_page": 50,
+    "role": "supporting",
+    "defined": "yes",
+    "motivated": "partly",
+    "derivation": "not_applicable",
+    "notation": "not_applicable",
+    "example": "no",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "",
+    "stars": 3.5,
+    "raw": 0.625
+   },
+   {
+    "name": "Interne Ebene (physisches Schema, Indexstrukturen)",
+    "first_page": 52,
+    "last_page": 52,
+    "role": "supporting",
+    "defined": "partly",
+    "motivated": "partly",
+    "derivation": "not_applicable",
+    "notation": "not_applicable",
+    "example": "no",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "Suchbäume, Indexstrukturen"
+    ],
+    "gap": "Indexstrukturen werden nur genannt, nicht erklärt.",
+    "stars": 2.5,
+    "raw": 0.375
+   },
+   {
+    "name": "Adressierung und Aufbau einer Festplatte (Spur, Sektor)",
+    "first_page": 11,
+    "last_page": 13,
+    "role": "supporting",
+    "defined": "yes",
+    "motivated": "yes",
+    "derivation": "not_applicable",
+    "notation": "partly",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "",
+    "stars": 4.5,
+    "raw": 0.9
+   },
+   {
+    "name": "Zugriffszeit auf einen Sektor (Such-, Latenz-, Transferzeit)",
+    "first_page": 16,
+    "last_page": 16,
+    "role": "supporting",
+    "defined": "yes",
+    "motivated": "yes",
+    "derivation": "steps_missing",
+    "notation": "partly",
+    "example": "yes",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "Poisson-Verteilung"
+    ],
+    "gap": "Der Mittelwert der Latenz (4.1 ms) wird nur behauptet; die Herleitung aus der Annahme wird nicht gezeigt.",
+    "stars": 4.0,
+    "raw": 0.75
+   },
+   {
+    "name": "Flash-Memory",
+    "first_page": 10,
+    "last_page": 10,
+    "role": "supporting",
+    "defined": "partly",
+    "motivated": "partly",
+    "derivation": "not_applicable",
+    "notation": "not_applicable",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [
+     "Halbleiterphysik (Floating Gate)"
+    ],
+    "gap": "",
+    "stars": 4.0,
+    "raw": 0.75
+   },
+   {
+    "name": "DRAM (Arbeitsspeicher) und Refresh",
+    "first_page": 9,
+    "last_page": 9,
+    "role": "supporting",
+    "defined": "yes",
+    "motivated": "partly",
+    "derivation": "not_applicable",
+    "notation": "not_applicable",
+    "example": "yes",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "Transistor-Grundlagen"
+    ],
+    "gap": "Die Funktionsweise des Auslesens mit Verstärker bleibt skizzenhaft.",
+    "stars": 4.0,
+    "raw": 0.75
+   },
+   {
+    "name": "Dateizugriff und Dateiformat (Datenunabhängigkeit bei Dateien)",
+    "first_page": 18,
+    "last_page": 20,
+    "role": "supporting",
+    "defined": "partly",
+    "motivated": "yes",
+    "derivation": "not_applicable",
+    "notation": "not_applicable",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "",
+    "stars": 4.5,
+    "raw": 0.875
+   },
+   {
+    "name": "Redundanz- und Schnittstellenprobleme bei Dateien",
+    "first_page": 21,
+    "last_page": 22,
+    "role": "supporting",
+    "defined": "partly",
+    "motivated": "yes",
+    "derivation": "not_applicable",
+    "notation": "not_applicable",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "",
+    "stars": 4.5,
+    "raw": 0.875
+   },
+   {
+    "name": "Datenbank-Anwendungsschnittstellen (API/JDBC, eingebettetes SQL)",
+    "first_page": 45,
+    "last_page": 48,
+    "role": "supporting",
+    "defined": "partly",
+    "motivated": "partly",
+    "derivation": "not_applicable",
+    "notation": "not_applicable",
+    "example": "yes",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "Java-Grundlagen",
+     "SQL"
+    ],
+    "gap": "Die Rolle des Precompilers und die Verbindung zum DBMS werden nur oberflächlich erklärt.",
+    "stars": 3.5,
+    "raw": 0.625
+   }
+  ],
+  "weakest": [
+   {
+    "name": "Objekt-orientiertes und objekt-relationales Datenmodell",
+    "first_page": 42,
+    "last_page": 42,
+    "role": "supporting",
+    "defined": "partly",
+    "motivated": "partly",
+    "derivation": "not_applicable",
+    "notation": "not_applicable",
+    "example": "no",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "Klassen, Vererbung aus OOP"
+    ],
+    "gap": "Keine Beispiele oder Definitionen für Objekte, Vererbung in der Datenbank; nur kurze Aussagen.",
+    "stars": 2.5,
+    "raw": 0.375
+   },
+   {
+    "name": "NoSQL-Datenbanken",
+    "first_page": 43,
+    "last_page": 43,
+    "role": "supporting",
+    "defined": "partly",
+    "motivated": "partly",
+    "derivation": "not_applicable",
+    "notation": "not_applicable",
+    "example": "no",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "Dokument-, Graph- und Key-Value-Modelle"
+    ],
+    "gap": "Nur Sammelbegriff mit Stichpunkten; die Modelle werden nicht erklärt.",
+    "stars": 2.5,
+    "raw": 0.375
+   },
+   {
+    "name": "Interne Ebene (physisches Schema, Indexstrukturen)",
+    "first_page": 52,
+    "last_page": 52,
+    "role": "supporting",
+    "defined": "partly",
+    "motivated": "partly",
+    "derivation": "not_applicable",
+    "notation": "not_applicable",
+    "example": "no",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "Suchbäume, Indexstrukturen"
+    ],
+    "gap": "Indexstrukturen werden nur genannt, nicht erklärt.",
+    "stars": 2.5,
+    "raw": 0.375
+   },
+   {
+    "name": "Anforderungen an ein DBS (Integration, Transaktionen, Synchronisation, Datensicherung u.a.)",
+    "first_page": 27,
+    "last_page": 28,
+    "role": "core",
+    "defined": "partly",
+    "motivated": "yes",
+    "derivation": "not_applicable",
+    "notation": "not_applicable",
+    "example": "no",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "Transaktions-Begriff (ACID) in Grundzügen"
+    ],
+    "gap": "Die Anforderungen werden nur als Stichpunkte genannt; Transaktion und Synchronisation werden nicht über ein Beispiel erläutert.",
+    "stars": 3.0,
+    "raw": 0.5
+   },
+   {
+    "name": "Hierarchisches Datenmodell",
+    "first_page": 40,
+    "last_page": 40,
+    "role": "supporting",
+    "defined": "partly",
+    "motivated": "partly",
+    "derivation": "not_applicable",
+    "notation": "partly",
+    "example": "yes",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "Baumstruktur der Datensätze"
+    ],
+    "gap": "Die Regeln für Baumstrukturen und ihre Grenzen werden nicht formal erklärt, nur an einem Beispiel gezeigt.",
+    "stars": 3.5,
+    "raw": 0.6
+   }
+  ],
+  "assumed_prerequisites": [
+   "Grundkenntnisse SQL",
+   "Transaktions-Begriff (ACID) in Grundzügen",
+   "Begriffe Baum und Graph",
+   "Baumstruktur der Datensätze",
+   "Graphen als Datenstruktur",
+   "Klassen, Vererbung aus OOP",
+   "Dokument-, Graph- und Key-Value-Modelle",
+   "Suchbäume, Indexstrukturen",
+   "Poisson-Verteilung",
+   "Halbleiterphysik (Floating Gate)",
+   "Transistor-Grundlagen",
+   "Java-Grundlagen",
+   "SQL"
+  ],
+  "criteria": {
+   "defined": {
+    "fully_met": 12,
+    "applicable": 23
+   },
+   "motivated": {
+    "fully_met": 10,
+    "applicable": 23
+   },
+   "derivation": {
+    "fully_met": 0,
+    "applicable": 1
+   },
+   "notation": {
+    "fully_met": 0,
+    "applicable": 7
+   },
+   "example": {
+    "fully_met": 18,
+    "applicable": 23
+   },
+   "self_contained": {
+    "fully_met": 13,
+    "applicable": 23
+   }
+  },
+  "note": "Most criteria are fully met, with examples (18 of 23) and self-containedness (13 of 23) strongest and derivation (0 of 1) and notation (0 of 7) weakest. Lowered concepts include the network model (page 41), the object-oriented model (page 42), NoSQL (page 43) and the internal level with index structures (page 52), which are mostly named or illustrated rather than defined or explained."
+ },
+ "text_signals": {
+  "incremental_build_pages": [],
+  "text_repeat_pages": []
+ },
+ "page_ratings": [
+  {
+   "page": 1,
+   "category": "organizational",
+   "new_information": "none",
+   "note": "Title page: course, semester, lecturer, tutors"
+  },
+  {
+   "page": 2,
+   "category": "organizational",
+   "new_information": "none",
+   "note": "Team introduction: lecturer, tutors, contacts"
+  },
+  {
+   "page": 3,
+   "category": "organizational",
+   "new_information": "none",
+   "note": "Course websites: Moodle and Uni2Work logistics"
+  },
+  {
+   "page": 4,
+   "category": "organizational",
+   "new_information": "none",
+   "note": "Literature list of recommended textbooks"
+  },
+  {
+   "page": 5,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 6,
+   "category": "content",
+   "new_information": "much",
+   "note": ""
+  },
+  {
+   "page": 7,
+   "category": "example",
+   "new_information": "little",
+   "note": ""
+  },
+  {
+   "page": 8,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 9,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 10,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 11,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 12,
+   "category": "example",
+   "new_information": "little",
+   "note": ""
+  },
+  {
+   "page": 13,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 14,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 15,
+   "category": "example",
+   "new_information": "none",
+   "note": "Repeats hard disk photo from page 12"
+  },
+  {
+   "page": 16,
+   "category": "content",
+   "new_information": "much",
+   "note": ""
+  },
+  {
+   "page": 17,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 18,
+   "category": "example",
+   "new_information": "much",
+   "note": ""
+  },
+  {
+   "page": 19,
+   "category": "example",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 20,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 21,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 22,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 23,
+   "category": "content",
+   "new_information": "little",
+   "note": ""
+  },
+  {
+   "page": 24,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 25,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 26,
+   "category": "content",
+   "new_information": "little",
+   "note": ""
+  },
+  {
+   "page": 27,
+   "category": "content",
+   "new_information": "much",
+   "note": ""
+  },
+  {
+   "page": 28,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 29,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 30,
+   "category": "example",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 31,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 32,
+   "category": "example",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 33,
+   "category": "example",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 34,
+   "category": "example",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 35,
+   "category": "example",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 36,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 37,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 38,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 39,
+   "category": "example",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 40,
+   "category": "example",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 41,
+   "category": "example",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 42,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 43,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 44,
+   "category": "example",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 45,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 46,
+   "category": "example",
+   "new_information": "little",
+   "note": ""
+  },
+  {
+   "page": 47,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 48,
+   "category": "example",
+   "new_information": "little",
+   "note": ""
+  },
+  {
+   "page": 49,
+   "category": "content",
+   "new_information": "much",
+   "note": ""
+  },
+  {
+   "page": 50,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 51,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 52,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 53,
+   "category": "structure",
+   "new_information": "none",
+   "note": "Lecture outline listing chapters 1 to 11"
+  }
+ ]
+}

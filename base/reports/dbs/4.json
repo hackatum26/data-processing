@@ -1,0 +1,815 @@
+{
+ "_id": "dbs/4",
+ "course": "dbs",
+ "lecture_no": "4",
+ "title": "dbs1 04",
+ "label": "DBS 4",
+ "pdf_path": "dbs/lecture/dbs1_04.pdf",
+ "model": "eu.anthropic.claude-haiku-5-5",
+ "prompt_version": "2026-11-29.1",
+ "fingerprint": "e8f0a41140370fb647431db0c1d56e05792bd0f4",
+ "computed_at": "2026-11-28T14:26:56+00:00",
+ "informativity": {
+  "stars": 3.5,
+  "raw": 0.579,
+  "pages_total": 54,
+  "pages_counted": 53,
+  "pages_excluded_organizational": 1,
+  "pages_unrated": [],
+  "pages_by_category": {
+   "organizational": 1,
+   "structure": 0,
+   "content": 26,
+   "example": 21,
+   "recap": 6
+  },
+  "pages_without_new_information": [],
+  "note": "Most counted pages add some or much new information: 6 content pages add much and 17 add some, while 21 example pages mostly add little (11 of 21). Recap pages 35 and 50-54 add little, and the score is lowered by these low-information example and recap pages, such as 15, 20, 27, 34, 50."
+ },
+ "self_containedness": {
+  "stars": 4.5,
+  "raw": 0.825,
+  "concepts": [
+   {
+    "name": "Tupelkalkül (tuple relational calculus)",
+    "first_page": 5,
+    "last_page": 10,
+    "role": "core",
+    "defined": "yes",
+    "motivated": "yes",
+    "derivation": "not_applicable",
+    "notation": "defined",
+    "example": "yes",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "predicate logic quantifiers"
+    ],
+    "gap": "Slides define syntax and set-builder form but the semantics of quantified tuple variables is only sketched on later pages.",
+    "stars": 4.5,
+    "raw": 0.9
+   },
+   {
+    "name": "Formeln und Quantoren im Tupelkalkül (free/bound variables)",
+    "first_page": 6,
+    "last_page": 9,
+    "role": "core",
+    "defined": "yes",
+    "motivated": "partly",
+    "derivation": "not_applicable",
+    "notation": "defined",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [
+     "predicate logic"
+    ],
+    "gap": "Motivation for why free versus bound status matters is thin, but the recursive definition and worked example are clear.",
+    "stars": 4.5,
+    "raw": 0.9
+   },
+   {
+    "name": "Atome (R(t), t.A Θ s.B, t.A Θ c)",
+    "first_page": 7,
+    "last_page": 7,
+    "role": "supporting",
+    "defined": "yes",
+    "motivated": "partly",
+    "derivation": "not_applicable",
+    "notation": "defined",
+    "example": "no",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "Atoms are listed with brief readings but without a concrete example on this page.",
+    "stars": 4.0,
+    "raw": 0.7
+   },
+   {
+    "name": "Semantik und Interpretation von Formeln",
+    "first_page": 11,
+    "last_page": 16,
+    "role": "core",
+    "defined": "yes",
+    "motivated": "partly",
+    "derivation": "steps_missing",
+    "notation": "partly",
+    "example": "yes",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "truth tables"
+    ],
+    "gap": "Interpretation rules are given for atoms and connectives, but the derivation of the quantifier case is only stated informally.",
+    "stars": 3.5,
+    "raw": 0.667
+   },
+   {
+    "name": "Belegung von Variablen (substitution of tuples)",
+    "first_page": 12,
+    "last_page": 13,
+    "role": "supporting",
+    "defined": "yes",
+    "motivated": "partly",
+    "derivation": "complete",
+    "notation": "defined",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "",
+    "stars": 4.5,
+    "raw": 0.917
+   },
+   {
+    "name": "Interpretation von Ausdrücken (query result as set of tuples)",
+    "first_page": 17,
+    "last_page": 17,
+    "role": "core",
+    "defined": "yes",
+    "motivated": "partly",
+    "derivation": "not_applicable",
+    "notation": "partly",
+    "example": "no",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "domain product notation"
+    ],
+    "gap": "Defines the query value over all denkbaren tuples but does not clarify how the domain is restricted to stored data.",
+    "stars": 3.0,
+    "raw": 0.5
+   },
+   {
+    "name": "Anfragen im Tupelkalkül (example queries on Städte/Länder)",
+    "first_page": 18,
+    "last_page": 19,
+    "role": "core",
+    "defined": "yes",
+    "motivated": "yes",
+    "derivation": "not_applicable",
+    "notation": "defined",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "",
+    "stars": 5.0,
+    "raw": 1.0
+   },
+   {
+    "name": "Sichere Ausdrücke (safe expressions)",
+    "first_page": 21,
+    "last_page": 21,
+    "role": "core",
+    "defined": "yes",
+    "motivated": "yes",
+    "derivation": "not_applicable",
+    "notation": "defined",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "",
+    "stars": 5.0,
+    "raw": 1.0
+   },
+   {
+    "name": "Bereichskalkül (domain relational calculus)",
+    "first_page": 22,
+    "last_page": 23,
+    "role": "core",
+    "defined": "yes",
+    "motivated": "yes",
+    "derivation": "not_applicable",
+    "notation": "defined",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "",
+    "stars": 5.0,
+    "raw": 1.0
+   },
+   {
+    "name": "Query By Example (QBE)",
+    "first_page": 24,
+    "last_page": 31,
+    "role": "core",
+    "defined": "partly",
+    "motivated": "yes",
+    "derivation": "not_applicable",
+    "notation": "partly",
+    "example": "yes",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "relational algebra basics"
+    ],
+    "gap": "Symbols such as P., I., D., U. and the condition box are introduced in lists but their exact semantics for multi-row queries is shown only by examples.",
+    "stars": 4.0,
+    "raw": 0.7
+   },
+   {
+    "name": "Join-Anfragen in QBE",
+    "first_page": 29,
+    "last_page": 30,
+    "role": "supporting",
+    "defined": "partly",
+    "motivated": "yes",
+    "derivation": "not_applicable",
+    "notation": "partly",
+    "example": "yes",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "natural join"
+    ],
+    "gap": "The abbreviation for result tables is shown without explaining formally why the direct version is impossible.",
+    "stars": 4.0,
+    "raw": 0.7
+   },
+   {
+    "name": "Negation in QBE",
+    "first_page": 32,
+    "last_page": 32,
+    "role": "supporting",
+    "defined": "partly",
+    "motivated": "partly",
+    "derivation": "not_applicable",
+    "notation": "partly",
+    "example": "yes",
+    "self_contained": "partly",
+    "missing_prerequisites": [],
+    "gap": "The negation symbol in the first column is explained only in one sentence and its translation is given without a derivation.",
+    "stars": 3.5,
+    "raw": 0.6
+   },
+   {
+    "name": "Umsetzung einer QBE-Anfrage in den Bereichskalkül",
+    "first_page": 36,
+    "last_page": 38,
+    "role": "core",
+    "defined": "yes",
+    "motivated": "yes",
+    "derivation": "steps_missing",
+    "notation": "defined",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "The translation of a full query is shown in stages, but the simplification step that merges variables is not spelled out in general.",
+    "stars": 4.5,
+    "raw": 0.917
+   },
+   {
+    "name": "Existenz-Quantor in SQL (exists)",
+    "first_page": 41,
+    "last_page": 41,
+    "role": "supporting",
+    "defined": "yes",
+    "motivated": "yes",
+    "derivation": "not_applicable",
+    "notation": "defined",
+    "example": "yes",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "SQL basics"
+    ],
+    "gap": "The question whether an equivalent join exists is posed but left unanswered on the slide.",
+    "stars": 4.5,
+    "raw": 0.9
+   },
+   {
+    "name": "Allquantor in SQL (not exists)",
+    "first_page": 42,
+    "last_page": 42,
+    "role": "supporting",
+    "defined": "yes",
+    "motivated": "yes",
+    "derivation": "steps_missing",
+    "notation": "defined",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "The double negation rewriting is stated as an equivalence without showing its derivation.",
+    "stars": 4.5,
+    "raw": 0.917
+   },
+   {
+    "name": "Direkte Subquery in SQL",
+    "first_page": 43,
+    "last_page": 43,
+    "role": "supporting",
+    "defined": "partly",
+    "motivated": "partly",
+    "derivation": "not_applicable",
+    "notation": "defined",
+    "example": "yes",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "SQL select semantics"
+    ],
+    "gap": "Restrictions on single-value subqueries are stated, but the uniqueness issue is only mentioned and not resolved.",
+    "stars": 4.0,
+    "raw": 0.7
+   },
+   {
+    "name": "Weitere Quantoren in SQL (ALL, SOME, ANY)",
+    "first_page": 44,
+    "last_page": 45,
+    "role": "supporting",
+    "defined": "yes",
+    "motivated": "partly",
+    "derivation": "steps_missing",
+    "notation": "defined",
+    "example": "yes",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "SQL comparison semantics"
+    ],
+    "gap": "Equivalence of ALL with an EXISTS form is shown by example only, not proven.",
+    "stars": 4.0,
+    "raw": 0.75
+   },
+   {
+    "name": "Subquery mit IN",
+    "first_page": 46,
+    "last_page": 48,
+    "role": "supporting",
+    "defined": "yes",
+    "motivated": "partly",
+    "derivation": "complete",
+    "notation": "defined",
+    "example": "yes",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "",
+    "stars": 4.5,
+    "raw": 0.917
+   },
+   {
+    "name": "Implikation und Quantoren als Logiktabellen",
+    "first_page": 50,
+    "last_page": 54,
+    "role": "supporting",
+    "defined": "yes",
+    "motivated": "yes",
+    "derivation": "complete",
+    "notation": "defined",
+    "example": "no",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "",
+    "stars": 4.5,
+    "raw": 0.833
+   }
+  ],
+  "weakest": [
+   {
+    "name": "Interpretation von Ausdrücken (query result as set of tuples)",
+    "first_page": 17,
+    "last_page": 17,
+    "role": "core",
+    "defined": "yes",
+    "motivated": "partly",
+    "derivation": "not_applicable",
+    "notation": "partly",
+    "example": "no",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "domain product notation"
+    ],
+    "gap": "Defines the query value over all denkbaren tuples but does not clarify how the domain is restricted to stored data.",
+    "stars": 3.0,
+    "raw": 0.5
+   },
+   {
+    "name": "Negation in QBE",
+    "first_page": 32,
+    "last_page": 32,
+    "role": "supporting",
+    "defined": "partly",
+    "motivated": "partly",
+    "derivation": "not_applicable",
+    "notation": "partly",
+    "example": "yes",
+    "self_contained": "partly",
+    "missing_prerequisites": [],
+    "gap": "The negation symbol in the first column is explained only in one sentence and its translation is given without a derivation.",
+    "stars": 3.5,
+    "raw": 0.6
+   },
+   {
+    "name": "Semantik und Interpretation von Formeln",
+    "first_page": 11,
+    "last_page": 16,
+    "role": "core",
+    "defined": "yes",
+    "motivated": "partly",
+    "derivation": "steps_missing",
+    "notation": "partly",
+    "example": "yes",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "truth tables"
+    ],
+    "gap": "Interpretation rules are given for atoms and connectives, but the derivation of the quantifier case is only stated informally.",
+    "stars": 3.5,
+    "raw": 0.667
+   },
+   {
+    "name": "Atome (R(t), t.A Θ s.B, t.A Θ c)",
+    "first_page": 7,
+    "last_page": 7,
+    "role": "supporting",
+    "defined": "yes",
+    "motivated": "partly",
+    "derivation": "not_applicable",
+    "notation": "defined",
+    "example": "no",
+    "self_contained": "yes",
+    "missing_prerequisites": [],
+    "gap": "Atoms are listed with brief readings but without a concrete example on this page.",
+    "stars": 4.0,
+    "raw": 0.7
+   },
+   {
+    "name": "Query By Example (QBE)",
+    "first_page": 24,
+    "last_page": 31,
+    "role": "core",
+    "defined": "partly",
+    "motivated": "yes",
+    "derivation": "not_applicable",
+    "notation": "partly",
+    "example": "yes",
+    "self_contained": "partly",
+    "missing_prerequisites": [
+     "relational algebra basics"
+    ],
+    "gap": "Symbols such as P., I., D., U. and the condition box are introduced in lists but their exact semantics for multi-row queries is shown only by examples.",
+    "stars": 4.0,
+    "raw": 0.7
+   }
+  ],
+  "assumed_prerequisites": [
+   "predicate logic quantifiers",
+   "predicate logic",
+   "truth tables",
+   "domain product notation",
+   "relational algebra basics",
+   "natural join",
+   "SQL basics",
+   "SQL select semantics",
+   "SQL comparison semantics"
+  ],
+  "criteria": {
+   "defined": {
+    "fully_met": 15,
+    "applicable": 19
+   },
+   "motivated": {
+    "fully_met": 10,
+    "applicable": 19
+   },
+   "derivation": {
+    "fully_met": 3,
+    "applicable": 7
+   },
+   "notation": {
+    "fully_met": 14,
+    "applicable": 19
+   },
+   "example": {
+    "fully_met": 16,
+    "applicable": 19
+   },
+   "self_contained": {
+    "fully_met": 10,
+    "applicable": 19
+   }
+  },
+  "note": "Most criteria are fully met: derivation is the weakest, met on only 3 of 7 applicable concepts, with steps missing for concepts such as Umsetzung einer QBE-Anfrage (pages 36-38) and Allquantor in SQL (page 42). Core concepts like Tupelkalkül (pages 5-10) are rated partly self-contained because semantics is only sketched, and QBE (pages 24-31) has partly defined notation."
+ },
+ "text_signals": {
+  "incremental_build_pages": [
+   47
+  ],
+  "text_repeat_pages": []
+ },
+ "page_ratings": [
+  {
+   "page": 1,
+   "category": "organizational",
+   "new_information": "little",
+   "note": "Title page with course, semester and lecturer details"
+  },
+  {
+   "page": 2,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 3,
+   "category": "content",
+   "new_information": "much",
+   "note": ""
+  },
+  {
+   "page": 4,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 5,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 6,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 7,
+   "category": "content",
+   "new_information": "much",
+   "note": ""
+  },
+  {
+   "page": 8,
+   "category": "content",
+   "new_information": "much",
+   "note": ""
+  },
+  {
+   "page": 9,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 10,
+   "category": "content",
+   "new_information": "little",
+   "note": ""
+  },
+  {
+   "page": 11,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 12,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 13,
+   "category": "example",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 14,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 15,
+   "category": "example",
+   "new_information": "little",
+   "note": ""
+  },
+  {
+   "page": 16,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 17,
+   "category": "content",
+   "new_information": "little",
+   "note": ""
+  },
+  {
+   "page": 18,
+   "category": "example",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 19,
+   "category": "example",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 20,
+   "category": "example",
+   "new_information": "little",
+   "note": ""
+  },
+  {
+   "page": 21,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 22,
+   "category": "content",
+   "new_information": "much",
+   "note": ""
+  },
+  {
+   "page": 23,
+   "category": "example",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 24,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 25,
+   "category": "content",
+   "new_information": "much",
+   "note": ""
+  },
+  {
+   "page": 26,
+   "category": "example",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 27,
+   "category": "example",
+   "new_information": "little",
+   "note": ""
+  },
+  {
+   "page": 28,
+   "category": "example",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 29,
+   "category": "example",
+   "new_information": "little",
+   "note": ""
+  },
+  {
+   "page": 30,
+   "category": "example",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 31,
+   "category": "example",
+   "new_information": "little",
+   "note": ""
+  },
+  {
+   "page": 32,
+   "category": "example",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 33,
+   "category": "example",
+   "new_information": "little",
+   "note": ""
+  },
+  {
+   "page": 34,
+   "category": "example",
+   "new_information": "little",
+   "note": ""
+  },
+  {
+   "page": 35,
+   "category": "recap",
+   "new_information": "little",
+   "note": "Compares QBE constructs with domain calculus constructs"
+  },
+  {
+   "page": 36,
+   "category": "content",
+   "new_information": "much",
+   "note": ""
+  },
+  {
+   "page": 37,
+   "category": "example",
+   "new_information": "little",
+   "note": ""
+  },
+  {
+   "page": 38,
+   "category": "example",
+   "new_information": "little",
+   "note": ""
+  },
+  {
+   "page": 39,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 40,
+   "category": "example",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 41,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 42,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 43,
+   "category": "content",
+   "new_information": "little",
+   "note": ""
+  },
+  {
+   "page": 44,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 45,
+   "category": "example",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 46,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 47,
+   "category": "example",
+   "new_information": "little",
+   "note": ""
+  },
+  {
+   "page": 48,
+   "category": "example",
+   "new_information": "little",
+   "note": ""
+  },
+  {
+   "page": 49,
+   "category": "content",
+   "new_information": "some",
+   "note": ""
+  },
+  {
+   "page": 50,
+   "category": "recap",
+   "new_information": "little",
+   "note": "Repeats truth tables for implication"
+  },
+  {
+   "page": 51,
+   "category": "recap",
+   "new_information": "little",
+   "note": "Repeats implication truth tables and their interpretation"
+  },
+  {
+   "page": 52,
+   "category": "recap",
+   "new_information": "little",
+   "note": "Repeats quantifiers as implicit conjunction and disjunction"
+  },
+  {
+   "page": 53,
+   "category": "recap",
+   "new_information": "little",
+   "note": "Repeats neutral elements for quantifiers over stored tuples"
+  },
+  {
+   "page": 54,
+   "category": "recap",
+   "new_information": "little",
+   "note": "Repeats truth tables for quantifier neutral elements"
+  }
+ ]
+}

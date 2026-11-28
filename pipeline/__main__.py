@@ -1,7 +1,8 @@
 """python -m pipeline <command> [options]
 
     watch          worker: ingest the queue bucket and process everything pending, every WATCH_INTERVAL seconds
-    base           upload the wiki's base material (mock-data, see base.toml) into the queue; the worker builds it
+    base load      load the base wiki (base/: curated ML, I2DL, Datenbanksysteme) into empty databases
+    base export    write the current databases to base/ (after curating the base)
     courses        list the wiki's courses (ids for uploads)
     upload PDF     add one lecture (+ its exercises / reading) to an existing course, like the frontend will;
                    prints the worker's timeline
@@ -35,7 +36,8 @@ def parse_args(argv=None):
     ap = argparse.ArgumentParser(prog="pipeline", description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
     ap.add_argument("command", nargs="?", default="all",
                     choices=[*STAGES, "all", "eval", "base", "courses", "watch", "upload"])
-    ap.add_argument("path", nargs="?", help="upload: the lecture PDF (path under mock-data or absolute)")
+    ap.add_argument("path", nargs="?", help="upload: the lecture PDF (path under mock-data or absolute); "
+                                            "base: load | export")
     ap.add_argument("--course", help="upload: id of an existing course (see `courses`)")
     ap.add_argument("--lecture", help="upload: number of an existing lecture to add material to (default: from the PDF)")
     ap.add_argument("--exercise", action="append", default=[], help="upload: exercise sheet / exam of this lecture")
@@ -179,9 +181,14 @@ def main(argv=None) -> int:
     courses, kinds = _filters(args)
 
     if args.command == "base":
-        from . import ingest
+        from . import base
 
-        ingest.upload_base(cat, courses or list(cat.base), kinds or list(catalog.KINDS), args.only)
+        if args.path == "export":
+            base.export()
+        elif args.path == "load":
+            base.load(force=args.force)
+        else:
+            raise SystemExit("base load | base export")
         return 0
     if args.command == "courses":
         return list_courses(cat)
