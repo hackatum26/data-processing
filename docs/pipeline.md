@@ -94,6 +94,12 @@ the level of the slide outline / agenda (main topics, at least 4 pages each, nev
 page; sections run to the next start. Title, agenda and organizational pages at the start are skipped. Runs in
 parallel with the stats audit.
 
+Start pages are grounded in the PDF text: the agent gets every page's slide title (first text line, pypdf) and names
+the slide title at each start. The code then snaps the start to the page with that title (first page of a run of
+equal titles) and, if a nearby slide matches the section title better, moves it there (only later if the skipped
+slides fit the previous section). Without this the model's start pages drifted by a topic on ML 2.1 ("Choosing k"
+started at the regression slides).
+
 ## (2) Summary DB: summarize
 
 - **One Bedrock call per section**, with only that section's pages (cut out with pypdf), all sections in parallel.
@@ -127,7 +133,9 @@ blocks: [{heading, start, end, slide_link, markdown}], fingerprint, model, …}}
     another new one; a new field when the material belongs to a discipline the graph doesn't have yet;
   - per section the concepts it covers (primary = taught in depth, mentioned);
   - glossary terms (matched to existing terms), `uses` and `related` connections (see below).
-  Exercises only map onto existing concepts. New nodes are merged by normalized label, so the same concept from two
+  Exercises only map onto existing concepts. Readings map every section onto the existing concepts they explain
+  (primary when explained in depth, also if the concept already exists), so a reading adds to those concept pages.
+  New nodes are merged by normalized label, so the same concept from two
   lectures is one node; parent cycles are cut.
 - **Root agent:** whenever the graph has more than one top node (e.g. "Machine Learning" and "Databases"), a short
   text call creates the common upper level(s), e.g. "Computer Science", until there is one root.
@@ -277,8 +285,7 @@ new upper levels), wiki pages created / updated, eval checks, then where to look
 
 - **Constraints:** Haiku only; keys last 12 hours.
 - **Scores are estimates:** the ratings are feedback; each report names model and prompt version.
-- **Known issues (from the ML 2.1 upload test):** section start pages of the structure agent sometimes lag one
-  section behind their titles; an uploaded reading may cover few existing concepts (the concept agent links readings
-  only loosely).
+- **Base documents are never reprocessed:** the worker skips `source: "base"` documents, so a new prompt version
+  doesn't redo the curated base. Re-uploading a base lecture (same id) turns it into an upload.
 - **Open for later:** the API contract with the frontend (upload = PUT into the queue with the key layout above,
   progress = `jobs`, content = `wiki_pages` / `summaries` / Neo4j), a check that the Gemini fallback still works.

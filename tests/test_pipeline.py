@@ -314,7 +314,8 @@ def test_structure_sections_from_outline():
     from pipeline.structure import LectureOutline, Part, sections_from
 
     out = LectureOutline(lecture_title="k-NN", course_title="ML", course_label="ML",
-                         sections=[Part(page=2, title="Classification"), Part(page=16, title="Choosing k")])
+                         sections=[Part(page=2, first_slide_title="", title="Classification"),
+                                   Part(page=16, first_slide_title="", title="Choosing k")])
     assert [(s.start, s.end) for s in sections_from(out, 34)] == [(2, 15), (16, 34)]
     empty = LectureOutline(lecture_title="k-NN", course_title="", course_label="", sections=[])
     assert [(s.title, s.start, s.end) for s in sections_from(empty, 34)] == [("k-NN", 1, 34)]
@@ -427,3 +428,28 @@ def test_related_resolution_dedupes_symmetric_kinds():
             {"a": "unknown", "b": "cnn", "kind": "combines", "label": "x"}]
     out = resolve_related(rels, ids, {})
     assert [(r["a"], r["b"], r["kind"]) for r in out] == [("resnet", "cnn", "extends"), ("lasso", "ridge", "alternative_to")]
+
+
+def test_structure_snaps_starts_to_slide_titles():
+    from pipeline.structure import LectureOutline, Part, sections_from
+
+    heads = ["Machine Learning", "Iris dataset", "Iris dataset", "k-NN classification", "k-NN classification",
+             "k-NN regression", "k-NN regression", "Choosing k", "Using validation set to choose k", "Distance measures"]
+    out = LectureOutline(lecture_title="k-NN", course_title="", course_label="", sections=[
+        Part(page=2, first_slide_title="Iris dataset", title="Motivation"),
+        Part(page=5, first_slide_title="k-NN classification", title="Classification"),   # inside the run -> 4
+        Part(page=6, first_slide_title="Choosing k", title="Choosing k"),                # drifted -> 8
+        Part(page=9, first_slide_title="Distance Measures", title="Distances")])          # case-insensitive -> 10
+    assert [s.start for s in sections_from(out, 10, heads)] == [2, 4, 8, 10]
+
+
+def test_structure_start_follows_the_section_title():
+    from pipeline.structure import LectureOutline, Part, sections_from
+
+    heads = ["Title", "k-NN classification", "k-NN classification", "k-NN regression", "k-NN regression",
+             "Choosing k", "Measuring classification performance", "Distance measures"]
+    out = LectureOutline(lecture_title="k-NN", course_title="", course_label="", sections=[
+        Part(page=2, first_slide_title="k-NN classification", title="k-NN classification and regression"),
+        Part(page=4, first_slide_title="k-NN regression", title="Choosing k and measuring performance"),
+        Part(page=8, first_slide_title="Distance measures", title="Distance measures")])
+    assert [(s.start, s.end) for s in sections_from(out, 8, heads)] == [(2, 5), (6, 7), (8, 8)]

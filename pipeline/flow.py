@@ -12,6 +12,9 @@ same fingerprints), so a rerun skips finished work.
 
 Progress goes to MongoDB `jobs` (one event per step: {doc, stage, section, status, text, at}), which the upload command
 prints as a timeline and a frontend can poll.
+
+Base documents (`source: "base"`, loaded from the base/ snapshot) are never processed: the base is curated by hand,
+so a new prompt version must not redo its concepts or pages. Re-uploading a base lecture makes it an upload.
 """
 
 import threading
@@ -107,6 +110,8 @@ class Flow:
         if not found:
             return
         doc = found[0]
+        if doc.get("source") == "base":  # curated snapshot: never redone by the pipeline
+            return
         graph_seed.seed_documents([d], self.cat)
         stats_job = (self.calls.submit(self._guard, d.id, "stats", self._stats, doc)
                      if lecture_stats.plan([d]) else None)  # runs next to everything else, joined at the end

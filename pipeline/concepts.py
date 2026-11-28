@@ -38,7 +38,7 @@ from . import catalog, llm, work
 from .graph_seed import q, section_id
 from .summarize import summaries
 
-PROMPT_VERSION = "2026-11-28.3"
+PROMPT_VERSION = "2026-11-28.4"
 MAX_NEW = 25
 MAX_TERMS = 20
 LEVELS = ("field", "area", "topic", "concept")
@@ -77,6 +77,11 @@ Rules:
 
 EXERCISE_RULE = """This document is an exercise sheet or exam: do not create concepts (new_concepts must be empty);
 map its problems onto the existing concepts."""
+
+READING_RULE = """This document is additional reading (book chapter, notes, publication) for a lecture: map every
+section onto the existing concepts it explains: primary for every concept it defines, derives or explains in depth
+(also when the graph already has it; this is what the reading adds to the wiki), mentioned for the rest. Every
+section covers at least one concept. Create new concepts only for what the graph has under no name."""
 
 ROOT_SYSTEM = """You keep the upper levels of the concept graph of a university course wiki consistent.
 You get the current top nodes (no parent) and every field-level node with its parent and some children. Return:
@@ -329,6 +334,8 @@ def run_one(doc: dict, cat: catalog.Catalog) -> dict | None:
         system = SYSTEM.format(max_new=MAX_NEW, max_terms=MAX_TERMS)
         if doc["kind"] == "exercise":
             system += "\n" + EXERCISE_RULE
+        elif doc["kind"] == "reading":
+            system += "\n" + READING_RULE
         content = (f"{graph_text(nodes)}\n\nGlossary terms already in the wiki: "
                    f"{'; '.join(sorted({v['name'] for v in index.values()})) or 'none'}\n\n"
                    f"Course: {course.title}\n\n{document_text(doc)}")
