@@ -14,6 +14,7 @@ if g layout show | grep -q "No nodes currently have a role"; then
 fi
 
 g key info "$S3_ACCESS_KEY" >/dev/null 2>&1 || g key import --yes -n pipeline "$S3_ACCESS_KEY" "$S3_SECRET_KEY"
+S3_BUCKET=${S3_BUCKET:-raw}
 g bucket info "$S3_BUCKET" >/dev/null 2>&1 || g bucket create "$S3_BUCKET"
 g bucket allow --read --write --owner "$S3_BUCKET" --key "$S3_ACCESS_KEY"
 

@@ -1,0 +1,43 @@
+# Bedrock notes (Phase 0 spike, 2026-11-28)
+
+Produced with `scripts/bedrock_spike.py` (never prints the key). Re-run it after getting new permissions.
+
+## Access
+
+- Endpoint: `bedrock-runtime`, Converse API, region **eu-central-1**, EU geo inference profiles (`eu.*`).
+- Auth: short-term Bedrock API key in `AWS_BEARER_TOKEN_BEDROCK` (12 h). boto3/botocore pick it up from the environment.
+- **A short-term key only works in the region it was generated in.** A key generated in eu-north-1 returns
+  `AccessDeniedException: Authentication failed` for every call in eu-central-1. Generate keys in the eu-central-1 console.
+- **Invocable models: only `eu.anthropic.claude-haiku-5-5`.** 26 other Anthropic profiles (Opus 5.5, Sonnet 5.5, Opus 5,
+  Sonnet 5, 4.x, ...) return `not authorized to perform: bedrock:InvokeModel` (team IAM policy). `ListInferenceProfiles` works
+  in eu-central-1 (59 profiles). → default `BEDROCK_MODEL_ID=eu.anthropic.claude-haiku-5-5`.
+
+## Key format (verified)
+
+`bedrock-api-key-` + base64 of a SigV4 presigned URL (`bedrock.amazonaws.com/?Action=CallWithBearerToken&...`):
+- `X-Amz-Date` = issue time, `X-Amz-Expires` = validity in seconds (43200 = 12 h)
+- `X-Amz-Credential` = `<access key>/<date>/<region>/bedrock/aws4_request` → region of the key
+So expiry and region can be checked locally without a call (`pipeline/preflight.py`).
+
+## Error shapes (verified)
+
+| Situation | Code | HTTP | Message | Retried by botocore (adaptive, 8) |
+|---|---|---|---|---|
+| Garbage key | `AccessDeniedException` | 403 | `Missing required parameters in the API Key` | no (1 attempt) |
+| Invalid / wrong-region key | `AccessDeniedException` | 403 | `Authentication failed: Please make sure your API Key is valid.` | no |
+| Model not allowed for the team | `AccessDeniedException` | 403 | `User: ... is not authorized to perform: bedrock:InvokeModel ...` | no |
+
+Same code for "bad key" and "model not allowed" → classify by message. An expired key could not be tested yet; the local
+expiry check covers it, and `ExpiredTokenException` / `UnrecognizedClientException` are treated as key errors too.
+
+## Model behaviour (Haiku 5.5, `2.1_kNN.pdf`, 34 pages)
+
+- PDF via LangChain standard file block (`{"type": "file", "mime_type": "application/pdf", "base64": ..., "name": ...}`)
+  → Converse `document`. Works **without** citations: formulas identical to wiki `methods/knn.md`, plots described
+  (visual understanding, not text-only). Citations on: same quality, ~2.3k more input tokens → not used.
+- ~59k input tokens for 34 pages (~1.75k tokens/page); ~20 s for a 3.8k-token summary.
+- Slide footer numbers differ from PDF page numbers → prompts must say "PDF pages a–b".
+- Prompt caching: `{"cachePoint": {"type": "default"}}` after the PDF block → 2nd call `cache_read=59248`, 6 s instead of 9 s.
+  LangChain's `usage_metadata` showed `cache_creation=0` on the 1st call → read raw usage from `response_metadata` instead.
+- Structured output: `with_structured_output(Model, method="json_schema")` with a 119-value enum of wiki ids works,
+  ~5 s per call, no noticeable schema compile delay. Pydantic `extra="forbid"` → `additionalProperties: false`.

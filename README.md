@@ -104,14 +104,14 @@ Models are also tagged by task (classification, regression, segmentation, ...) a
 Requirements: Docker, [uv](https://docs.astral.sh/uv/), and a Gemini API key (`GEMINI_API_KEY` in `.env`).
 
 ```bash
-cp .env.example .env                 # fill in secrets (see comments in the file)
+cp .env.example .env                 # fill in secrets
 docker compose up -d garage mongo neo4j
 ./docker/garage/init.sh              # once: node layout, S3 key, "raw" bucket
 docker compose run --rm pipeline     # upload -> summarize -> conceptualize
 ```
 
 Run a single stage with `docker compose run --rm pipeline uv run python -m pipeline summarize`.
-`LECTURE_GLOB` in `.env` selects which PDFs are processed (default: the Maschinelles Lernen lecture slides).
+`.env` holds secrets only; settings have defaults in `pipeline/config.py` (bucket, model, PDF selection) or `docker-compose.yml` (endpoints, region). To override one locally, add it to `.env`, e.g. `LECTURE_GLOB` selects which PDFs are processed (default: the Maschinelles Lernen lecture slides).
 
 - Neo4j browser: http://localhost:7474 (user `neo4j`, password from `.env`)
 - MongoDB: `mongodb://localhost:27017`, database `wiki`, collection `summaries`

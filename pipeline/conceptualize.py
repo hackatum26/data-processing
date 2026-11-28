@@ -1,68 +1,124 @@
-"""(3) Graph DB: Markdown summaries from MongoDB -> concept graph in Neo4j (Gemini via LangChain).
+"""(3) Graph DB, part 2 (LLM): map each section summary onto the wiki concepts (closed vocabulary of tree.txt ids).
 
-Graph model:
-    (:Lecture {key, title})-[:COVERS]->(:Concept {name})
-    (:Concept)-[:SUBTOPIC_OF]->(:Concept)      e.g. Ridge & Lasso -> Linear Regression -> Classical Methods -> Machine Learning
+    (:Section)-[:COVERS {source:"llm", role, model, prompt_version}]->(:Concept)
+    (:ProposedConcept {label, rationale})-[:PROPOSED_UNDER]->(:Concept)   new concepts for review, never auto-merged
+
+Each Section stores the fingerprint of the summary it was mapped from; unchanged sections are skipped on rerun.
 """
 
-from langchain_core.prompts import ChatPromptTemplate
-from neo4j import GraphDatabase
-from pydantic import BaseModel, Field
-from pymongo import MongoClient
+import hashlib
+from enum import Enum
 
-from . import config, llm
+from pydantic import BaseModel, ConfigDict, Field
 
+from . import catalog, llm, work
+from .graph_seed import q
+from .summarize import summaries
 
-class ConceptPaths(BaseModel):
-    paths: list[list[str]] = Field(
-        description="Each path goes from the broadest topic to a specific concept, "
-        'e.g. ["Machine Learning", "Classical Methods", "Linear Regression", "Ridge & Lasso"]'
-    )
+PROMPT_VERSION = "2026-11-28.1"
 
-
-SYSTEM = """You organize lecture content into a concept hierarchy for a computer science wiki.
-Return one path per concept the lecture covers, from broad to specific.
-Start every path with a broad field such as "Machine Learning" or "Mathematics".
-For Machine Learning, use these second-level branches where they fit:
-  Classical Methods, Neural Networks, Reinforcement Learning,
-  Learning Paradigms, Math & Inference, Optimization, Loss Functions, Building Blocks,
-  Training & Generalization, Working with LLMs, Trustworthy ML.
-Use standard textbook names in English (e.g. "k-Nearest Neighbors", "Cross-Entropy")."""
-
-PROMPT = ChatPromptTemplate.from_messages([("system", SYSTEM), ("human", "Lecture summary:\n\n{markdown}")])
-
-WRITE_EDGES = """
-UNWIND $edges AS e
-MERGE (child:Concept {name: e.child})
-MERGE (parent:Concept {name: e.parent})
-MERGE (child)-[:SUBTOPIC_OF]->(parent)
-"""
-
-WRITE_LECTURE = """
-MERGE (l:Lecture {key: $key}) SET l.title = $title
-WITH l
-UNWIND $concepts AS name
-MERGE (c:Concept {name: name})
-MERGE (l)-[:COVERS]->(c)
-"""
+SYSTEM = """You map one lecture section of a machine learning course onto the concepts of a wiki.
+You get the list of allowed concept ids (with label and parent) and the section summary.
+- links: every concept the section explains. role "primary" = the section teaches it in depth (definitions, formulas,
+  algorithm); role "mentioned" = used or referred to, but not explained. Use only ids from the list.
+  Prefer the most specific fitting id; do not add a parent just because a child fits.
+- proposals: at most 3 important concepts of this section that have no fitting id, each with the closest parent id.
+  Leave empty if everything fits."""
 
 
-def run(force: bool = False) -> None:
-    chain = (PROMPT | llm.chat_model().with_structured_output(ConceptPaths)).with_retry(**llm.RETRY)
-    summaries = MongoClient(config.MONGO_URI)[config.MONGO_DB]["summaries"]
+def _schema(cat: catalog.Catalog):
+    ids = sorted(cat.nodes)
+    ConceptId = Enum("ConceptId", {i: i for i in ids}, type=str)
+    Role = Enum("Role", {"primary": "primary", "mentioned": "mentioned"}, type=str)
 
-    with GraphDatabase.driver(config.NEO4J_URI, auth=config.NEO4J_AUTH) as driver:
-        driver.execute_query("CREATE CONSTRAINT concept_name IF NOT EXISTS FOR (c:Concept) REQUIRE c.name IS UNIQUE")
-        driver.execute_query("CREATE CONSTRAINT lecture_key IF NOT EXISTS FOR (l:Lecture) REQUIRE l.key IS UNIQUE")
-        done = {r["key"] for r in driver.execute_query("MATCH (l:Lecture) RETURN l.key AS key").records}
-        for doc in summaries.find():
-            if not force and doc["_id"] in done:
-                print(f"  skip {doc['_id']} (already in graph)")
+    class Link(BaseModel):
+        model_config = ConfigDict(extra="forbid")
+        concept_id: ConceptId
+        role: Role
+
+    class Proposal(BaseModel):
+        model_config = ConfigDict(extra="forbid")
+        label: str
+        parent_id: ConceptId
+        rationale: str = Field(description="one sentence")
+
+    class SectionConcepts(BaseModel):
+        model_config = ConfigDict(extra="forbid")
+        links: list[Link]
+        proposals: list[Proposal]
+
+    return SectionConcepts
+
+
+def _vocabulary(cat: catalog.Catalog) -> str:
+    return "\n".join(f"{n.id}: {n.label} (under {n.parent or 'root'})" for n in cat.nodes.values())
+
+
+def fingerprint(section_fp: str, model: str) -> str:
+    return hashlib.sha1(f"{section_fp}|{PROMPT_VERSION}|{model}".encode()).hexdigest()
+
+
+def plan(lectures: list[catalog.Lecture], force: bool = False) -> list[tuple[str, list[dict]]]:
+    """[(lecture_id, [section dicts to (re)map])] for sections whose summary is ok and changed since the last mapping."""
+    model = llm.provider().model_id("conceptualize")
+    done = {r["id"]: r["fp"] for r in q("MATCH (s:Section) RETURN s.id AS id, s.concept_fp AS fp")}
+    out = []
+    for lec in lectures:
+        doc = summaries().find_one({"_id": lec.id}, {"sections": 1}) or {}
+        todo = []
+        for key, sec in sorted((doc.get("sections") or {}).items()):
+            sid = f"{lec.id}#{key}"
+            if sec.get("status") != "ok" or sid not in done:
                 continue
-            result = chain.invoke({"markdown": doc["markdown"]})
-            paths = [[name.strip() for name in p if name.strip()] for p in result.paths]
-            paths = [p for p in paths if p]
-            edges = [{"child": c, "parent": p} for path in paths for p, c in zip(path, path[1:])]
-            driver.execute_query(WRITE_EDGES, edges=edges)
-            driver.execute_query(WRITE_LECTURE, key=doc["_id"], title=doc["title"], concepts=[p[-1] for p in paths])
-            print(f"  {doc['_id']}: {len(paths)} concept paths")
+            if force or done[sid] != fingerprint(sec["fingerprint"], model):
+                todo.append({"id": sid, **sec})
+        if todo:
+            out.append((lec.id, todo))
+    return out
+
+
+def _worker(cat: catalog.Catalog):
+    schema, vocab = _schema(cat), _vocabulary(cat)
+    model = llm.provider().model_id("conceptualize")
+    marker = llm.provider().cache_marker()
+
+    def work_one(item, stop) -> None:
+        lecture_id, sections = item
+        lec = cat.lecture(lecture_id)
+        for sec in sections:
+            if stop.is_set():
+                return
+            content = [{"type": "text", "text": f"Allowed concept ids:\n{vocab}"}, *([marker] if marker else []),
+                       {"type": "text", "text": f"Lecture {lec.no}: {lec.title}\nSection: {sec['title']}\n\n{sec['markdown']}"}]
+            try:
+                res, _ = llm.call_structured("conceptualize", sec["id"], "conceptualize", schema,
+                                             [("system", SYSTEM), ("human", content)])
+            except llm.ItemError as exc:
+                print(f"  {sec['id']}: {exc.status} ({exc})")
+                continue
+            links = {}
+            for link in res.links:  # dedupe; primary wins
+                cid, role = link.concept_id.value, link.role.value
+                links[cid] = "primary" if "primary" in (role, links.get(cid)) else role
+            q("""MATCH (s:Section {id: $sid})
+                 OPTIONAL MATCH (s)-[old:COVERS {source: 'llm'}]->() DELETE old
+                 WITH DISTINCT s
+                 OPTIONAL MATCH (s)<-[:FROM_SECTION]-(p:ProposedConcept) DETACH DELETE p
+                 WITH DISTINCT s
+                 UNWIND $links AS l MATCH (c:Concept {id: l.id})
+                 MERGE (s)-[r:COVERS {source: 'llm'}]->(c) SET r.role = l.role, r.model = $model, r.prompt_version = $pv""",
+              sid=sec["id"], links=[{"id": k, "role": v} for k, v in links.items()], model=model, pv=PROMPT_VERSION)
+            q("""MATCH (s:Section {id: $sid})
+                 UNWIND $props AS p MATCH (c:Concept {id: p.parent})
+                 CREATE (x:ProposedConcept {label: p.label, rationale: p.rationale, model: $model})
+                 CREATE (x)-[:PROPOSED_UNDER]->(c) CREATE (x)-[:FROM_SECTION]->(s)""",
+              sid=sec["id"], model=model,
+              props=[{"label": p.label, "parent": p.parent_id.value, "rationale": p.rationale} for p in res.proposals])
+            q("MATCH (s:Section {id: $sid}) SET s.concept_fp = $fp", sid=sec["id"], fp=fingerprint(sec["fingerprint"], model))
+            print(f"  {sec['id']} {sec['title']}: {len(links)} concepts, {len(res.proposals)} proposals")
+
+    return work_one
+
+
+def run(pending, cat: catalog.Catalog, concurrency: int = 2) -> None:
+    work.run_items(pending, _worker(cat), concurrency)

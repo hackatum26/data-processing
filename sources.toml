@@ -1,0 +1,25 @@
+# Which PDFs of a course folder (courses.txt in the wiki) go into the pipeline, per input kind.
+# Paths are globs relative to the course folder. Only .pdf files are used.
+#
+#   lecture   slides. Taken from the wiki's lectures.txt (with its "§" sections) when the course is listed there;
+#             a "lecture" entry here is only used for courses the wiki doesn't list yet.
+#   exercise  optional: exercise sheets, old / mock exams. Solution files (name contains solution / soln / answers /
+#             Lösung) are paired automatically with the problem file that has the same numbers in its name.
+#   reading   optional: scripts, student notes, books. Split into sections by the PDF outline.
+#             Off by default (KINDS=lecture,exercise) because books have 600-1000 pages; enable with --kinds.
+
+[ml]
+exercise = ["exercises/*.pdf", "exercises/solutions/*.pdf", "Old exams/**/*.pdf"]
+reading = ["prerequisites/*.pdf", "LinAlg(1).pdf", "Bishop-Pattern-Recognition-and-Machine-Learning-2006.pdf"]
+
+[i2dl]
+exercise = ["Altklausuren/**/*.pdf", "Stanford Exams (pretty much the same)/*.pdf"]
+reading = ["I2DL-student-lecture-notes.pdf", "Bishop - Deep Learning.pdf"]
+
+[nlp]
+exercise = ["Altklausuren/*.pdf", "Mock Exams/*.pdf"]
+reading = ["ed3book_aug25.pdf"]
+
+[aim]
+exercise = ["Theoretical_Tutorials/*.pdf", "Theoretical_Tutorials/Solutions/*.pdf"]
+reading = ["AIM Notes.pdf", "Comparison.pdf"]

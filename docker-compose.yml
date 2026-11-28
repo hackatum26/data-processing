@@ -46,6 +46,7 @@ services:
       MONGO_URI: mongodb://mongo:27017
       NEO4J_URI: bolt://neo4j:7687
       DATA_DIR: /data
+      AWS_REGION: eu-central-1
     volumes:
       - ./mock-data:/data:ro
 
