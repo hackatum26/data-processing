@@ -21,7 +21,7 @@ def require(name: str) -> str:
 DATA_DIR = Path(_env("DATA_DIR", "mock-data"))
 WIKI_DIR = Path(_env("WIKI_DIR", "../ML-resources/content"))
 SOURCES_FILE = Path(_env("SOURCES_FILE", str(Path(__file__).resolve().parent.parent / "sources.toml")))
-COURSES = [c.strip() for c in _env("COURSES", "ml").split(",") if c.strip()]
+COURSES = [c.strip() for c in _env("COURSES", "ml,i2dl").split(",") if c.strip()]  # project scope: ML + I2DL
 # lecture | exercise | reading. reading is off by default: books have 600-1000 pages (see --dry-run for the cost).
 KINDS = [k.strip() for k in _env("KINDS", "lecture,exercise").split(",") if k.strip()]
 

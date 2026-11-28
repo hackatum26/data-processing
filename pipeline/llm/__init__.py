@@ -65,11 +65,11 @@ def call(stage: str, item: str, task: str, messages) -> tuple[str, Usage]:
     return _run(stage, item, task, fn)
 
 
-def call_structured(stage: str, item: str, task: str, schema: type, messages):
+def call_structured(stage: str, item: str, task: str, schema: type, messages, max_tokens: int = 4000):
     """Structured-output call; returns (parsed pydantic object, usage)."""
 
     def fn(p):
-        out = p.structured(task, schema).invoke(messages)
+        out = p.structured(task, schema, max_tokens).invoke(messages)
         if out.get("parsing_error") or out.get("parsed") is None:
             raise ItemError("failed", f"structured output did not parse: {scrub(out.get('parsing_error'))}")
         return out["parsed"], out.get("raw")

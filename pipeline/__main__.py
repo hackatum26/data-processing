@@ -2,6 +2,8 @@
 
     upload         (1) Raw DB: PDFs -> Garage + `documents` index in MongoDB          (no LLM)
     summarize      (2) Summary DB: section summaries -> MongoDB `summaries`           (LLM)
+    stats          lecture statistics for the lecturer (informativity, self-containedness)
+                   -> MongoDB `lecture_stats` + Garage stats/{course}/{lecture}.json/.md (LLM)
     seed           (3) Graph DB: wiki taxonomy + course/document/section skeleton    (no LLM)
     conceptualize  (3) Graph DB: sections -> wiki concepts (COVERS)                  (LLM)
     all            all of the above in this order
@@ -15,8 +17,8 @@ from io import BytesIO
 
 from . import catalog, config, llm
 
-STAGES = ["upload", "summarize", "seed", "conceptualize"]
-LLM_STAGES = {"summarize": "summarize", "conceptualize": "conceptualize"}
+STAGES = ["upload", "summarize", "stats", "seed", "conceptualize"]
+LLM_STAGES = {"summarize": "summarize", "stats": "judge", "conceptualize": "conceptualize"}
 DEFAULT_LATENCY = {"summarize": 20.0, "conceptualize": 6.0}  # seconds per call, Phase 0 numbers (Haiku 5.5)
 TOKENS_PER_PAGE = 1750  # Phase 0: 34-page PDF ~ 59k input tokens
 
@@ -105,6 +107,13 @@ def main(argv=None) -> int:
     est = None
     if llm_tasks:
         n, calls, tokens, est = estimate(cat, docs, args)
+        if "stats" in stages:  # 2 calls per lecture (page ratings + concepts), PDF cached for the second
+            from . import lecture_stats
+
+            done = {d["_id"] for d in lecture_stats.collection().find({}, {"_id": 1})} if not args.force else set()
+            todo = [d for d in lecture_stats.eligible(docs) if d.id not in done]
+            est += timedelta(seconds=len(todo) * 2 * 30 / max(1, args.concurrency))
+            print(f"  stats: {len(todo)} lectures pending (2 calls each)")
         print(f"  pending: {calls} sections in {n} documents; ~{tokens / 1e6:.1f} M uncached input tokens; "
               f"~{est.total_seconds() / 60:.0f} min with concurrency {args.concurrency}")
     if args.dry_run:
@@ -129,6 +138,11 @@ def main(argv=None) -> int:
 
                 print("(2) Summary DB: section summaries -> MongoDB")
                 summarize.run(summarize.plan(docs, args.force), cat, args.concurrency)
+            elif stage == "stats":
+                from . import lecture_stats
+
+                print("Lecture statistics -> MongoDB lecture_stats + Garage stats/")
+                lecture_stats.run(lecture_stats.plan(docs, args.force), cat, args.concurrency)
             elif stage == "seed":
                 from . import graph_seed
 

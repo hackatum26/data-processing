@@ -108,6 +108,7 @@ Models are also tagged by task (classification, regression, segmentation, ...) a
 │   ├── graph_seed.py      # (3) wiki taxonomy + document/section skeleton -> Neo4j (no LLM)
 │   ├── conceptualize.py   # (3) summaries -> Bedrock (LangChain) -> COVERS edges in Neo4j
 │   ├── llm/               # provider interface: bedrock.py (default), gemini.py (fallback)
+│   ├── lecture_stats.py   # per-lecture informativity + self-containedness report
 │   ├── evaluate.py        # eval: concept F1 vs wiki, summary checks, LLM judge
 │   ├── preflight.py       # key / region / expiry / model check before LLM stages
 │   ├── runs.py            # per-call log (MongoDB `runs`): tokens, latency, status
@@ -127,19 +128,33 @@ cp .env.example .env                 # fill in secrets, incl. AWS_BEARER_TOKEN_B
 docker compose up -d garage mongo neo4j
 ./docker/garage/init.sh              # once: node layout, S3 key, "raw" bucket
 docker compose run --rm pipeline all --dry-run   # what would run, estimated tokens and time
-docker compose run --rm pipeline     # upload -> summarize -> seed -> conceptualize
+docker compose run --rm pipeline     # upload -> summarize -> stats -> seed -> conceptualize
 ```
 
 Options (`docker compose run --rm pipeline <stage> [options]`):
 
 | Option | |
 |---|---|
-| `--courses ml,i2dl` | courses (default `ml`, setting `COURSES`) |
+| `--courses ml,i2dl` | courses (default `ml,i2dl`, setting `COURSES`) |
 | `--kinds lecture,exercise,reading` | input kinds (default `lecture,exercise`; `reading` is opt-in, books have 600–1000 pages) |
 | `--only ml/2.1`, `--only ml/exercise` | single documents or id prefixes |
 | `--limit N`, `--force`, `--concurrency N` | first N documents, redo finished sections, parallel documents (default 2) |
 | `--dry-run` | pending sections, token and time estimate; no writes, no LLM calls |
 | `--allow-partial` | start even if the key would expire before the run ends |
+
+### Lecture statistics
+
+The `stats` stage (part of `all`) writes a small report per lecture for the lecturer, based on the lecture slides only:
+
+| Measure | What it shows |
+|---|---|
+| **Informativity** (= 100 − redundancy) | How much of the slides carries new information. Every page is rated (content / example / recap / structure / organizational and none … much new information); organizational pages (logistics, exam info, title page) and the wiki's skip-pages are excluded. |
+| **Self-containedness** | How easily the lecture's concepts can be derived from the slides alone: per concept whether it is defined, motivated, derived completely, its notation introduced, illustrated by an example, and followable with standard prerequisites. Core concepts count twice. |
+
+Both are 0–100, computed in code from the model's per-page / per-concept ratings. The report lists the pages without
+new information, the hardest-to-follow concepts with a one-sentence gap and the knowledge the slides assume.
+Stored in MongoDB `lecture_stats` and as files in Garage: `stats/{course}/{lecture}.md` (readable) and `.json` (all
+ratings). Model and prompt version are part of the report; the numbers are estimates meant as feedback.
 
 `docker compose run --rm pipeline eval --only ml/2.1 [--judge]` compares the results with the wiki: concept
 precision / recall / F1 against the wiki's slide links, deterministic summary checks (math delimiters, empty sections,
@@ -165,7 +180,7 @@ every `docker compose run`. The key is never baked into the image, logged or sto
 `docker-compose.yml` (endpoints, `AWS_REGION`, `WIKI_DIR`). To override one locally, add it to `.env`.
 
 - Neo4j browser: http://localhost:7474 (user `neo4j`, password from `.env`)
-- MongoDB: `mongodb://localhost:27017`, database `wiki`, collections `documents`, `summaries`, `runs`
+- MongoDB: `mongodb://localhost:27017`, database `wiki`, collections `documents`, `summaries`, `lecture_stats`, `runs`, `eval_runs`
 - Garage S3: `http://localhost:3900`, bucket `raw`
 
 `mock-data/` holds local sample course material for development. It is gitignored and not committed.

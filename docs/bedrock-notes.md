@@ -51,3 +51,14 @@ expiry check covers it, and `ExpiredTokenException` / `UnrecognizedClientExcepti
 | conceptualize (119-id enum, vocabulary cached) | 6.5–9.5k | 0.3–0.9k | 3–6 s |
 
 Exercise output keeps every problem statement, data table and solution step (checked against the PDF).
+
+## Lecture stats calls (Haiku 5.5)
+
+| Lecture | Pages | Input | Output | Latency |
+|---|---|---|---|---|
+| ML 2.1, page ratings / concepts | 34 | 60k / 61k | 0.8k / 2.3k | 13 s / 14 s |
+| I2DL 2, page ratings / concepts | 85 | 146k / 146k | 2.1k / 2.3k | 16 s / 17 s |
+
+Every page was rated (34/34, 85/85). **Prompt caching did not hit between the two calls**: the cached prefix includes the
+structured-output schema, so a different schema means a new prefix (calls with the same schema, e.g. conceptualize,
+do hit the cache). Kept as two calls anyway for quality; ML + I2DL ≈ 15 lectures × 2 × 60–150k input tokens.

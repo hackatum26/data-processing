@@ -150,3 +150,56 @@ def test_concept_schema_is_closed():
     objects = [schema, *schema.get("$defs", {}).values()]
     assert all(o.get("additionalProperties") is False for o in objects if o.get("type") == "object")
     assert len(schema["$defs"]["ConceptId"]["enum"]) == 119
+
+
+# ---------- lecture stats ----------
+
+def test_informativity_excludes_organizational_and_skip_pages():
+    from pipeline.lecture_stats import informativity
+
+    pages = [{"page": 1, "category": "organizational", "new_information": "none", "note": "title"},
+             {"page": 2, "category": "structure", "new_information": "none", "note": "outline"},
+             {"page": 3, "category": "content", "new_information": "much", "note": ""},
+             {"page": 4, "category": "content", "new_information": "some", "note": ""},
+             {"page": 5, "category": "recap", "new_information": "little", "note": "summary"},
+             {"page": 6, "category": "content", "new_information": "much", "note": ""}]
+    res = informativity(pages, 6, skip={6})
+    assert res["pages_counted"] == 4 and res["pages_excluded_organizational"] == 2
+    assert res["score"] == round(100 * (0 + 1 + 2 / 3 + 1 / 3) / 4, 1)  # 50.0
+    assert res["redundancy"] == 50.0
+    assert [p["page"] for p in res["pages_without_new_information"]] == [2]
+
+
+def test_self_containedness_weights_core_concepts():
+    from pipeline.lecture_stats import concept_score, self_containedness
+
+    full = {"name": "k-NN", "first_page": 2, "last_page": 9, "role": "core", "defined": "yes", "motivated": "yes",
+            "derivation": "not_applicable", "notation": "defined", "example": "yes", "self_contained": "yes",
+            "missing_prerequisites": [], "gap": ""}
+    weak = {**full, "name": "Curse of dimensionality", "role": "supporting", "defined": "partly", "motivated": "no",
+            "derivation": "result_only", "notation": "partly", "example": "no", "self_contained": "partly",
+            "missing_prerequisites": ["hypersphere volume"], "gap": "volume formula is not derived"}
+    assert concept_score(full) == 1.0
+    assert concept_score(weak) == (0.5 + 0 + 0 + 0.5 + 0 + 0.5) / 6
+    res = self_containedness([full, weak])
+    assert res["score"] == round(100 * (2 * 1.0 + 0.25) / 3, 1)
+    assert res["weakest"][0]["name"] == "Curse of dimensionality"
+    assert res["assumed_prerequisites"] == ["hypersphere volume"]
+
+
+def test_stats_schemas_are_closed():
+    from pipeline.lecture_stats import ConceptAudit, PageAudit
+
+    for model in (PageAudit, ConceptAudit):
+        schema = model.model_json_schema()
+        objects = [schema, *schema.get("$defs", {}).values()]
+        assert all(o.get("additionalProperties") is False for o in objects if o.get("type") == "object")
+
+
+@wiki
+def test_stats_only_for_slides():
+    from pipeline.lecture_stats import eligible
+
+    cat = catalog.load()
+    ids = [d.id for d in eligible(cat.documents(["ml", "i2dl"], ["lecture", "exercise"], config.DATA_DIR))]
+    assert "ml/2.1" in ids and "i2dl/Notes" not in ids and not any("/exercise/" in i for i in ids)

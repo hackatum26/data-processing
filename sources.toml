@@ -14,7 +14,7 @@ reading = ["prerequisites/*.pdf", "LinAlg(1).pdf", "Bishop-Pattern-Recognition-a
 
 [i2dl]
 exercise = ["Altklausuren/**/*.pdf", "Stanford Exams (pretty much the same)/*.pdf"]
-reading = ["I2DL-student-lecture-notes.pdf", "Bishop - Deep Learning.pdf"]
+reading = ["Bishop - Deep Learning.pdf"]  # I2DL-student-lecture-notes.pdf is a wiki lecture (i2dl/Notes)
 
 [nlp]
 exercise = ["Altklausuren/*.pdf", "Mock Exams/*.pdf"]
