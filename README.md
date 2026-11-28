@@ -151,7 +151,9 @@ The `stats` stage (part of `all`) writes a small report per lecture for the lect
 | **Informativity** (= 100 − redundancy) | How much of the slides carries new information. Every page is rated (content / example / recap / structure / organizational and none … much new information); organizational pages (logistics, exam info, title page) and the wiki's skip-pages are excluded. |
 | **Self-containedness** | How easily the lecture's concepts can be derived from the slides alone: per concept whether it is defined, motivated, derived completely, its notation introduced, illustrated by an example, and followable with standard prerequisites. Core concepts count twice. |
 
-Both are 0–100, computed in code from the model's per-page / per-concept ratings. Each measure also has a `note`
+Both are shown as **1–5 stars (half stars possible)**, computed in code from the model's per-page / per-concept
+ratings: raw value r ∈ [0, 1] → 1 + 4r, rounded to the nearest half star (r is kept as `raw` in the JSON).
+Concepts in the report get stars the same way. Each measure also has a `note`
 (`informativity.note`, `self_containedness.note`): a short explanation of why the score is what it is, written by the
 LLM from the scores and the ratings behind them. The report lists the pages without
 new information, the hardest-to-follow concepts with a one-sentence gap and the knowledge the slides assume.

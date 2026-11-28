@@ -1,6 +1,6 @@
 """Lecture statistics for the lecturer (python -m pipeline stats; part of `all`). Lecture slides only.
 
-Two measures per lecture, both 0-100, aggregated in code from per-page / per-concept ratings by the LLM:
+Two measures per lecture, each shown as 1-5 stars (half stars possible), aggregated in code from per-page / per-concept ratings by the LLM:
 
 1. Informativity (= 1 - redundancy). Every page is rated: category (organizational / structure / content / example /
    recap) and how much new information it adds (none / little / some / much = 0, 1/3, 2/3, 1).
@@ -13,6 +13,8 @@ Two measures per lecture, both 0-100, aggregated in code from per-page / per-con
    teaches: defined? motivated? derivation complete? notation defined? example? followable with only these slides plus
    standard prerequisites (calculus, linear algebra, probability)? Each answer maps to 1 / 0.5 / 0 (not applicable is
    left out); concept score = mean, lecture score = mean over concepts with core concepts weighted twice.
+
+Stars: raw value r in [0, 1] -> 1 + 4 r, rounded to the nearest half star (r is kept as `raw` in the JSON).
 
 Each measure gets a short `note` written by the LLM from the scores and ratings (why the score is what it is).
 Stored in MongoDB `lecture_stats` and as small files in Garage: stats/{course}/{lecture}.json and .md.
@@ -71,16 +73,17 @@ For each:
 - gap: one sentence on what a student would miss, empty if nothing"""
 
 
-NOTES_TASK = """Below are the computed scores of one lecture and the ratings they were computed from.
+NOTES_TASK = """Below are the computed star ratings (1-5, half stars possible) of one lecture and the ratings they
+were computed from.
 Write one short note per measure (2-3 sentences, max 60 words) for the lecturer that explains why the score is what it
 is: name the main reasons (page types, criteria, concepts) with at most 5 example page numbers. Do not restate the
-score. State facts from the data only, with counts where useful (e.g. "2 of 3 derivations are result only"); do not
+star rating and do not use percentages. State facts from the data only, with counts where useful (e.g. "2 of 3 derivations are result only"); do not
 recompute or contradict the scores, and do not give general advice. Only the ratings below enter the scores.
 Write plain, fluent sentences. Example of the style:
 "Most counted pages introduce new material (18 of 30 add much). The score is lowered by 6 section-divider and outline
 pages and by incremental builds such as pages 12-14, which repeat the previous slide with one more bullet."
 
-How the scores are computed:
+How the ratings are computed (raw value r in [0, 1], stars = 1 + 4 r rounded to half stars):
 - informativity = mean new information over all pages except organizational ones (none 0, little 1/3, some 2/3, much 1)
 - self_containedness = mean over concepts (core concepts count twice) of the criteria defined, motivated, derivation,
   notation, example, self_contained (yes / complete / defined = 1, partly / steps_missing = 0.5, else 0;
@@ -235,11 +238,11 @@ def informativity(pages: list[dict], n_pages: int, skip: set[int]) -> dict:
             continue
         counted.append((no, NEW_INFO[p["new_information"]], p))
     if not counted:
-        return {"score": None, "pages_counted": 0}
+        return {"stars": None, "raw": None, "pages_counted": 0}
     info = sum(v for _, v, _ in counted) / len(counted)
     low = [{"page": no, "category": p["category"], "note": p["note"]} for no, v, p in counted if v == 0]
     return {
-        "score": round(100 * info, 1), "redundancy": round(100 * (1 - info), 1),
+        "stars": stars(info), "raw": round(info, 3),
         "pages_total": n_pages, "pages_counted": len(counted), "pages_excluded_organizational": len(excluded),
         "pages_unrated": unrated, "pages_by_category": categories, "pages_without_new_information": low,
     }
@@ -254,25 +257,36 @@ def self_containedness(concepts: list[dict]) -> dict:
     scored = [(c, concept_score(c)) for c in concepts]
     scored = [(c, s) for c, s in scored if s is not None]
     if not scored:
-        return {"score": None, "concepts": []}
+        return {"stars": None, "raw": None, "concepts": []}
     weights = [2 if c["role"] == "core" else 1 for c, _ in scored]
     total = sum(w * s for w, (_, s) in zip(weights, scored)) / sum(weights)
     prereqs: dict[str, int] = {}
     for c, _ in scored:
         for p in c["missing_prerequisites"]:
             prereqs[p.strip()] = prereqs.get(p.strip(), 0) + 1
-    rows = [{**c, "score": round(100 * s)} for c, s in scored]
-    share = {k: round(100 * sum(1 for c, _ in scored if SCORES[k][c[k]] == 1)
-                      / max(1, sum(1 for c, _ in scored if SCORES[k][c[k]] is not None)))
-             for k in SCORES}
-    weakest = sorted((r for r in rows if r["gap"]), key=lambda r: r["score"])[:5]
+    rows = [{**c, "stars": stars(s), "raw": round(s, 3)} for c, s in scored]
+    weakest = sorted((r for r in rows if r["gap"]), key=lambda r: r["raw"])[:5]
     return {
-        "score": round(100 * total, 1),
+        "stars": stars(total), "raw": round(total, 3),
         "concepts": rows,
         "weakest": weakest,
         "assumed_prerequisites": sorted(prereqs, key=lambda k: -prereqs[k]),
-        "criteria_share": share,
+        "criteria": criteria_counts([c for c, _ in scored]),
     }
+
+
+# ---------- stars ----------
+
+def stars(raw: float) -> float:
+    """[0, 1] -> 1..5 in half-star steps."""
+    return round((1 + 4 * min(1.0, max(0.0, raw))) * 2) / 2
+
+
+def star_text(value: float | None) -> str:
+    if value is None:
+        return "–"
+    full, half = int(value), value % 1 == 0.5
+    return "★" * full + ("½" if half else "") + "☆" * (5 - full - half) + f" ({value:g}/5)"
 
 
 # ---------- report ----------
@@ -286,15 +300,15 @@ def markdown(stats: dict) -> str:
     lines = [f"# Lecture statistics: {stats['label']} {stats['title']}", "",
              f"Slides: {stats['pdf_path']} ({inf.get('pages_total')} pages). Rated by {stats['model']} "
              f"(prompt {stats['prompt_version']}), {stats['computed_at'][:10]}. Estimates for feedback, not grades.", "",
-             "| Measure | Score (0–100) | Why |", "|---|---|---|",
-             f"| Informativity (1 − redundancy) | {inf.get('score')} | {inf.get('note', '')} |",
-             f"| Self-containedness (concepts derivable from the slides alone) | {sc.get('score')} | "
+             "| Measure | Rating | Why |", "|---|---|---|",
+             f"| Informativity (1 − redundancy) | {star_text(inf.get('stars'))} | {inf.get('note', '')} |",
+             f"| Self-containedness (concepts derivable from the slides alone) | {star_text(sc.get('stars'))} | "
              f"{sc.get('note', '')} |", ""]
-    if inf.get("score") is not None:
+    if inf.get("stars") is not None:
         cats = ", ".join(f"{k} {v}" for k, v in inf["pages_by_category"].items() if v)
         lines += ["## Informativity", "",
                   f"{inf['pages_counted']} pages counted, {inf['pages_excluded_organizational']} organizational pages "
-                  f"excluded. Pages by category: {cats}. Redundancy: {inf['redundancy']}.", ""]
+                  f"excluded. Pages by category: {cats}.", ""]
         if inf["pages_without_new_information"]:
             lines.append("Pages without new information: " + "; ".join(
                 f"p. {p['page']} ({p['category']}{': ' + p['note'] if p['note'] else ''})"
@@ -304,16 +318,20 @@ def markdown(stats: dict) -> str:
         if sig["incremental_build_pages"] or sig["text_repeat_pages"]:
             lines += [f"Text signals: incremental builds on pages {sig['incremental_build_pages'] or '–'}, "
                       f"repeated page text on {sig['text_repeat_pages'] or '–'}.", ""]
-    if sc.get("score") is not None:
-        share = sc["criteria_share"]
+    if sc.get("stars") is not None:
+        crit = sc["criteria"]
+
+        def met(k: str) -> str:
+            return f"{crit[k]['fully_met']} of {crit[k]['applicable']}"
+
         lines += ["## Self-containedness", "",
-                  f"{len(sc['concepts'])} concepts. Fully met: defined {share['defined']} %, motivated "
-                  f"{share['motivated']} %, derivation complete {share['derivation']} %, notation defined "
-                  f"{share['notation']} %, example {share['example']} %, followable from the slides "
-                  f"{share['self_contained']} %.", ""]
+                  f"{len(sc['concepts'])} concepts. Fully met: defined {met('defined')}, motivated "
+                  f"{met('motivated')}, derivation complete {met('derivation')}, notation defined "
+                  f"{met('notation')}, example {met('example')}, followable from the slides "
+                  f"{met('self_contained')}.", ""]
         if sc["weakest"]:
             lines += ["Concepts that are hardest to follow from the slides alone:", ""]
-            lines += [f"- **{c['name']}** (p. {_pages(c)}, score {c['score']}): {c['gap']}"
+            lines += [f"- **{c['name']}** (p. {_pages(c)}, {star_text(c['stars'])}): {c['gap']}"
                       for c in sc["weakest"]]
             lines.append("")
         if sc["assumed_prerequisites"]:
@@ -374,8 +392,9 @@ def _worker(cat: catalog.Catalog):
             raw.client().put_object(Bucket=config.S3_BUCKET, Key=base_key + suffix, Body=body.encode(),
                                     ContentType=ctype)
         collection().replace_one({"_id": doc["_id"]}, stats, upsert=True)
-        print(f"  {doc['_id']}: informativity {stats['informativity']['score']}, "
-              f"self-containedness {stats['self_containedness']['score']} -> s3://{config.S3_BUCKET}/{base_key}.md")
+        print(f"  {doc['_id']}: informativity {star_text(stats['informativity']['stars'])}, "
+              f"self-containedness {star_text(stats['self_containedness']['stars'])} "
+              f"-> s3://{config.S3_BUCKET}/{base_key}.md")
 
     return work_one
 
@@ -385,12 +404,12 @@ def notes_input(stats: dict) -> str:
     inf, sc = stats["informativity"], stats["self_containedness"]
     data = {
         "lecture": f"{stats['label']} {stats['title']}",
-        "informativity": {k: inf.get(k) for k in ("score", "redundancy", "pages_counted", "pages_excluded_organizational",
+        "informativity": {k: inf.get(k) for k in ("stars", "pages_counted", "pages_excluded_organizational",
                                                   "pages_by_category")},
         "pages_by_category_and_new_information": _page_groups(stats["page_ratings"], inf),
         "notes_on_low_pages": [p for p in inf.get("pages_without_new_information", []) if p["note"]][:15],
-        "self_containedness": {"score": sc.get("score"), "criteria": criteria_counts(sc.get("concepts", []))},
-        "concepts": [{k: c[k] for k in ("name", "first_page", "last_page", "role", "score", "defined", "motivated", "derivation", "notation",
+        "self_containedness": {"stars": sc.get("stars"), "criteria": sc.get("criteria")},
+        "concepts": [{k: c[k] for k in ("name", "first_page", "last_page", "role", "stars", "defined", "motivated", "derivation", "notation",
                                         "example", "self_contained", "gap")} for c in sc.get("concepts", [])],
     }
     return json.dumps(data, ensure_ascii=False)
@@ -416,7 +435,8 @@ def write_notes(doc_id: str, stats: dict) -> ScoreNotes | None:
     try:
         notes, _ = llm.call_structured(
             "stats", f"{doc_id}:notes", "judge", ScoreNotes,
-            [SystemMessage(SYSTEM), HumanMessage(NOTES_TASK.format(data=notes_input(stats)))], max_tokens=1000)
+            [SystemMessage(SYSTEM), HumanMessage(NOTES_TASK.format(data=notes_input(stats)))],
+            max_tokens=4000)  # Haiku reasons first: ~1k output tokens before the answer
     except llm.ItemError as exc:
         print(f"  {doc_id} stats (notes): {exc.status} ({exc})")
         return None

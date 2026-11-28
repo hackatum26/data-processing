@@ -165,8 +165,7 @@ def test_informativity_excludes_organizational_and_skip_pages():
              {"page": 6, "category": "content", "new_information": "much", "note": ""}]
     res = informativity(pages, 6, skip={6})
     assert res["pages_counted"] == 4 and res["pages_excluded_organizational"] == 2
-    assert res["score"] == round(100 * (0 + 1 + 2 / 3 + 1 / 3) / 4, 1)  # 50.0
-    assert res["redundancy"] == 50.0
+    assert res["raw"] == 0.5 and res["stars"] == 3.0  # mean (0 + 1 + 2/3 + 1/3) / 4
     assert [p["page"] for p in res["pages_without_new_information"]] == [2]
 
 
@@ -182,7 +181,7 @@ def test_self_containedness_weights_core_concepts():
     assert concept_score(full) == 1.0
     assert concept_score(weak) == (0.5 + 0 + 0 + 0.5 + 0 + 0.5) / 6
     res = self_containedness([full, weak])
-    assert res["score"] == round(100 * (2 * 1.0 + 0.25) / 3, 1)
+    assert res["raw"] == round((2 * 1.0 + 0.25) / 3, 3) and res["stars"] == 4.0  # 1 + 4 * 0.75
     assert res["weakest"][0]["name"] == "Curse of dimensionality"
     assert res["assumed_prerequisites"] == ["hypersphere volume"]
 
@@ -205,3 +204,10 @@ def test_stats_only_for_slides():
     cat = catalog.load()
     ids = [d.id for d in eligible(cat.documents(["ml", "i2dl"], ["lecture", "exercise"], config.DATA_DIR))]
     assert "ml/2.1" in ids and "i2dl/Notes" not in ids and not any("/exercise/" in i for i in ids)
+
+
+def test_stars():
+    from pipeline.lecture_stats import star_text, stars
+
+    assert [stars(x) for x in (0, 0.06, 0.1, 0.5, 0.667, 0.78, 1)] == [1, 1, 1.5, 3, 3.5, 4, 5]
+    assert star_text(3.5) == "★★★½☆ (3.5/5)" and star_text(5.0) == "★★★★★ (5/5)" and star_text(None) == "–"
