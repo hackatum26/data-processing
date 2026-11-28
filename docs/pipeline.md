@@ -66,7 +66,9 @@ Users upload into `queue/{course}/{kind}/…pdf`. The course folder is the wiki 
   - keep every definition, formula (LaTeX), algorithm step and result;
   - describe figures;
   - add nothing that isn't on the slides;
-  - exercises: problem statement, the concepts it tests and the full solution steps.
+  - exercises: problem statement, the concepts it tests and the full solution steps (**Official solution**);
+    problems without one are solved by the model, marked **Generated solution (not official)**.
+- Prompt versions are per kind, so a prompt change only redoes documents of that kind.
 - The wiki's own topic names for those pages (the `###` key-point headings of its boxes) are passed as heading
   suggestions.
 - The model ends every `###` heading with a page tag `{p. 3–5}`. The code converts it to lecture pages and appends a

@@ -26,7 +26,9 @@ from pypdf import PdfReader, PdfWriter
 
 from . import catalog, config, llm, raw, work
 
-PROMPT_VERSION = "2026-11-29.1"
+PROMPT_VERSIONS = {"lecture": "2026-11-29.1", "exercise": "2026-11-29.2", "reading": "2026-11-29.1"}  # per kind:
+# a prompt change only redoes the documents of that kind
+GENERATED_LABEL = "Generated solution (not official)"
 
 _RULES = """- Keep every definition, formula, algorithm step, assumption and result. Write formulas in LaTeX ($...$ inline, $$...$$ display).
 - Describe figures and plots when they carry information (e.g. decision boundaries, loss curves).
@@ -47,9 +49,13 @@ You get the slides of one section of a lecture as a PDF. Summarize all of it.
     "exercise": f"""You write worked exercise notes in Markdown for a university wiki about machine learning.
 You get an exercise sheet or exam as a PDF, and its solution as a second PDF if one exists. Cover only the given pages.
 For every problem: a ### heading with the problem number and topic (page tag = pages of the problem in the first PDF),
-the full problem statement (with all given data
-and formulas), which concepts it tests, and, if a solution is given, every solution step and the final result.
-If there is no solution, do not solve the problem; write "No official solution." instead.
+the full problem statement (with all given data and formulas), which concepts it tests, and the solution:
+- If an official solution is given (the second PDF, or solutions inside the PDF itself), write every solution step
+  and the final result under a bold line "**Official solution**".
+- If no official solution is given for a problem, solve it yourself: under a bold line "**{GENERATED_LABEL}**"
+  write a complete, correct step-by-step solution with all derivations and the final result, using the methods and
+  notation of the course. Check every calculation. If a problem cannot be solved from the given information, say what
+  is missing instead of guessing.
 {_RULES}""",
     "reading": f"""You write detailed study notes in Markdown for a university wiki about machine learning.
 You get one section of additional reading (a script, book chapter or student notes) as a PDF. Summarize all of it.
@@ -77,7 +83,7 @@ def section_key(section: catalog.Section) -> str:
 
 
 def fingerprint(doc: dict, s: catalog.Section, model: str) -> str:
-    raw_fp = f"{doc['content_sha256']}|{s.index}|{s.title}|{s.start}-{s.end}|{PROMPT_VERSION}|{model}"
+    raw_fp = f"{doc['content_sha256']}|{s.index}|{s.title}|{s.start}-{s.end}|{PROMPT_VERSIONS[doc['kind']]}|{model}"
     return hashlib.sha1(raw_fp.encode()).hexdigest()
 
 
@@ -171,7 +177,7 @@ def _save_section(doc: dict, cat: catalog.Catalog, s: catalog.Section, model: st
         f"sections.{section_key(s)}": {
             "index": s.index, "title": s.title, "start": s.start, "end": s.end,
             "slide_link": catalog.slide_link(course, link_doc, s.start, s.end),
-            "fingerprint": fingerprint(doc, s, model), "model": model, "prompt_version": PROMPT_VERSION,
+            "fingerprint": fingerprint(doc, s, model), "model": model, "prompt_version": PROMPT_VERSIONS[doc["kind"]],
             "updated_at": datetime.now(UTC), **fields,
         },
         "updated_at": datetime.now(UTC),
@@ -192,6 +198,9 @@ def _finish(doc: dict, cat: catalog.Catalog) -> str:
         body = "\n\n".join(f"## {x['title']}\n\n{x['markdown']}" for x in ok)
         title = f"{_label(cat, doc)}: {doc['title']}" if doc["kind"] == "lecture" else _label(cat, doc)
         fields["markdown"] = f"# {title}\n\n{body}\n"
+        if doc["kind"] == "exercise":  # problems the model solved itself (no official solution)
+            fields["generated_solutions"] = body.count(f"**{GENERATED_LABEL}**")
+            fields["official_solutions"] = body.count("**Official solution**")
     summaries().update_one({"_id": doc["_id"]}, {"$set": fields})
     return status
 

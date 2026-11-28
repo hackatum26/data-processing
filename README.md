@@ -25,7 +25,7 @@ The three kinds:
 | Kind | Contents | Sections |
 |------|----------|----------|
 | `lecture` | lecture slides | from the wiki's `lectures.txt` (`§` lines) |
-| `exercise` (optional) | exercise sheets, old / mock exams; solution files are paired with their problem file automatically | whole sheet / exam |
+| `exercise` (optional) | exercise sheets, old / mock exams; solution files are paired with their problem file automatically. Problems without an official solution get a step-by-step solution from the LLM, marked **Generated solution (not official)** (counted in `summaries.generated_solutions`) | whole sheet / exam |
 | `reading` (optional) | scripts, student notes, books (e.g. Bishop, Jurafsky & Martin) | PDF outline (chapters, ≤ 40 pages); front/back matter skipped |
 
 Courses, lecture sections and the concept tree come from the wiki repo ([ML-resources](../ML-resources) `content/`).
