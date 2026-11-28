@@ -190,7 +190,9 @@ def test_self_containedness_weights_core_concepts():
 def test_stats_schemas_are_closed():
     from pipeline.lecture_stats import ConceptAudit, PageAudit
 
-    for model in (PageAudit, ConceptAudit):
+    from pipeline.lecture_stats import ScoreNotes
+
+    for model in (PageAudit, ConceptAudit, ScoreNotes):
         schema = model.model_json_schema()
         objects = [schema, *schema.get("$defs", {}).values()]
         assert all(o.get("additionalProperties") is False for o in objects if o.get("type") == "object")

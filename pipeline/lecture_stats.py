@@ -14,6 +14,7 @@ Two measures per lecture, both 0-100, aggregated in code from per-page / per-con
    standard prerequisites (calculus, linear algebra, probability)? Each answer maps to 1 / 0.5 / 0 (not applicable is
    left out); concept score = mean, lecture score = mean over concepts with core concepts weighted twice.
 
+Each measure gets a short `note` written by the LLM from the scores and ratings (why the score is what it is).
 Stored in MongoDB `lecture_stats` and as small files in Garage: stats/{course}/{lecture}.json and .md.
 Ratings are model estimates (model and prompt version are part of the file); they are meant as feedback, not grades.
 """
@@ -36,7 +37,7 @@ from . import catalog, config, llm, raw, work
 
 logging.getLogger("pypdf").setLevel(logging.ERROR)
 
-PROMPT_VERSION = "2026-11-28.1"
+PROMPT_VERSION = "2026-11-28.2"
 MAX_TOKENS = 12000
 
 SYSTEM = """You review the slides of one university lecture for its lecturer. Judge only what is on the slides
@@ -68,6 +69,30 @@ For each:
   algebra, probability)? (yes / partly / no)
 - missing_prerequisites: knowledge the slides assume but do not provide (beyond standard prerequisites), short names
 - gap: one sentence on what a student would miss, empty if nothing"""
+
+
+NOTES_TASK = """Below are the computed scores of one lecture and the ratings they were computed from.
+Write one short note per measure (2-3 sentences, max 60 words) for the lecturer that explains why the score is what it
+is: name the main reasons (page types, criteria, concepts) with at most 5 example page numbers. Do not restate the
+score. State facts from the data only, with counts where useful (e.g. "2 of 3 derivations are result only"); do not
+recompute or contradict the scores, and do not give general advice. Only the ratings below enter the scores.
+Write plain, fluent sentences. Example of the style:
+"Most counted pages introduce new material (18 of 30 add much). The score is lowered by 6 section-divider and outline
+pages and by incremental builds such as pages 12-14, which repeat the previous slide with one more bullet."
+
+How the scores are computed:
+- informativity = mean new information over all pages except organizational ones (none 0, little 1/3, some 2/3, much 1)
+- self_containedness = mean over concepts (core concepts count twice) of the criteria defined, motivated, derivation,
+  notation, example, self_contained (yes / complete / defined = 1, partly / steps_missing = 0.5, else 0;
+  not_applicable left out)
+
+{data}"""
+
+
+class ScoreNotes(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    informativity: str
+    self_containedness: str
 
 
 class Category(str, Enum):
@@ -237,14 +262,16 @@ def self_containedness(concepts: list[dict]) -> dict:
         for p in c["missing_prerequisites"]:
             prereqs[p.strip()] = prereqs.get(p.strip(), 0) + 1
     rows = [{**c, "score": round(100 * s)} for c, s in scored]
+    share = {k: round(100 * sum(1 for c, _ in scored if SCORES[k][c[k]] == 1)
+                      / max(1, sum(1 for c, _ in scored if SCORES[k][c[k]] is not None)))
+             for k in SCORES}
+    weakest = sorted((r for r in rows if r["gap"]), key=lambda r: r["score"])[:5]
     return {
         "score": round(100 * total, 1),
         "concepts": rows,
-        "weakest": sorted((r for r in rows if r["gap"]), key=lambda r: r["score"])[:5],
+        "weakest": weakest,
         "assumed_prerequisites": sorted(prereqs, key=lambda k: -prereqs[k]),
-        "criteria_share": {k: round(100 * sum(1 for c, _ in scored if SCORES[k][c[k]] == 1)
-                                    / max(1, sum(1 for c, _ in scored if SCORES[k][c[k]] is not None)))
-                           for k in SCORES},
+        "criteria_share": share,
     }
 
 
@@ -259,9 +286,10 @@ def markdown(stats: dict) -> str:
     lines = [f"# Lecture statistics: {stats['label']} {stats['title']}", "",
              f"Slides: {stats['pdf_path']} ({inf.get('pages_total')} pages). Rated by {stats['model']} "
              f"(prompt {stats['prompt_version']}), {stats['computed_at'][:10]}. Estimates for feedback, not grades.", "",
-             "| Measure | Score (0–100) |", "|---|---|",
-             f"| Informativity (1 − redundancy) | {inf.get('score')} |",
-             f"| Self-containedness (concepts derivable from the slides alone) | {sc.get('score')} |", ""]
+             "| Measure | Score (0–100) | Why |", "|---|---|---|",
+             f"| Informativity (1 − redundancy) | {inf.get('score')} | {inf.get('note', '')} |",
+             f"| Self-containedness (concepts derivable from the slides alone) | {sc.get('score')} | "
+             f"{sc.get('note', '')} |", ""]
     if inf.get("score") is not None:
         cats = ", ".join(f"{k} {v}" for k, v in inf["pages_by_category"].items() if v)
         lines += ["## Informativity", "",
@@ -337,6 +365,9 @@ def _worker(cat: catalog.Catalog):
             "self_containedness": self_containedness(results["concepts"]),
             "text_signals": signals, "page_ratings": results["pages"],
         }
+        notes = write_notes(doc["_id"], stats)
+        stats["informativity"]["note"] = notes.informativity if notes else None
+        stats["self_containedness"]["note"] = notes.self_containedness if notes else None
         base_key = f"stats/{doc['course']}/{doc['no']}"
         for suffix, body, ctype in ((".json", json.dumps(stats, indent=1, ensure_ascii=False), "application/json"),
                                     (".md", markdown(stats), "text/markdown; charset=utf-8")):
@@ -347,6 +378,49 @@ def _worker(cat: catalog.Catalog):
               f"self-containedness {stats['self_containedness']['score']} -> s3://{config.S3_BUCKET}/{base_key}.md")
 
     return work_one
+
+
+def notes_input(stats: dict) -> str:
+    """Compact JSON of the scores and the ratings behind them (no slide content)."""
+    inf, sc = stats["informativity"], stats["self_containedness"]
+    data = {
+        "lecture": f"{stats['label']} {stats['title']}",
+        "informativity": {k: inf.get(k) for k in ("score", "redundancy", "pages_counted", "pages_excluded_organizational",
+                                                  "pages_by_category")},
+        "pages_by_category_and_new_information": _page_groups(stats["page_ratings"], inf),
+        "notes_on_low_pages": [p for p in inf.get("pages_without_new_information", []) if p["note"]][:15],
+        "self_containedness": {"score": sc.get("score"), "criteria": criteria_counts(sc.get("concepts", []))},
+        "concepts": [{k: c[k] for k in ("name", "first_page", "last_page", "role", "score", "defined", "motivated", "derivation", "notation",
+                                        "example", "self_contained", "gap")} for c in sc.get("concepts", [])],
+    }
+    return json.dumps(data, ensure_ascii=False)
+
+
+def _page_groups(pages: list[dict], inf: dict) -> dict[str, dict[str, list[int]]]:
+    excluded_org = {p["page"] for p in pages if p["category"] == "organizational"}
+    groups: dict[str, dict[str, list[int]]] = {}
+    for p in sorted(pages, key=lambda x: x["page"]):
+        if p["page"] in excluded_org:
+            continue
+        groups.setdefault(p["category"], {}).setdefault(p["new_information"], []).append(p["page"])
+    return groups
+
+
+def criteria_counts(concepts: list[dict]) -> dict[str, dict[str, int]]:
+    """Per criterion: concepts where it fully holds / where it applies (not_applicable left out)."""
+    return {k: {"fully_met": sum(1 for c in concepts if SCORES[k][c[k]] == 1),
+                "applicable": sum(1 for c in concepts if SCORES[k][c[k]] is not None)} for k in SCORES}
+
+
+def write_notes(doc_id: str, stats: dict) -> ScoreNotes | None:
+    try:
+        notes, _ = llm.call_structured(
+            "stats", f"{doc_id}:notes", "judge", ScoreNotes,
+            [SystemMessage(SYSTEM), HumanMessage(NOTES_TASK.format(data=notes_input(stats)))], max_tokens=1000)
+    except llm.ItemError as exc:
+        print(f"  {doc_id} stats (notes): {exc.status} ({exc})")
+        return None
+    return notes
 
 
 def run(pending: list[dict], cat: catalog.Catalog, concurrency: int = 2) -> None:
