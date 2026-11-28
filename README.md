@@ -65,7 +65,8 @@ including formulas and figures. Gemini is an optional fallback (`LLM_PROVIDER=ge
 ```
 ├── docker-compose.yml     # Garage, MongoDB, Neo4j, the worker and the pipeline container
 ├── Dockerfile             # pipeline image (Python 3.13 + uv)
-├── base/                  # the base wiki snapshot (MongoDB collections, Neo4j graph, reports): base load / export
+├── base/                  # the base wiki snapshot (MongoDB collections, Neo4j graph, reports): base load / export;
+│                          #   tree.json = the base concept tree for the API
 ├── base.toml              # where the base PDFs are in mock-data/ (raw bucket keys -> files)
 ├── docker/garage/         # garage.toml and one-time init script (layout, key, buckets)
 ├── pipeline/              # python -m pipeline <command>
@@ -75,12 +76,14 @@ including formulas and figures. Gemini is an optional fallback (`LLM_PROVIDER=ge
 │   ├── structure.py       # lecture title + main sections (agent)
 │   ├── summarize.py       # (2) section summaries -> MongoDB
 │   ├── graph_seed.py      # (3) course / document / section skeleton -> Neo4j (no LLM)
-│   ├── concepts.py        # (3) concept agent + root agent: hierarchy, COVERS, glossary, uses
+│   ├── concepts.py        # (3) concept agent + root agent: hierarchy, COVERS, glossary, uses / related
 │   ├── wiki.py            # wiki pages (page-writer agent + generated pages)
 │   ├── lecture_stats.py   # per-lecture informativity + self-containedness report
 │   ├── flow.py            # per-document DAG used by the worker, progress events in `jobs`
 │   ├── upload.py          # add one lecture (+ exercise / reading) like the frontend will, print the timeline
 │   ├── evaluate.py        # checks of summaries, graph and pages (per document after every upload, or all)
+│   ├── tree.py            # concept tree + connections as JSON for the API
+│   ├── relations.py       # one-off relations agent: uses / related for the whole existing graph
 │   ├── llm/               # provider interface: bedrock.py (default), gemini.py (fallback)
 │   ├── preflight.py, runs.py, config.py
 ├── scripts/bedrock_spike.py  # Bedrock checks (key info, model access, PDF, caching)
@@ -116,11 +119,11 @@ Any S3 client works as well (endpoint `http://localhost:3900`, path-style, regio
 key layout above.
 
 The concept tree for the API (nested hierarchy + `uses` / `related` connections between concepts) as JSON:
-`docker compose run --rm pipeline tree --root computer-science > tree.json` (format in
+`docker compose run --rm pipeline tree --root computer-science --out tree.json` (format in
 [docs/pipeline.md](docs/pipeline.md#concept-tree-as-json-for-the-api)).
 
 One-off commands instead of the worker (`docker compose run --rm pipeline <command> [options]`): `all` (ingest + all
-stages once), `ingest`, `structure`, `summarize`, `stats`, `seed`, `concepts`, `wiki`, `eval`; `--dry-run` shows the
+stages once), `ingest`, `structure`, `summarize`, `stats`, `seed`, `concepts`, `wiki`, `eval`, `relations`; `--dry-run` shows the
 queue, the pending work and an estimate. They work on what is in the Raw DB index.
 
 | Option | |
@@ -154,8 +157,13 @@ The key is never baked into the image, logged or stored in MongoDB.
 
 ### Where to look
 
-- Neo4j browser: http://localhost:7474 (user `neo4j`, password from `.env`), e.g.
-  `MATCH p=(:Concept)-[:PART_OF*]->(r:Concept) WHERE NOT (r)-[:PART_OF]->() RETURN p`
+- Neo4j browser: http://localhost:7474 (user `neo4j`, password from `.env`), e.g. the indented tree under
+  Computer Science:
+  ```cypher
+  MATCH p = (c:Concept)-[:PART_OF*0..]->(:Concept {id: 'computer-science'})
+  WITH c, length(p) AS depth, [n IN reverse(nodes(p)) | n.label] AS path
+  RETURN reduce(s = '', i IN range(1, depth) | s + '    ') + c.label + '  (' + c.level + ')' AS tree ORDER BY path
+  ```
 - MongoDB `mongodb://localhost:27017`, database `wiki`: `wiki_pages`, `summaries`, `courses`, `documents`,
   `lecture_stats`, `jobs`, `runs`
 - Garage S3 `http://localhost:3900`: buckets `queue`, `raw`, `reports`

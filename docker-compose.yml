@@ -1,7 +1,8 @@
 # Start everything:   docker compose up -d garage mongo neo4j
 #                     ./docker/garage/init.sh            (once: layout, key, bucket)
-#                     docker compose run --rm pipeline   (upload -> summarize -> stats -> seed -> conceptualize -> concepts)
-#                     docker compose run --rm pipeline summarize --only ml/2.1 --dry-run
+#                     docker compose up -d worker        (processes uploads from the queue bucket)
+#                     docker compose run --rm pipeline base load   (once: the base wiki from base/)
+#                     docker compose run --rm pipeline upload LECTURE.pdf --course ml [--exercise … --reading …]
 # After a Bedrock key refresh in .env just rerun the same command: .env is read at every `run`, no rebuild needed.
 
 services:
@@ -51,7 +52,7 @@ services:
       AWS_REGION: eu-central-1
       PYTHONUNBUFFERED: "1"
     volumes:
-      - ./mock-data:/data:ro                # the wiki's base material (`base`) and demo uploads
+      - ./mock-data:/data:ro                # PDFs of the base wiki (raw bucket) and of `upload`
     profiles: [tools]
 
   worker:               # watches the queue bucket and processes everything pending

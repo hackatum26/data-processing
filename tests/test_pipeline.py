@@ -386,18 +386,18 @@ def test_material_belongs_to_its_lecture():
 
 
 def test_upload_plan_uses_the_three_sections(tmp_path, monkeypatch):
-    from pipeline import upload as demo
+    from pipeline import upload
 
     for name in ("2.1_kNN.pdf", "sheet.pdf", "sheet_solution.pdf", "ch2.pdf"):
         (tmp_path / name).write_bytes(b"%PDF")
     monkeypatch.setattr(config, "DATA_DIR", tmp_path)
     cat = catalog.Catalog({"ml": catalog.Course("ml", "Machine Learning", "ml", "ML")})
-    keys = [k for _, k in demo.upload_plan(cat, "ml", "2.1_kNN.pdf", None, ["sheet.pdf"], ["sheet_solution.pdf"],
+    keys = [k for _, k in upload.upload_plan(cat, "ml", "2.1_kNN.pdf", None, ["sheet.pdf"], ["sheet_solution.pdf"],
                                            ["ch2.pdf"])]
     assert keys == ["ml/lecture/2.1_kNN.pdf", "ml/exercise/2.1/sheet.pdf", "ml/exercise/2.1/sheet_solution.pdf",
                     "ml/reading/2.1/ch2.pdf"]
     with pytest.raises(SystemExit):
-        demo.upload_plan(cat, "ml", None, None, [], [], ["ch2.pdf"])  # reading needs its lecture
+        upload.upload_plan(cat, "ml", None, None, [], [], ["ch2.pdf"])  # reading needs its lecture
 
 
 def test_page_writer_additions_are_merged():

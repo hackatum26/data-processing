@@ -158,10 +158,10 @@ def cmd_structured(model_id: str):
 
     from pydantic import BaseModel, ConfigDict
 
-    tree = open(os.environ.get("WIKI_DIR", "../ML-resources/content") + "/tree.txt").read()
-    ids = [re.split(r"\s{2,}", line.strip())[1] for line in tree.splitlines()
-           if line.strip() and not line.startswith("#") and not line.endswith(":") and "->" not in line
-           and len(re.split(r"\s{2,}", line.strip())) >= 2]
+    import json  # concept ids of the base wiki graph (closed enum, like a large structured-output schema)
+
+    graph = json.load(open(os.path.join(os.path.dirname(__file__), "..", "base", "graph.json")))
+    ids = sorted(n["props"]["id"] for n in graph["nodes"] if "Concept" in n["labels"])[:120]
     ConceptId = Enum("ConceptId", {i: i for i in ids})
     Role = Enum("Role", {"primary": "primary", "mentioned": "mentioned"})
 

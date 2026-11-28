@@ -6,7 +6,7 @@ stored under the same key in the `raw` bucket (the done mirror), metadata sha256
     {_id: "ml/2.1" | "ml/exercise/exam-2019", course, kind, no, title, pdf_path (= raw key), pdf_rel, raw_key, sha256,
      pages, problem: {raw_key, sha256, pages, pdf_path} | null, content_sha256, sections: [{index, title, start, end}],
      structured: bool, lecture: "ml/2.1" | null (exercise / reading of that lecture; null = whole course),
-     source: "base" (mock-data via `base`) | "upload" (added by a professor; only these get lecture statistics)}
+     source: "base" (loaded from the base/ snapshot) | "upload" (added by a professor; only these get lecture statistics)}
 Lectures are indexed with sections [] and structured false; the structure agent (structure.py) adds title + sections.
 `courses` is the course registry: {_id, folder, title, label, created_at}.
 An exercise with a solution file is indexed by its solution file (it restates the problems, checked on all ML / I2DL

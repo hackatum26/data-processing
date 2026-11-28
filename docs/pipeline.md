@@ -33,7 +33,7 @@ The pipeline only handles case 2: each uploaded document is added to the wiki th
         │                concepts: place the document's concepts into the hierarchy ── Bedrock
         │                (+ root agent: new upper levels, e.g. "Computer Science")
         │                        ▼
-        │  (3) Graph DB   Neo4j: Concept hierarchy, COVERS, Term, USES, Course → Document → Section
+        │  (3) Graph DB   Neo4j: Concept hierarchy, COVERS, Term, USES / RELATED, Course → Document → Section
         │                        ▼
         │                wiki pages: concept pages (page writer) + generated pages ──────── Bedrock
         │                        ▼
@@ -126,7 +126,7 @@ blocks: [{heading, start, end, slide_link, markdown}], fingerprint, model, …}}
   - `new_concepts`: what the document teaches that the graph doesn't have yet, each under an existing concept or
     another new one; a new field when the material belongs to a discipline the graph doesn't have yet;
   - per section the concepts it covers (primary = taught in depth, mentioned);
-  - glossary terms (matched to existing terms), `uses` relations.
+  - glossary terms (matched to existing terms), `uses` and `related` connections (see below).
   Exercises only map onto existing concepts. New nodes are merged by normalized label, so the same concept from two
   lectures is one node; parent cycles are cut.
 - **Root agent:** whenever the graph has more than one top node (e.g. "Machine Learning" and "Databases"), a short
@@ -151,8 +151,8 @@ Besides the hierarchy (`PART_OF`), concepts are linked across branches:
 | `RELATED {kind: compared_with}` | the material contrasts them | k-Means ↔ Gaussian Mixture Model |
 
 The concept agent adds them for every uploaded document (`doc` = that document). For the base graph the relations
-agent (`python -m pipeline relations`, one-off, ~8 calls) added them for all concepts at once (`doc:
-"graph:relations"`).
+agent (`python -m pipeline relations`, one-off, 7 text calls of ≤ 60 concepts, each seeing the whole hierarchy)
+added them for all concepts at once (`doc: "graph:relations"`, a rerun replaces them): 165 `uses`, 99 `related`.
 
 ### Concept tree as JSON (for the API)
 
@@ -167,12 +167,13 @@ agent (`python -m pipeline relations`, one-off, ~8 calls) added them for all con
   "connections": [{"source": "residual-network", "target": "convolutional-neural-network", "type": "related",
                    "kind": "extends", "label": "adds skip connections to"},
                   {"source": "backpropagation", "target": "chain-rule", "type": "uses"}],
-  "counts": {"concepts": 384, "connections": …}
+  "counts": {"concepts": 376, "connections": 395}
 }
 ```
 
 Children are sorted by label; `taught_in` lists the lecture sections that teach the concept (primary `COVERS`);
-`page` is the id in `wiki_pages`; connections only include edges with both ends inside the tree.
+`page` is the id in `wiki_pages`; connections only include edges with both ends inside the tree, one per (source,
+target, type, kind). `base/tree.json` is the one of the base wiki; after uploads, run `tree` again.
 
 ## Wiki pages
 
@@ -180,9 +181,10 @@ MongoDB `wiki_pages` `{_id, kind, title, breadcrumb, markdown, sources, links, v
 previous versions in `wiki_history`. Page ids: `concept/{id}`, `course/{id}`, `lecture/{document id}`, `glossary`.
 
 - **Concept pages (page-writer agent):** for every concept a document teaches (primary) or creates, the agent gets
-  the current page and the document's summary blocks about it (with slide links) and returns the merged page:
-  definition, `## Key points` (`###` per aspect, each paragraph with its slide links), `## Related`. Material from
-  other documents stays; nothing is duplicated. Pages are updated in parallel, each by one document at a time.
+  the current page and the document's summary blocks about it (with slide links) and returns only what is new: an
+  optional definition and additions per `###` topic (new topics or new paragraphs for existing ones, each with its
+  slide links). The code merges them into `## Key points` and renders `## Related`, so material from other documents
+  is never rewritten or dropped. Pages are updated in parallel, each by one document at a time.
 - **Generated pages (no LLM):** upper levels (children, where taught), lecture / exercise / reading pages (summary per
   section with its concepts), course pages (lectures with sections, exercises, reading), glossary.
 
@@ -211,6 +213,7 @@ lecture is rated once.
 | `base/graph.json` | Neo4j nodes (labels, properties) and relationships |
 | `base/reports/` | lecture reports (reports bucket) |
 | `base/raw_files.json` | raw bucket key → PDF under `mock-data/` (the PDFs are not in the repo) |
+| `base/tree.json` | the concept tree + connections for the API (`tree` command, not read by `base load`) |
 
 - `python -m pipeline base load` wipes the databases (only with `--force` if the wiki already has documents; the
   `runs` cost log is kept) and loads the snapshot, including the PDFs into the raw bucket.
@@ -218,7 +221,8 @@ lecture is rated once.
   ([timing-test-2026-11-28.md](timing-test-2026-11-28.md)), then curated by hand: Deep Learning moved below Machine
   Learning (it was created as a parallel field because ML and I2DL were processed at the same time), duplicate
   concepts merged ("Random Forest" / "Random Forests"), Linear Algebra and Predicate Calculus placed under a
-  Mathematics field, all documents marked `source: "base"`. `python -m pipeline base export` writes the current
+  Mathematics field, all documents marked `source: "base"`; then the relations agent added the connections between
+  concepts. `python -m pipeline base export` writes the current
   databases back to `base/` after such changes.
 
 ## eval (no LLM)
@@ -262,6 +266,10 @@ docker compose run --rm pipeline upload "Maschinelles Lernen (TUM)/Lectures/2.1_
 docker compose run --rm pipeline upload --course ml --lecture 2.1 --reading paper.pdf   # more material later
 ```
 
+Measured (2026-11-28, Bedrock slow at the time): ML 2.1 (34 slides) + an exam with solution (16 pages) + a reading
+(12 pages) took **194 s** from upload until all three were stored: lecture structure 58 s, stats 59 s (in parallel),
+section summaries ~80 s, concepts 43 s, pages 11 s. Exercise and reading finish earlier, in parallel.
+
 The timeline comes from `jobs`: ingest, structure (sections), each section summary, stats, concepts (new concepts,
 new upper levels), wiki pages created / updated, eval checks, then where to look (Compass, `reports/`, Neo4j).
 
@@ -269,5 +277,8 @@ new upper levels), wiki pages created / updated, eval checks, then where to look
 
 - **Constraints:** Haiku only; keys last 12 hours.
 - **Scores are estimates:** the ratings are feedback; each report names model and prompt version.
+- **Known issues (from the ML 2.1 upload test):** section start pages of the structure agent sometimes lag one
+  section behind their titles; an uploaded reading may cover few existing concepts (the concept agent links readings
+  only loosely).
 - **Open for later:** the API contract with the frontend (upload = PUT into the queue with the key layout above,
   progress = `jobs`, content = `wiki_pages` / `summaries` / Neo4j), a check that the Gemini fallback still works.
