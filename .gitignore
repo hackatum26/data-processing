@@ -1,0 +1,12 @@
+# Mock data (local only)
+mock-data/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# IDE / OS
+.idea/
+.DS_Store
