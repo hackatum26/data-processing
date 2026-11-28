@@ -23,6 +23,7 @@ Ratings are model estimates (model and prompt version are part of the file); the
 
 import hashlib
 import json
+from concurrent.futures import ThreadPoolExecutor
 import logging
 import re
 from datetime import UTC, datetime
@@ -177,18 +178,6 @@ class ConceptAudit(BaseModel):
     concepts: list[Concept]
 
 
-class LectureAudit(BaseModel):
-    """Both audits in one call, so the slide PDF is read once."""
-    model_config = ConfigDict(extra="forbid")
-    pages: list[Page]
-    concepts: list[Concept]
-
-
-AUDIT_TASK = """Do two tasks on this PDF and return both lists.
-
-Task 1 (pages): {pages_task}
-
-Task 2 (concepts): {concepts_task}"""
 
 
 NEW_INFO = {"none": 0.0, "little": 1 / 3, "some": 2 / 3, "much": 1.0}
@@ -371,18 +360,29 @@ def _worker(cat: catalog.Catalog):
                      "of an earlier page.")
         if stop.is_set():
             return
-        task = AUDIT_TASK.format(pages_task=PAGES_TASK.format(pages=doc["pages"], hints=hints),
-                                 concepts_task=CONCEPTS_TASK)
-        with p.pdf_parts(data, label) as blocks:
-            try:
+        # two calls in parallel, each on the whole lecture (redundancy and derivability need all slides):
+        # wall time = the longer of the two instead of their sum; costs the PDF's input tokens twice
+        audits = (("pages", PageAudit, PAGES_TASK.format(pages=doc["pages"], hints=hints)),
+                  ("concepts", ConceptAudit, CONCEPTS_TASK))
+
+        def audit(key: str, schema: type, task: str):
+            with p.pdf_parts(data, label) as blocks:
                 res, _ = llm.call_structured(
-                    "stats", f"{doc['_id']}:audit", "judge", LectureAudit,
+                    "stats", f"{doc['_id']}:{key}", "judge", schema,
                     [SystemMessage(SYSTEM), HumanMessage([*blocks, {"type": "text", "text": task}])],
                     max_tokens=MAX_TOKENS)
-            except llm.ItemError as exc:
-                print(f"  {doc['_id']} stats (audit): {exc.status} ({exc})")
-                return
-        results = {key: [x.model_dump(mode="json") for x in getattr(res, key)] for key in ("pages", "concepts")}
+            return [x.model_dump(mode="json") for x in getattr(res, key)]
+
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            futures = {key: pool.submit(audit, key, schema, task) for key, schema, task in audits}
+            results = {}
+            for key, fut in futures.items():
+                try:
+                    results[key] = fut.result()
+                except llm.ItemError as exc:
+                    print(f"  {doc['_id']} stats ({key}): {exc.status} ({exc})")
+        if len(results) < 2:
+            return
         skip = course.skip_pages.get(doc["pdf_path"].split("/", 1)[1], set())
         stats = {
             "_id": doc["_id"], "course": doc["course"], "lecture_no": doc["no"], "title": doc["title"], "label": label,

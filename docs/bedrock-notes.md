@@ -66,3 +66,7 @@ do hit the cache). Kept as two calls anyway for quality; ML + I2DL ≈ 15 lectur
 Since 2026-11-29 the page ratings and the concept audit are **one call** (combined schema), so the PDF is read once:
 ML 2.1 61k input / 4.8k output / 28 s, I2DL 2 147k / 9.2k / 52 s; all pages rated (34/34, 85/85). Plus a text-only
 notes call (~3–4k input, ~2 s).
+
+Since 2026-11-28 (demo speed) the two audits run again as **two parallel calls** on the whole lecture PDF: wall time is
+the longer call instead of one long call (I2DL 2: pages 20 s ∥ concepts 24 s + notes 9 s = 34 s, was 55 s), at the
+price of reading the PDF twice (~146k input tokens per audit for 85 pages).

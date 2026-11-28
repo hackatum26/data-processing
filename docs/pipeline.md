@@ -88,10 +88,11 @@ explaining the rating:
 - **Self-containedness:** how easily the lecture's concepts can be derived from the slides alone (defined, motivated,
   derived completely, notation introduced, example, followable with standard prerequisites; core concepts count twice).
 
-Two calls per lecture:
-1. one audit call on the slide PDF that rates every page (category, how much new information it adds) and audits the
-   concepts;
-2. a text-only call that writes the two "why" notes from the ratings.
+Three calls per lecture, the first two in parallel and each on the whole slide PDF (redundancy and derivability can
+only be judged against all slides):
+1. page audit: every page's category and how much new information it adds;
+2. concept audit: the concepts the lecture teaches and how derivable each is from the slides;
+3. a text-only call that writes the two "why" notes from both results.
 
 The scores are computed in code (raw value r ∈ [0, 1] → 1 + 4r, rounded to half stars; r is kept as `raw`). Results
 go to MongoDB `lecture_stats`, plus `{course}/{lecture}.json` and `.md` in the Garage `reports` bucket. Each lecture is rated once;
@@ -146,11 +147,11 @@ More in [bedrock-notes.md](bedrock-notes.md).
 | Step | Calls | Input tokens | Time |
 |---|---|---|---|
 | Summaries | 4 | ~60k | ~40 s |
-| Stats | 2 | ~64k | ~30 s |
+| Stats | 3 (2 in parallel) | ~125k | ~20 s |
 | Section → concept mapping | 4 | ~7k each | ~3 s each |
 | Glossary / `uses` / new concepts | 1 | ~14k | ~30 s |
 
-I2DL 2 (85 pages): stats 2 calls, ~151k input tokens, ~54 s.
+I2DL 2 (85 pages): stats 3 calls (pages ∥ concepts, then notes), ~296k input tokens, ~34 s.
 
 `eval` for ML 2.1 (a check of the pipeline against the wiki, not part of the lecture statistics):
 - Concept recall 1.00, precision 0.22: the wiki links this lecture only to its `knn` and `eval` boxes, so the LLM's
@@ -183,7 +184,7 @@ Measured (Haiku 5.5, eu-central-1):
 | | before | now |
 |---|---|---|
 | ML 2.1 (34 pages), upload → all results | ~3 min | **48 s** |
-| I2DL 2 (85 pages), upload → all results | ~4 min | **58 s** (stats audit is the longest chain) |
+| I2DL 2 (85 pages), upload → all results | ~4 min | **49 s** (stats: page and concept audit in parallel) |
 | 33 exams / sheets (1,180 pages) | ~60 min, 14 truncated | **~5 min**, none truncated |
 
 ## Demo
