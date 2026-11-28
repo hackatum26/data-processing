@@ -20,7 +20,8 @@ ROOT = {"id": "cs", "label": "Computer Science", "kind": "root"}
 
 @cache
 def driver():
-    return GraphDatabase.driver(config.NEO4J_URI, auth=("neo4j", config.require("NEO4J_PASSWORD")))
+    return GraphDatabase.driver(config.NEO4J_URI, auth=("neo4j", config.require("NEO4J_PASSWORD")),
+                                notifications_min_severity="OFF")  # e.g. "property does not exist yet" on a fresh DB
 
 
 def q(query: str, **params):

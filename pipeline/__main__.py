@@ -108,13 +108,13 @@ def main(argv=None) -> int:
     est = None
     if llm_tasks:
         n, calls, tokens, est = estimate(cat, docs, args)
-        if "stats" in stages:  # 2 calls per lecture (page ratings + concepts), PDF cached for the second
+        if "stats" in stages:  # 3 calls per lecture: page ratings, concepts (PDF), notes (text only)
             from . import lecture_stats
 
             done = {d["_id"] for d in lecture_stats.collection().find({}, {"_id": 1})} if not args.force else set()
             todo = [d for d in lecture_stats.eligible(docs) if d.id not in done]
-            est += timedelta(seconds=len(todo) * 2 * 30 / max(1, args.concurrency))
-            print(f"  stats: {len(todo)} lectures pending (2 calls each)")
+            est += timedelta(seconds=len(todo) * 35 / max(1, args.concurrency))
+            print(f"  stats: {len(todo)} lectures pending (3 calls each)")
         print(f"  pending: {calls} sections in {n} documents; ~{tokens / 1e6:.1f} M input tokens (summaries); "
               f"~{est.total_seconds() / 60:.0f} min with concurrency {args.concurrency}")
     if args.dry_run:
