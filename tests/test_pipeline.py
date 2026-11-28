@@ -1,4 +1,4 @@
-"""Unit tests without network or databases. Catalog tests need the wiki (WIKI_DIR, default ../ML-resources/content)."""
+"""Unit tests without network or databases."""
 
 import base64
 from datetime import UTC, datetime
@@ -9,8 +9,6 @@ from botocore.exceptions import ClientError
 from pipeline import catalog, config
 from pipeline.llm import base
 from pipeline.llm.bedrock import BedrockProvider, key_info
-
-wiki = pytest.mark.skipif(not (config.WIKI_DIR / "tree.txt").exists(), reason="wiki not available")
 
 
 def fake_key(region="eu-central-1", date="20261128T092200Z", expires=43200) -> str:
@@ -107,54 +105,60 @@ def test_document_ids():
     assert (lec.id, ex.id) == ("ml/2.1", "ml/exercise/exam-2019")
 
 
-# ---------- wiki catalog ----------
-
-@wiki
-def test_catalog_lectures_and_sections():
-    cat = catalog.load()
-    lec = next(d for d in cat.lectures if d.id == "ml/2.1")
-    assert [s.start for s in lec.sections] == [2, 16, 20, 28]
-    ranges = catalog.with_ranges(lec, 34)
-    assert (ranges[0].start, ranges[0].end, ranges[-1].end) == (2, 15, 34)
-
-
-@wiki
-def test_catalog_tree():
-    cat = catalog.load()
-    assert len(cat.nodes) == 119
-    assert cat.nodes["knn"].parent == "cml" and cat.nodes["ce"].parent == "loss"
-
-
-@wiki
-def test_catalog_gold_links():
-    cat = catalog.load()
-    lec = next(d for d in cat.lectures if d.id == "ml/2.1")
-    knn = [sorted(g.pages) for g in cat.gold_for(lec) if g.box_id == "knn"]
-    assert [4, 5, 6, 7, 8] in knn and [10, 11, 12, 13] in knn
+# ---------- catalog ----------
 
 
 def test_slide_link_format():
-    course = catalog.Course("ml", "Maschinelles Lernen", "Maschinelles Lernen (TUM)")
-    lec = catalog.Document("ml", "2.1", "k-NN", "Lectures/2.1_kNN.pdf", [])
-    assert catalog.slide_link(course, lec, 10, 13) == \
-        "[ML 2.1, S. 10–13](<Maschinelles Lernen (TUM)/Lectures/2.1_kNN.pdf#page=10>)"
+    assert catalog.slide_link("ML", "2.1", "ml/lecture/2.1_kNN.pdf", 10, 13) == \
+        "[ML 2.1, S. 10–13](<ml/lecture/2.1_kNN.pdf#page=10>)"
+    assert catalog.slide_link("DBS", "3", "dbs/lecture/dbs1_03.pdf", 4, 4) == "[DBS 3, S. 4](<dbs/lecture/dbs1_03.pdf#page=4>)"
+
+
+# ---------- courses and documents from uploads ----------
+
+def test_lecture_no_from_file_name():
+    assert [catalog.lecture_no(x) for x in ("2.1_kNN", "2.Linear", "dbs1_03", "1_introduction", "intro")] == \
+        ["2.1", "2", "3", "1", "intro"]
+    d = catalog.lecture_document("ml", "2.1_kNN.pdf", "ml/lecture/2.1_kNN.pdf")
+    assert (d.id, d.title, d.pdf_rel, d.sections) == ("ml/2.1", "kNN", "lecture/2.1_kNN.pdf", [])
+
+
+def test_with_ranges_from_agent_starts():
+    secs = catalog.with_ranges([(20, "C"), (3, "A"), (10, "B"), (99, "out of range")], 30)
+    assert [(s.index, s.title, s.start, s.end) for s in secs] == [(1, "A", 3, 9), (2, "B", 10, 19), (3, "C", 20, 30)]
+
+
+def test_documents_from_keys_only_for_existing_courses():
+    cat = catalog.Catalog({"ml": catalog.Course("ml", "Machine Learning", "ml", "ML")})
+    docs = catalog.documents_from_keys(cat, [
+        "ml/lecture/2.1_kNN.pdf", "ml/exercise/sheet_03.pdf", "ml/exercise/sheet_03_solution.pdf",
+        "robotics/reading/book.pdf"])  # unknown course: not a document (ingest rejects it)
+    by_id = {d.id: d for d in docs}
+    assert set(by_id) == {"ml/2.1", "ml/exercise/sheet-03"}
+    assert by_id["ml/2.1"].raw_key == "ml/lecture/2.1_kNN.pdf"
+    sheet = by_id["ml/exercise/sheet-03"]
+    assert sheet.raw_key == "ml/exercise/sheet_03.pdf" and sheet.solution_raw_key == "ml/exercise/sheet_03_solution.pdf"
+    assert catalog.resolve_course(cat, "robotics") is None
+
+
+def test_base_material_lists_all_base_courses():
+    import tomllib
+
+    base = tomllib.loads(config.BASE_FILE.read_text())
+    cat = catalog.Catalog({}, base)
+    ids = [d.id for d in cat.documents(["ml", "i2dl", "dbs"], list(catalog.KINDS), config.DATA_DIR)]
+    if not (config.DATA_DIR / base["ml"]["folder"]).exists():
+        pytest.skip("mock-data not available")
+    assert "ml/2.1" in ids and "i2dl/6" in ids and "dbs/1" in ids and "dbs/6" in ids
+    assert "ml/reading/cs229-linalg" in ids and "i2dl/exercise/ss-2024-solutions-anon" in ids
 
 
 # ---------- schemas ----------
 
-@wiki
-def test_concept_schema_is_closed():
-    from pipeline.conceptualize import _schema
-
-    schema = _schema(catalog.load()).model_json_schema()
-    objects = [schema, *schema.get("$defs", {}).values()]
-    assert all(o.get("additionalProperties") is False for o in objects if o.get("type") == "object")
-    assert len(schema["$defs"]["ConceptId"]["enum"]) == 119
-
 
 # ---------- lecture stats ----------
 
-def test_informativity_excludes_organizational_and_skip_pages():
+def test_informativity_excludes_organizational_pages():
     from pipeline.lecture_stats import informativity
 
     pages = [{"page": 1, "category": "organizational", "new_information": "none", "note": "title"},
@@ -187,23 +191,12 @@ def test_self_containedness_weights_core_concepts():
 
 
 def test_stats_schemas_are_closed():
-    from pipeline.lecture_stats import ConceptAudit, PageAudit
-
-    from pipeline.lecture_stats import ScoreNotes
+    from pipeline.lecture_stats import ConceptAudit, PageAudit, ScoreNotes
 
     for model in (PageAudit, ConceptAudit, ScoreNotes):
         schema = model.model_json_schema()
         objects = [schema, *schema.get("$defs", {}).values()]
         assert all(o.get("additionalProperties") is False for o in objects if o.get("type") == "object")
-
-
-@wiki
-def test_stats_only_for_slides():
-    from pipeline.lecture_stats import eligible
-
-    cat = catalog.load()
-    ids = [d.id for d in eligible(cat.documents(["ml", "i2dl"], ["lecture", "exercise"], config.DATA_DIR))]
-    assert "ml/2.1" in ids and "i2dl/Notes" not in ids and not any("/exercise/" in i for i in ids)
 
 
 def test_stars():
@@ -235,22 +228,7 @@ def test_parse_blocks_keeps_text_before_first_heading():
     assert blocks[1]["start"] == 2
 
 
-@wiki
-def test_section_boxes_use_wiki_key_point_headings():
-    cat = catalog.load()
-    boxes = catalog.section_boxes(cat, "Maschinelles Lernen (TUM)/Lectures/2.1_kNN.pdf", 16, 19)
-    by_id = {b: heads for b, _, heads in boxes}
-    assert "Choosing k" in by_id["knn"] and "eval" in by_id
-
-
 # ---------- concept builder ----------
-
-@wiki
-def test_glossary_parser_reads_wiki_glossary():
-    cat = catalog.load()
-    assert len(cat.glossary) >= 150
-    val = next(t for t in cat.glossary if t.term == "Validation set")
-    assert "dev set" in val.aliases and val.definition.startswith("held-out data")
 
 
 def test_term_key():
@@ -258,29 +236,97 @@ def test_term_key():
     assert catalog.term_key("i.i.d.") == "i i d"
 
 
-def test_resolve_terms_matches_glossary_and_merges():
+def test_resolve_terms_matches_existing_terms_and_merges():
     from pipeline.concepts import resolve_terms
 
-    index = {catalog.term_key(n): catalog.GlossaryTerm("Validation set", ["dev set"], "held-out data …")
+    index = {catalog.term_key(n): {"name": "Validation set", "definition": "held-out data …"}
              for n in ("Validation set", "dev set")}
-    terms = [{"term": "Dev set", "aliases": [], "definition": "data for tuning", "section": 2, "concept_id": "eval"},
-             {"term": "validation sets", "aliases": [], "definition": "dup", "section": 2, "concept_id": "none"},
+    terms = [{"term": "Dev set", "aliases": [], "definition": "data for tuning", "section": 2, "concept": "eval"},
+             {"term": "validation sets", "aliases": [], "definition": "dup", "section": 2, "concept": ""},
              {"term": "Voronoi tessellation", "aliases": ["Voronoi diagram"], "definition": "cells", "section": 9,
-              "concept_id": "none"}]
+              "concept": ""}]
     out = resolve_terms(terms, "ml/2.1", {1, 2}, index)
     assert [t["name"] for t in out] == ["Validation set", "Voronoi tessellation"]
-    assert out[0]["known"] and out[0]["concept_id"] == "eval" and out[0]["section_id"] == "ml/2.1#02"
-    assert not out[1]["known"] and out[1]["section_id"] == "ml/2.1#01" and out[1]["concept_id"] is None
+    assert out[0]["known"] and out[0]["concept"] == "eval" and out[0]["section_id"] == "ml/2.1#02"
+    assert not out[1]["known"] and out[1]["section_id"] == "ml/2.1#01"
 
 
-@wiki
-def test_concept_builder_schema_is_closed():
-    from pipeline.concepts import _schema
+# ---------- concept graph on the fly ----------
 
-    schema = _schema(catalog.load()).model_json_schema()
-    objects = [schema, *schema.get("$defs", {}).values()]
-    assert all(o.get("additionalProperties") is False for o in objects if o.get("type") == "object")
-    assert "none" in schema["$defs"]["AnyIdOrNone"]["enum"]
+GRAPH = {"machine-learning": {"label": "Machine Learning", "level": "field", "parent": None},
+         "supervised-learning": {"label": "Supervised Learning", "level": "area", "parent": "machine-learning"}}
+
+
+def test_plan_new_resolves_parents_and_dedupes():
+    from pipeline.concepts import plan_new
+
+    new = [{"label": "Databases", "level": "field", "parent": "", "definition": "d"},
+           {"label": "Query Languages", "level": "area", "parent": "Databases", "definition": ""},
+           {"label": "SQL", "level": "topic", "parent": "query languages", "definition": ""},
+           {"label": "k-Nearest Neighbors", "level": "concept", "parent": "supervised-learning", "definition": ""},
+           {"label": "supervised learning", "level": "area", "parent": "", "definition": ""},  # exists already
+           {"label": "SQL", "level": "topic", "parent": "", "definition": ""}]  # duplicate in the same answer
+    create, by_key = plan_new(new, GRAPH)
+    assert [(c["id"], c["parent"]) for c in create] == [
+        ("databases", None), ("query-languages", "databases"), ("sql", "query-languages"),
+        ("k-nearest-neighbors", "supervised-learning")]
+    assert by_key[catalog.term_key("Supervised learning")] == "supervised-learning"
+
+
+def test_plan_new_unique_ids_and_cycles():
+    from pipeline.concepts import plan_new
+
+    nodes = {"sql": {"label": "Structured Query Language", "level": "topic", "parent": None}}
+    create, _ = plan_new([{"label": "SQL", "level": "topic", "parent": "B", "definition": ""},
+                          {"label": "B", "level": "topic", "parent": "SQL", "definition": ""}], nodes)
+    assert create[0]["id"] == "sql-2"
+    assert sum(1 for c in create if c["parent"] is None) == 1  # the cycle is cut
+
+
+def test_root_agent_only_with_several_top_nodes():
+    from pipeline.concepts import needs_root
+
+    assert not needs_root([]) and not needs_root([{"id": "machine-learning"}])
+    assert needs_root([{"id": "machine-learning"}, {"id": "databases"}])
+
+
+def test_graph_text_is_a_tree_listing():
+    from pipeline.concepts import graph_text
+
+    text = graph_text(GRAPH)
+    assert text.splitlines()[1:] == ["machine-learning | Machine Learning | field | -",
+                                     "supervised-learning | Supervised Learning | area | machine-learning"]
+    assert "empty" in graph_text({})
+
+
+def test_agent_schemas_are_closed():
+    from pipeline.concepts import DocConcepts, RootFix
+    from pipeline.structure import LectureOutline
+
+    for model in (DocConcepts, RootFix, LectureOutline):
+        schema = model.model_json_schema()
+        objects = [schema, *schema.get("$defs", {}).values()]
+        assert all(o.get("additionalProperties") is False for o in objects if o.get("type") == "object")
+
+
+def test_structure_sections_from_outline():
+    from pipeline.structure import LectureOutline, Part, sections_from
+
+    out = LectureOutline(lecture_title="k-NN", course_title="ML", course_label="ML",
+                         sections=[Part(page=2, title="Classification"), Part(page=16, title="Choosing k")])
+    assert [(s.start, s.end) for s in sections_from(out, 34)] == [(2, 15), (16, 34)]
+    empty = LectureOutline(lecture_title="k-NN", course_title="", course_label="", sections=[])
+    assert [(s.title, s.start, s.end) for s in sections_from(empty, 34)] == [("k-NN", 1, 34)]
+
+
+def test_generated_concept_page():
+    from pipeline.wiki import generated_concept_page
+
+    info = {"label": "Computer Science", "definition": "The study of computation.", "children": [
+        {"id": "machine-learning", "label": "Machine Learning"}, {"id": "databases", "label": "Databases"}],
+        "sections": [], "uses": [], "used_by": []}
+    md = generated_concept_page("computer-science", info)
+    assert md.startswith("# Computer Science\n") and "- [Databases](concept/databases)\n- [Machine Learning]" in md
 
 
 def test_parse_key():
@@ -290,24 +336,6 @@ def test_parse_key():
     assert catalog.parse_key("ml/2.1_kNN.pdf") is None  # no kind folder
     assert catalog.parse_key("ml/slides/x.pdf") is None
     assert catalog.parse_key("ml/lecture/notes.txt") is None
-
-
-@wiki
-def test_documents_from_keys_match_wiki():
-    cat = catalog.load()
-    docs = catalog.documents_from_keys(cat, [
-        "ml/lecture/2.1_kNN.pdf",                      # wiki lecture -> id, sections, wiki path
-        "Maschinelles Lernen (TUM)/lecture/new_topic.pdf",  # course by folder name, unknown lecture
-        "ml/exercise/sheet_03.pdf", "ml/exercise/sheet_03_solution.pdf",
-        "Robotics/reading/book.pdf",                   # course not in the wiki
-    ])
-    by_id = {d.id: d for d in docs}
-    knn = by_id["ml/2.1"]
-    assert knn.pdf_rel == "Lectures/2.1_kNN.pdf" and knn.sections and knn.raw_key == "ml/lecture/2.1_kNN.pdf"
-    assert "ml/new-topic" in by_id and by_id["ml/new-topic"].raw_key.startswith("Maschinelles Lernen (TUM)/lecture/")
-    sheet = next(d for d in docs if d.kind == "exercise")
-    assert sheet.raw_key == "ml/exercise/sheet_03.pdf" and sheet.solution_raw_key == "ml/exercise/sheet_03_solution.pdf"
-    assert any(d.course == "robotics" and d.kind == "reading" for d in docs)
 
 
 def test_exercise_chunks():
@@ -338,11 +366,3 @@ def test_queue_settles_by_etag(monkeypatch):
     assert ingest.pending(0)[0] == ["ml/lecture/a.pdf", "ml/lecture/b.pdf"]
 
 
-@wiki
-def test_exercise_prompt_covers_problems_starting_in_chunk():
-    from pipeline.summarize import _prompt
-
-    cat = catalog.load()
-    doc = {"course": "ml", "kind": "exercise", "no": "x", "title": "Exam", "pdf_path": "x/y.pdf", "problem": {"pages": 4}}
-    text = _prompt(cat, doc, catalog.Section(2, "Exam (pages 5–8)", 5, 8), 5)
-    assert "pages 1–4" in text and "page 5 is only there" in text and "official solution file" in text

@@ -1,63 +1,20 @@
-"""Evaluation against the wiki (python -m pipeline eval). Results are printed and stored in MongoDB `eval_runs`.
+"""Checks of the wiki (python -m pipeline eval), no LLM. Results are printed and stored in MongoDB `eval_runs`.
 
-- concepts: LLM COVERS edges vs the wiki's own slide links (COVERS source "wiki") -> precision / recall / F1 per document
-- uses / terms: LLM `uses` vs the wiki's `uses:` frontmatter for the same models; glossary terms found / in the wiki
-- checks:   deterministic checks of the summaries (balanced $ / $$, empty sections, slide links inside the page range)
-- judge:    (--judge, LLM) wiki key points citing the same pages vs the summary -> missing / contradicted statements
+- summaries: balanced $ / $$, empty / very short sections, page tags and ranges, duplicate headings across sections
+- graph:     a single root, no concept without parent (except the root), no duplicate labels, every child below its
+             parent's level, every section of a document covers at least one concept
+- pages:     every concept covered as primary has a page; every lecture has a lecture page
 """
 
 import re
+from collections import Counter
 from datetime import UTC, datetime
 
-from langchain_core.messages import HumanMessage, SystemMessage
-from pydantic import BaseModel, ConfigDict
-
-from . import catalog, llm, runs
+from . import catalog, runs
+from .concepts import LEVELS
 from .graph_seed import q
 from .summarize import summaries
-
-JUDGE_SYSTEM = """You check a lecture summary against curated wiki key points about the same slides.
-- missing: key points (definitions, formulas, results) that the summary does not contain at all.
-- contradicted: statements in the summary that contradict the key points or are scientifically wrong.
-Quote briefly. Empty lists if everything is fine. Different wording or notation is not an error."""
-
-
-class Judgement(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-    missing: list[str]
-    contradicted: list[str]
-
-
-def concept_scores(doc_id: str) -> dict | None:
-    rows = q("""MATCH (:Document {id: $id})-[:HAS_SECTION]->(:Section)-[r:COVERS]->(c:Concept)
-                RETURN r.source AS source, collect(DISTINCT c.id) AS ids""", id=doc_id)
-    by = {r["source"]: set(r["ids"]) for r in rows}
-    gold, pred = by.get("wiki", set()), by.get("llm", set())
-    if not gold or not pred:
-        return None
-    tp = len(gold & pred)
-    p, r = tp / len(pred), tp / len(gold)
-    return {"precision": round(p, 3), "recall": round(r, 3), "f1": round(2 * p * r / (p + r), 3) if tp else 0.0,
-            "missed": sorted(gold - pred), "extra": sorted(pred - gold)}
-
-
-def uses_scores(doc_id: str, cat: catalog.Catalog) -> dict | None:
-    """LLM `uses` of this document vs the wiki's `uses:` for the same models."""
-    rows = q("MATCH (a:Concept)-[:USES {source: 'llm', doc: $d}]->(b:Concept) RETURN a.id AS a, b.id AS b", d=doc_id)
-    pred = {(r["a"], r["b"]) for r in rows}
-    models = {a for a, _ in pred}
-    gold = {(m, u) for m in models for u in cat.method_meta.get(m, {}).get("uses", [])}
-    if not pred or not gold:
-        return None
-    tp = len(pred & gold)
-    return {"precision": round(tp / len(pred), 3), "recall": round(tp / len(gold), 3),
-            "missed": sorted(f"{a}->{b}" for a, b in gold - pred), "extra": sorted(f"{a}->{b}" for a, b in pred - gold)}
-
-
-def term_stats(doc_id: str) -> dict:
-    rows = q("""MATCH (t:Term)-[:DEFINED_IN {doc: $d}]->() RETURN count(DISTINCT t) AS n,
-                count(DISTINCT CASE WHEN t.known THEN t END) AS known""", d=doc_id)
-    return {"terms": rows[0]["n"], "in_wiki_glossary": rows[0]["known"]} if rows else {"terms": 0, "in_wiki_glossary": 0}
+from .wiki import pages
 
 
 def checks(doc: dict) -> list[str]:
@@ -93,52 +50,53 @@ def checks(doc: dict) -> list[str]:
     return problems
 
 
-def judge(doc: dict, cat: catalog.Catalog) -> list[dict]:
-    out = []
-    path = doc.get("pdf_path")
-    for key, s in sorted((doc.get("sections") or {}).items()):
-        pages = set(range(s["start"], s["end"] + 1))
-        points = [g.text for g in cat.gold if g.path == path and g.pages & pages]
-        if s.get("status") != "ok" or not points:
-            continue
-        content = "Wiki key points:\n\n" + "\n\n".join(dict.fromkeys(points)) + f"\n\nSummary:\n\n{s['markdown']}"
-        try:
-            res, _ = llm.call_structured("eval", f"{doc['_id']}#{key}", "judge", Judgement,
-                                         [SystemMessage(JUDGE_SYSTEM), HumanMessage(content)])
-        except llm.ItemError as exc:
-            out.append({"section": key, "error": str(exc)})
-            continue
-        out.append({"section": key, "missing": res.missing, "contradicted": res.contradicted})
-    return out
+def graph_checks() -> list[str]:
+    problems = []
+    tops = [r["label"] for r in q("MATCH (c:Concept) WHERE NOT (c)-[:PART_OF]->() RETURN c.label AS label")]
+    if len(tops) != 1:
+        problems.append(f"{len(tops)} top nodes instead of 1: {', '.join(sorted(tops)[:8])}")
+    labels = Counter(catalog.term_key(r["label"]) for r in q("MATCH (c:Concept) RETURN c.label AS label"))
+    dups = [k for k, n in labels.items() if n > 1]
+    if dups:
+        problems.append(f"duplicate concept labels: {', '.join(dups[:8])}")
+    rank = {lv: i for i, lv in enumerate(LEVELS)}
+    for r in q("MATCH (c:Concept)-[:PART_OF]->(p:Concept) RETURN c.label AS c, c.level AS cl, p.label AS p, p.level AS pl"):
+        if rank.get(r["cl"], 9) < rank.get(r["pl"], 9):
+            problems.append(f"'{r['c']}' ({r['cl']}) below '{r['p']}' ({r['pl']})")
+    for r in q("""MATCH (d:Document)-[:HAS_SECTION]->(s:Section) WHERE NOT (s)-[:COVERS]->()
+                  RETURN d.id AS d, count(s) AS n"""):
+        problems.append(f"{r['d']}: {r['n']} sections without concepts")
+    return problems
 
 
-def run(docs: list[catalog.Document], cat: catalog.Catalog, with_judge: bool = False) -> None:
+def page_checks() -> list[str]:
+    have = {p["_id"] for p in pages().find({}, {"_id": 1})}
+    problems = [f"concept/{r['id']}: no page" for r in q(
+        "MATCH (:Section)-[:COVERS {role: 'primary'}]->(c:Concept) RETURN DISTINCT c.id AS id")
+        if f"concept/{r['id']}" not in have]
+    problems += [f"lecture/{r['id']}: no page" for r in q("MATCH (d:Document) RETURN d.id AS id")
+                 if f"lecture/{r['id']}" not in have]
+    return problems
+
+
+def run(docs: list[catalog.Document], cat: catalog.Catalog) -> None:
     results = []
     for d in docs:
         doc = summaries().find_one({"_id": d.id})
         if not doc:
             continue
-        res = {"doc": d.id, "kind": d.kind, "concepts": concept_scores(d.id), "uses": uses_scores(d.id, cat),
-               "terms": term_stats(d.id), "checks": checks(doc)}
-        if with_judge:
-            res["judge"] = judge(doc, cat)
+        res = {"doc": d.id, "kind": d.kind, "checks": checks(doc)}
         results.append(res)
-        c = res["concepts"]
-        line = f"  {d.id}: " + (f"concepts P {c['precision']:.2f} R {c['recall']:.2f} F1 {c['f1']:.2f}" if c
-                                 else "concepts: no wiki gold or no LLM edges")
-        if res["uses"]:
-            line += f", uses P {res['uses']['precision']:.2f} R {res['uses']['recall']:.2f}"
-        line += f", {res['terms']['terms']} terms ({res['terms']['in_wiki_glossary']} in glossary)"
-        line += f", {len(res['checks'])} check issues"
-        if with_judge:
-            line += (f", judge: {sum(len(j.get('missing', [])) for j in res['judge'])} missing,"
-                     f" {sum(len(j.get('contradicted', [])) for j in res['judge'])} contradicted")
-        print(line)
+        print(f"  {d.id}: {len(res['checks'])} summary issues")
         for p in res["checks"][:5]:
             print(f"      {p}")
-        if c and c["missed"]:
-            print(f"      missed: {', '.join(c['missed'])}")
-    scored = [r["concepts"] for r in results if r["concepts"]]
-    if scored:
-        print(f"  mean F1 {sum(s['f1'] for s in scored) / len(scored):.2f} over {len(scored)} documents")
-    runs.db()["eval_runs"].insert_one({"run_id": runs.RUN_ID, "at": datetime.now(UTC), "results": results})
+    graph, page = graph_checks(), page_checks()
+    n = q("MATCH (c:Concept) RETURN count(c) AS n")[0]["n"]
+    print(f"  graph: {n} concepts, {len(graph)} issues")
+    for p in graph[:15]:
+        print(f"      {p}")
+    print(f"  pages: {pages().count_documents({})} pages, {len(page)} issues")
+    for p in page[:15]:
+        print(f"      {p}")
+    runs.db()["eval_runs"].insert_one({"run_id": runs.RUN_ID, "at": datetime.now(UTC), "results": results,
+                                       "graph": graph, "pages": page})

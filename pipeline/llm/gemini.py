@@ -90,4 +90,3 @@ class GeminiProvider:
 
     def preflight(self, tasks: list[str]) -> None:
         _key()
-        return None

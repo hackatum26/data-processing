@@ -1,15 +1,14 @@
 """Per-document flow: every stage of one document as a small DAG, sections in parallel.
 
-    ingest ─┬─ graph skeleton (seed, no LLM)
-            ├─ stats audit + notes (lectures only) ─────────────────────────────┐
-            ├─ summary §1 ─ mapping §1 ─┐                                       │
-            ├─ summary §2 ─ mapping §2 ─┼─ joined summary ─ concepts (glossary) ┴─ done
-            └─ summary §n ─ mapping §n ─┘
+    ingest ─ graph skeleton ─┬─ stats audit + notes (lectures only) ──────────────────────────────────┐
+                             └─ structure (lectures: title + sections) ─┬─ summary §1 ─┐              │
+                                                                        ├─ summary §2 ─┼─ concepts ─ wiki pages ┴─ done
+                                                                        └─ summary §n ─┘  (+ root agent)
 
 LLM latency is dominated by output length (~250 tokens/s), not by the number of calls, so a document finishes in about
 the time of its slowest chain instead of the sum of all its calls. All LLM calls of all documents share one thread
 pool (PARALLEL_CALLS); Bedrock throttling is retried by botocore. Every step reuses the stage modules (same prompts,
-same fingerprints), so the flow and the single-stage commands can be mixed freely and a rerun skips finished work.
+same fingerprints), so a rerun skips finished work.
 
 Progress goes to MongoDB `jobs` (one event per step: {doc, stage, section, status, text, at}), which the demo command
 prints as a timeline and a frontend can poll.
@@ -23,10 +22,18 @@ from functools import cache
 
 from pymongo import MongoClient
 
-from . import catalog, config, llm, raw
+from . import (
+    catalog,
+    config,
+    graph_seed,
+    lecture_stats,
+    llm,
+    raw,
+    structure,
+    summarize,
+    wiki,
+)
 from . import concepts as concepts_mod
-from . import conceptualize, graph_seed, lecture_stats, summarize
-from .graph_seed import q
 
 
 @cache
@@ -45,9 +52,7 @@ class Flow:
         self.calls = ThreadPoolExecutor(parallel_calls or config.PARALLEL_CALLS, thread_name_prefix="call")
         self.docs = ThreadPoolExecutor(parallel_docs, thread_name_prefix="doc")
         self.summarizer = summarize.Summarizer(cat)
-        self.mapper = conceptualize.Mapper(cat)
         self.stats_one = lecture_stats._worker(cat)
-        self.concepts_one = concepts_mod._worker(cat)
         self.stop = threading.Event()
         self.fatal: llm.FatalLLMError | None = None
         self._lock = threading.Lock()
@@ -102,25 +107,22 @@ class Flow:
             return
         doc = found[0]
         graph_seed.seed_documents([d], self.cat)
+        stats_job = (self.calls.submit(self._guard, d.id, "stats", self._stats, doc)
+                     if lecture_stats.plan([d]) else None)  # runs next to everything else, joined at the end
+        if structure.plan([d]):
+            if not self._guard(d.id, "structure", self._structure, doc):
+                if stats_job:
+                    stats_job.result()
+                return
+            doc = raw.indexed([d])[0]
+            graph_seed.seed_documents([d], self.cat)
         self.summarizer.start(doc)
         pending = next((p.sections for p in summarize.plan([d])), [])
-        jobs_: list[Future] = []
-
-        stats_job = (self.calls.submit(self._guard, d.id, "stats", self._stats, doc)
-                     if lecture_stats.plan([d]) else None)  # runs next to the summaries, joined at the end
-
         if pending:
             data, problem = self.summarizer.pdf(doc)
             event(d.id, "summary", "running", f"{len(pending)} sections in parallel")
-            jobs_ += [self.calls.submit(self._guard, d.id, "summary", self._section, doc, s, data, problem)
-                      for s in pending]
-        pending_keys = {summarize.section_key(s) for s in pending}
-        for sumdoc, secs in conceptualize.plan([d]):  # summaries done earlier but not mapped yet
-            for sec in secs:
-                if sec["id"].split("#")[-1] not in pending_keys:
-                    jobs_.append(self.calls.submit(self._guard, d.id, "mapping", self._map, sumdoc, sec))
-
-        wait(jobs_)
+            wait([self.calls.submit(self._guard, d.id, "summary", self._section, doc, s, data, problem)
+                  for s in pending])
         if self.stop.is_set():
             return
         status = self.summarizer.finish(doc)
@@ -128,12 +130,27 @@ class Flow:
             sumdoc = summarize.summaries().find_one({"_id": d.id}, {"sections_done": 1, "sections_total": 1})
             event(d.id, "summary", status, f"summary {status}: {sumdoc['sections_done']}/{sumdoc['sections_total']}"
                                            " sections")
-        if concepts_mod.plan([d]):
-            self._guard(d.id, "concepts", self._concepts, d)
+        result = None
+        todo = concepts_mod.plan([d])
+        if todo:
+            result = self._guard(d.id, "concepts", self._concepts, todo[0])
+        if result is not None or not wiki.pages().find_one({"_id": f"lecture/{d.id}"}, {"_id": 1}):
+            self._guard(d.id, "wiki", self._wiki, d.id, result)
         if stats_job:
             stats_job.result()
         if not self.stop.is_set():
             event(d.id, "done", "ok", "all results stored")
+
+    def _structure(self, doc: dict) -> bool:
+        event(doc["_id"], "structure", "running", f"finding the main sections of {doc['pages']} pages")
+        secs = structure.run_one(doc, self.cat)
+        if secs is None:
+            event(doc["_id"], "structure", "failed", "no structure, see the worker log")
+            return False
+        title = raw.documents().find_one({"_id": doc["_id"]}, {"title": 1})["title"]
+        event(doc["_id"], "structure", "ok", f"\"{title}\": " + "; ".join(f"§{s.index} {s.title} (p. {s.start}–{s.end})"
+                                                                         for s in secs))
+        return True
 
     def _section(self, doc: dict, s: catalog.Section, data: bytes, problem: bytes | None) -> None:
         t = time.monotonic()
@@ -145,18 +162,6 @@ class Flow:
         event(doc["_id"], "summary", status, f"§{s.index} {s.title}: {len(heads)} blocks"
               + (f" ({'; '.join(heads[:3])}{' …' if len(heads) > 3 else ''})" if heads else ""),
               section=s.index, seconds=round(time.monotonic() - t, 1))
-        if status == "ok":
-            sumdoc = summarize.summaries().find_one({"_id": doc["_id"]}, {"kind": 1, "title": 1, "no": 1})
-            self._map(sumdoc, {"id": f"{doc['_id']}#{key}", **sec})
-
-    def _map(self, sumdoc: dict, sec: dict) -> None:
-        n = self.mapper.section(sumdoc, sec)
-        if n is None:
-            return
-        ids = [r["id"] for r in q("MATCH (:Section {id: $sid})-[r:COVERS {source: 'llm'}]->(c) "
-                                  "RETURN c.id AS id, r.role AS role ORDER BY r.role DESC", sid=sec["id"])]
-        event(sumdoc["_id"], "mapping", "ok", f"§{int(sec['id'].split('#')[-1])} → {', '.join(ids[:5])}"
-              + (" …" if len(ids) > 5 else ""), section=int(sec["id"].split("#")[-1]))
 
     def _stats(self, doc: dict) -> None:
         event(doc["_id"], "stats", "running", "rating every page and concept of the slides")
@@ -167,13 +172,24 @@ class Flow:
                   f"informativity {lecture_stats.star_text(st['informativity']['stars'])}, "
                   f"self-containedness {lecture_stats.star_text(st['self_containedness']['stars'])}")
 
-    def _concepts(self, d: catalog.Document) -> None:
-        for sumdoc in concepts_mod.plan([d]):
-            self.concepts_one(sumdoc, self.stop)
-        r = q("""MATCH (t:Term)-[:DEFINED_IN {doc: $d}]->() WITH count(DISTINCT t) AS terms,
-                       sum(CASE WHEN t.known THEN 1 ELSE 0 END) AS known
-                 OPTIONAL MATCH ()-[u:USES {source: 'llm', doc: $d}]->()
-                 RETURN terms, known, count(u) AS uses""", d=d.id)
-        r = r[0] if r else {"terms": 0, "known": 0, "uses": 0}
-        event(d.id, "concepts", "ok", f"{r['terms']} glossary terms ({r['known']} already in the wiki), "
-                                      f"{r['uses']} uses relations")
+    def _concepts(self, sumdoc: dict) -> dict | None:
+        event(sumdoc["_id"], "concepts", "running", "placing the document's concepts into the graph")
+        r = concepts_mod.run_one(sumdoc, self.cat)
+        if r is None:
+            event(sumdoc["_id"], "concepts", "failed", "concept call failed, see the worker log")
+            return None
+        new = ", ".join(r["new"][:8]) + (" …" if len(r["new"]) > 8 else "")
+        event(sumdoc["_id"], "concepts", "ok",
+              f"{len(r['new'])} new concepts{f' ({new})' if new else ''}, {len(r['primary'])} taught, "
+              f"{r['terms']} glossary terms ({r['known_terms']} already in the wiki), {r['uses']} uses"
+              + (f"; new upper levels: {', '.join(r['roots'])}" if r["roots"] else ""),
+              new=r["new"], roots=r["roots"])
+        return r
+
+    def _wiki(self, doc_id: str, result: dict | None) -> None:
+        event(doc_id, "wiki", "running", "updating the wiki pages")
+        r = wiki.update(doc_id, self.cat, result, self.calls)
+        names = [p.split("/", 1)[1] for p in r["created"] + r["updated"]]
+        event(doc_id, "wiki", "ok", f"{len(r['created'])} pages created, {len(r['updated'])} updated"
+              + (f" ({', '.join(names[:8])}{' …' if len(names) > 8 else ''})" if names else "")
+              + f", lecture/{doc_id}, course/{doc_id.split('/')[0]}, glossary", **r)

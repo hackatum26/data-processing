@@ -4,7 +4,7 @@ Sections come from the Raw DB index (wiki "§" sections for lectures, PDF outlin
 Each call gets only the section's pages (exercises: chunks of <= 4 pages of the solution file, + 1 page so a problem
 can finish, + the same pages of the problem sheet when both files line up), so the model cannot drift into
 neighbouring sections and sections run in parallel. Every "###" block ends with its pages ({p. a–b} in the excerpt's numbering), which the
-code turns into a wiki slide link per block. The wiki's own topic names for these pages are passed as heading hints.
+code turns into a slide link per block (target: the PDF in the raw bucket).
 Every finished section is saved right away with a fingerprint, so a rerun (e.g. after a key refresh) continues where it
 stopped and never repeats finished sections.
 
@@ -130,13 +130,7 @@ def _prompt(cat: catalog.Catalog, doc: dict, s: catalog.Section, excerpt: int) -
     else:
         where = f"The attached PDF is this section only ({n} pages)."
     solution = (" The PDF is the official solution file." if doc.get("problem") else "")
-    hints = ""
-    boxes = catalog.section_boxes(cat, doc["pdf_path"], s.start, s.end)
-    if boxes:
-        names = [f"{label} ({', '.join(heads)})" if heads else label for _, label, heads in boxes]
-        hints = ("\nThe course wiki covers these pages under these topics; use their names as ### headings where they "
-                 "fit, split or add headings where the slides need it: " + "; ".join(names) + ".")
-    return f"Course: {course.title}. {kind}.{solution}\nSection: \"{s.title}\". {where}{hints}"
+    return f"Course: {course.title}. {kind}.{solution}\nSection: \"{s.title}\". {where}"
 
 
 _TAG = re.compile(r"\s*\{\s*(?:p|pp|S)\.?\s*(\d+)(?:\s*[–-]\s*(\d+))?\s*\}\s*$")
@@ -174,17 +168,16 @@ def render_blocks(blocks: list[dict]) -> str:
     return "\n\n".join(out)
 
 
-def _link_doc(doc: dict) -> catalog.Document:
-    return catalog.Document(doc["course"], doc["no"], doc["title"], doc["pdf_path"].split("/", 1)[1], [], kind=doc["kind"])
+def link(cat: catalog.Catalog, doc: dict, start: int, end: int) -> str:
+    name = doc["no"] if doc["kind"] == "lecture" else doc["title"]
+    return catalog.slide_link(cat.courses[doc["course"]].label, name, doc["raw_key"], start, end)
 
 
 def _save_section(doc: dict, cat: catalog.Catalog, s: catalog.Section, model: str, **fields) -> None:
-    course = cat.courses[doc["course"]]
-    link_doc = _link_doc(doc)
     summaries().update_one({"_id": doc["_id"]}, {"$set": {
         f"sections.{section_key(s)}": {
             "index": s.index, "title": s.title, "start": s.start, "end": s.end,
-            "slide_link": catalog.slide_link(course, link_doc, s.start, s.end),
+            "slide_link": link(cat, doc, s.start, s.end),
             "fingerprint": fingerprint(doc, s, model), "model": model, "prompt_version": PROMPT_VERSIONS[doc["kind"]],
             "updated_at": datetime.now(UTC), **fields,
         },
@@ -249,9 +242,8 @@ class Summarizer:
             _save_section(doc, self.cat, s, self.model, status=exc.status, error=str(exc), markdown=None, blocks=[])
             return exc.status
         blocks = parse_blocks(text, s.start - 1, s.start, s.end)
-        course, link_doc = self.cat.courses[doc["course"]], _link_doc(doc)
         for blk in blocks:
-            blk["slide_link"] = catalog.slide_link(course, link_doc, blk["start"], blk["end"])
+            blk["slide_link"] = link(self.cat, doc, blk["start"], blk["end"])
         _save_section(doc, self.cat, s, self.model, status="ok", markdown=render_blocks(blocks), blocks=blocks,
                       error=None)
         untagged = sum(1 for b in blocks if not b["tagged"])

@@ -4,7 +4,7 @@ Two measures per lecture, each shown as 1-5 stars (half stars possible), aggrega
 
 1. Informativity (= 1 - redundancy). Every page is rated: category (organizational / structure / content / example /
    recap) and how much new information it adds (none / little / some / much = 0, 1/3, 2/3, 1).
-   Organizational pages (course logistics, exam info, contact, title page) and the wiki's skip-pages are excluded.
+   Organizational pages (course logistics, exam info, contact, title page) are excluded.
        informativity = mean(new information) over the remaining pages,  redundancy = 1 - informativity
    Pages whose extracted text is contained in the next page (incremental builds) or repeats an earlier page are passed
    to the model as hints and reported separately; the model decides with the rendered page (figures can still differ).
@@ -23,9 +23,9 @@ Ratings are model estimates (model and prompt version are part of the file); the
 
 import hashlib
 import json
-from concurrent.futures import ThreadPoolExecutor
 import logging
 import re
+from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime
 from enum import Enum
 from functools import cache
@@ -197,8 +197,8 @@ def collection():
 
 
 def eligible(docs: list[catalog.Document]) -> list[catalog.Document]:
-    """Lecture slides only: lecture documents inside a slides folder (not e.g. student notes)."""
-    return [d for d in docs if d.kind == "lecture" and "/" in d.pdf_rel and "notes" not in d.pdf_rel.lower()]
+    """Lecture slides only (student notes, scripts and books are uploaded as reading)."""
+    return [d for d in docs if d.kind == "lecture"]
 
 
 def fingerprint(doc: dict, model: str) -> str:
@@ -383,7 +383,7 @@ def _worker(cat: catalog.Catalog):
                     print(f"  {doc['_id']} stats ({key}): {exc.status} ({exc})")
         if len(results) < 2:
             return
-        skip = course.skip_pages.get(doc["pdf_path"].split("/", 1)[1], set())
+        skip: set[int] = set()  # organizational pages are excluded via the page audit's categories
         stats = {
             "_id": doc["_id"], "course": doc["course"], "lecture_no": doc["no"], "title": doc["title"], "label": label,
             "pdf_path": doc["pdf_path"], "model": model, "prompt_version": PROMPT_VERSION,

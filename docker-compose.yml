@@ -48,12 +48,10 @@ services:
       MONGO_URI: mongodb://mongo:27017
       NEO4J_URI: bolt://neo4j:7687
       DATA_DIR: /data
-      WIKI_DIR: /wiki
       AWS_REGION: eu-central-1
       PYTHONUNBUFFERED: "1"
     volumes:
-      - ./mock-data:/data:ro                # only for `enqueue` (development)
-      - ../ML-resources/content:/wiki:ro   # wiki: courses, lectures + sections, concept tree
+      - ./mock-data:/data:ro                # the wiki's base material (`base`) and demo uploads
     profiles: [tools]
 
   worker:               # watches the queue bucket and processes everything pending

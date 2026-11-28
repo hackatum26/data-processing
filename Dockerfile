@@ -4,7 +4,7 @@ WORKDIR /app
 COPY pyproject.toml uv.lock ./
 # add --extra gemini to use LLM_PROVIDER=gemini
 RUN uv sync --locked --no-dev --no-install-project
-COPY sources.toml ./
+COPY base.toml ./
 COPY pipeline ./pipeline
 COPY scripts ./scripts
 # Secrets (.env) are never part of the image: compose passes them at container start (see .dockerignore).

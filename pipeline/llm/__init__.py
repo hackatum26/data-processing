@@ -8,7 +8,15 @@ import time
 from functools import cache
 
 from .. import config, runs
-from .base import AuthKeyError, FatalLLMError, ItemError, ModelAccessError, Provider, Usage, scrub  # noqa: F401
+from .base import (  # noqa: F401
+    AuthKeyError,
+    FatalLLMError,
+    ItemError,
+    ModelAccessError,
+    Provider,
+    Usage,
+    scrub,
+)
 
 # Never let SDK debug logging print request headers (they carry the API key).
 for _name in ("botocore", "boto3", "urllib3", "langchain_aws", "httpx", "google"):
@@ -28,19 +36,29 @@ def provider() -> Provider:
     raise SystemExit(f"Unknown LLM_PROVIDER={config.LLM_PROVIDER!r}: use bedrock or gemini")
 
 
+DROPPED = ("Connection was closed", "Could not connect", "Read timeout", "Connection reset")
+RETRIES = 2  # extra attempts after a dropped connection (botocore already retries throttling)
+
+
 def _run(stage: str, item: str, task: str, fn):
     p = provider()
-    start = time.time()
-    try:
-        result, message = fn(p)
-    except Exception as exc:  # noqa: BLE001 - every failure is classified and logged
-        mapped = p.classify(exc)
-        status = ("auth_expired" if isinstance(mapped, AuthKeyError) else "model_denied" if isinstance(mapped, ModelAccessError)
-                  else getattr(mapped, "status", "failed"))
-        runs.log(stage, item, p.name, p.model_id(task), Usage(), time.time() - start, status, error=scrub(mapped))
-        if mapped is exc:
-            raise
-        raise mapped from None
+    for attempt in range(RETRIES + 1):
+        start = time.time()
+        try:
+            result, message = fn(p)
+            break
+        except Exception as exc:  # noqa: BLE001 - every failure is classified and logged
+            mapped = p.classify(exc)
+            status = ("auth_expired" if isinstance(mapped, AuthKeyError)
+                      else "model_denied" if isinstance(mapped, ModelAccessError)
+                      else getattr(mapped, "status", "failed"))
+            runs.log(stage, item, p.name, p.model_id(task), Usage(), time.time() - start, status, error=scrub(mapped))
+            if status == "failed" and attempt < RETRIES and any(d in str(exc) for d in DROPPED):
+                time.sleep(2 * (attempt + 1))
+                continue
+            if mapped is exc:
+                raise
+            raise mapped from None
     usage = p.usage(message) if message is not None else Usage()
     try:
         if message is not None:

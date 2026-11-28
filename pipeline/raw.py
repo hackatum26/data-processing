@@ -3,8 +3,11 @@
 Users upload into the `queue` bucket ({course}/{lecture|exercise|reading}/…pdf, see ingest.py). Ingested PDFs are
 stored under the same key in the `raw` bucket (the done mirror), metadata sha256 + pages + kind.
 `documents` (one per lecture / exercise / reading document) is what the later stages read, never the input folders:
-    {_id: "ml/2.1" | "ml/exercise/exam-2019", course, kind, no, title, pdf_path, pdf_rel, raw_key, sha256, pages,
-     problem: {raw_key, sha256, pages, pdf_path} | null, content_sha256, sections: [{index, title, start, end}], box_ids}
+    {_id: "ml/2.1" | "ml/exercise/exam-2019", course, kind, no, title, pdf_path (= raw key), pdf_rel, raw_key, sha256,
+     pages, problem: {raw_key, sha256, pages, pdf_path} | null, content_sha256, sections: [{index, title, start, end}],
+     structured: bool}
+Lectures are indexed with sections [] and structured false; the structure agent (structure.py) adds title + sections.
+`courses` is the course registry: {_id, folder, title, label, created_at}.
 An exercise with a solution file is indexed by its solution file (it restates the problems, checked on all ML / I2DL
 exams); `problem` points to the problem sheet, which is stored in the raw bucket too.
 """
@@ -48,8 +51,22 @@ def client():
 
 
 @cache
+def db():
+    return MongoClient(config.MONGO_URI)[config.MONGO_DB]
+
+
 def documents():
-    return MongoClient(config.MONGO_URI)[config.MONGO_DB]["documents"]
+    return db()["documents"]
+
+
+def courses():
+    return db()["courses"]
+
+
+def register_course(course: catalog.Course) -> None:
+    courses().update_one({"_id": course.id}, {"$setOnInsert": {
+        "folder": course.folder, "title": course.title, "label": course.label, "created_at": datetime.now(UTC)}},
+        upsert=True)
 
 
 def get(key: str, bucket: str | None = None) -> bytes:
@@ -96,10 +113,10 @@ def outline(reader: PdfReader) -> list[tuple[int, int, str]]:
     return out
 
 
-def sections_for(doc: catalog.Document, course: catalog.Course, reader: PdfReader) -> list[catalog.Section]:
+def sections_for(doc: catalog.Document, reader: PdfReader) -> list[catalog.Section]:
     pages = len(reader.pages)
-    if doc.kind == "lecture" and doc.sections:
-        return catalog.with_ranges(doc, pages, course.skip_pages.get(doc.pdf_rel))
+    if doc.kind == "lecture":  # sections come from the structure agent
+        return []
     if doc.kind == "exercise":  # fixed chunks of <= 4 pages, summarized in parallel; exam bookmarks are per
         # sub-question (1-2 pages), the prompt assigns each problem to the chunk where it starts instead
         return catalog.outline_sections(doc.title, pages, [], single_max=EXERCISE_CHUNK + 1, max_pages=EXERCISE_CHUNK)
@@ -113,26 +130,29 @@ def _sha(data: bytes) -> str:
 
 def store(doc: catalog.Document, cat: catalog.Catalog, data: bytes, sol_data: bytes | None = None) -> str:
     """Put a document (and its solution) into the raw bucket and index it. Returns uploaded / unchanged."""
-    course = cat.courses[doc.course]
+    register_course(cat.courses[doc.course])
     reader = PdfReader(BytesIO(data))
     pages, sha = len(reader.pages), _sha(data)
     problem = None
     if sol_data is not None:  # the solution file restates the problems: it becomes the document
         changed_problem = _put(doc.raw_key, data, sha, pages, doc)
-        problem = {"raw_key": doc.raw_key, "sha256": sha, "pages": pages, "pdf_path": cat.path(doc)}
+        problem = {"raw_key": doc.raw_key, "sha256": sha, "pages": pages, "pdf_path": doc.raw_key}
         doc.pdf_rel, doc.raw_key = doc.solution_rel, doc.solution_raw_key
         doc.solution_rel = doc.solution_raw_key = None
         data, reader = sol_data, PdfReader(BytesIO(sol_data))
         pages, sha = len(reader.pages), _sha(sol_data)
     changed = _put(doc.raw_key, data, sha, pages, doc) or (problem is not None and changed_problem)
-    sections = sections_for(doc, course, reader)
-    documents().update_one({"_id": doc.id}, {"$set": {
-        "course": doc.course, "kind": doc.kind, "no": doc.no, "title": doc.title, "pdf_path": cat.path(doc),
-        "pdf_rel": doc.pdf_rel, "raw_key": doc.raw_key, "sha256": sha, "pages": pages, "solution": None,
-        "problem": problem, "content_sha256": _sha(f"{sha}|{problem['sha256'] if problem else ''}".encode()),
-        "sections": [{"index": s.index, "title": s.title, "start": s.start, "end": s.end} for s in sections],
-        "box_ids": doc.box_ids, "updated_at": datetime.now(UTC),
-    }}, upsert=True)
+    content_sha = _sha(f"{sha}|{problem['sha256'] if problem else ''}".encode())
+    old = documents().find_one({"_id": doc.id}, {"content_sha256": 1, "structured": 1, "title": 1, "sections": 1})
+    fields = {"course": doc.course, "kind": doc.kind, "no": doc.no, "pdf_path": doc.raw_key, "pdf_rel": doc.pdf_rel,
+              "raw_key": doc.raw_key, "sha256": sha, "pages": pages, "solution": None, "problem": problem,
+              "content_sha256": content_sha, "updated_at": datetime.now(UTC)}
+    if not (old and old.get("content_sha256") == content_sha and old.get("structured")):  # keep agent sections
+        sections = sections_for(doc, reader)
+        fields |= {"title": doc.title, "structured": doc.kind != "lecture",
+                   "sections": [{"index": s.index, "title": s.title, "start": s.start, "end": s.end} for s in sections]}
+    documents().update_one({"_id": doc.id}, {"$set": fields}, upsert=True)
+    sections = fields.get("sections", old.get("sections") if old else [])
     extra = f" (solution file; problem sheet {problem['pages']} p.)" if problem else ""
     status = "stored" if changed else "unchanged"
     print(f"  {status} {doc.id}: {pages} pages{extra}, {len(sections)} sections")
@@ -148,8 +168,8 @@ def index_documents(courses: list[str] | None = None, kinds: list[str] | None = 
         query["kind"] = {"$in": kinds}
     order = {k: i for i, k in enumerate(catalog.KINDS)}
     rows = sorted(documents().find(query), key=lambda d: (d["course"], order.get(d["kind"], 9), _natural(d["_id"])))
-    return [catalog.Document(d["course"], d["no"], d["title"], d.get("pdf_rel") or d["pdf_path"].split("/", 1)[-1],
-                             [], d.get("box_ids") or [], kind=d["kind"], raw_key=d["raw_key"]) for d in rows]
+    return [catalog.Document(d["course"], d["no"], d["title"], d.get("pdf_rel") or "", kind=d["kind"],
+                             raw_key=d["raw_key"]) for d in rows]
 
 
 def _natural(text: str) -> list:

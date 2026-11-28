@@ -1,0 +1,26 @@
+# The wiki's base material: which files under mock-data/ `python -m pipeline base` uploads into the queue bucket
+# (queue/{course id}/{lecture|exercise|reading}/…). The worker builds the base wiki from them; these course ids are the
+# wiki's courses. Afterwards new material is added on top, one item at a time, to an existing course id
+# (`python -m pipeline demo …` or any S3 upload). Course titles, lecture sections and the concept graph all come
+# from the uploaded files.
+#
+#   folder    course folder under mock-data/
+#   lecture   lecture slides            (globs relative to the folder)
+#   exercise  exercise sheets / exams    (solution files are paired by name)
+#   reading   additional reading         (scripts, notes, books)
+
+[ml]
+folder = "Maschinelles Lernen (TUM)"
+lecture = ["Lectures/*.pdf"]
+exercise = ["Old exams/solution-5 - a b.pdf"]
+reading = ["prerequisites/cs229-linalg.pdf"]
+
+[i2dl]
+folder = "I2DL"
+lecture = ["Lectures/*.pdf"]
+exercise = ["Altklausuren/SS_2024_Solutions_anon.pdf"]
+reading = ["I2DL-student-lecture-notes.pdf"]
+
+[dbs]
+folder = "Datenbanksysteme"
+lecture = ["*.pdf"]

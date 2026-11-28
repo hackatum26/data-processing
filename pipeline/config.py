@@ -1,5 +1,5 @@
 """Settings. Secrets come from .env (see .env.example); everything else has a default here.
-Container-specific values (endpoints, AWS_REGION, WIKI_DIR=/wiki) are set in docker-compose.yml."""
+Container-specific values (endpoints, AWS_REGION, DATA_DIR=/data) are set in docker-compose.yml."""
 
 import os
 from pathlib import Path
@@ -18,12 +18,8 @@ def require(name: str) -> str:
 
 
 # Input
-DATA_DIR = Path(_env("DATA_DIR", "mock-data"))
-WIKI_DIR = Path(_env("WIKI_DIR", "../ML-resources/content"))
-SOURCES_FILE = Path(_env("SOURCES_FILE", str(Path(__file__).resolve().parent.parent / "sources.toml")))
-COURSES = [c.strip() for c in _env("COURSES", "ml,i2dl").split(",") if c.strip()]  # project scope: ML + I2DL
-# lecture | exercise | reading. reading is off by default: books have 600-1000 pages (see --dry-run for the cost).
-KINDS = [k.strip() for k in _env("KINDS", "lecture,exercise").split(",") if k.strip()]
+DATA_DIR = Path(_env("DATA_DIR", "mock-data"))  # base material of the wiki (see base.toml)
+BASE_FILE = Path(_env("BASE_FILE", str(Path(__file__).resolve().parent.parent / "base.toml")))
 
 # (1) Raw DB (Garage)
 S3_ENDPOINT = _env("S3_ENDPOINT", "http://localhost:3900")

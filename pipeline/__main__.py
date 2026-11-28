@@ -1,17 +1,19 @@
 """python -m pipeline <command> [options]
 
     watch          worker: ingest the queue bucket and process everything pending, every WATCH_INTERVAL seconds
+    base           upload the wiki's base material (mock-data, see base.toml) into the queue; the worker builds it
+    courses        list the wiki's courses (ids for uploads)
+    demo PDF       upload one lecture / exercise / reading to an existing course and print the worker's timeline
     ingest         (1) Raw DB: queue bucket -> raw bucket (done mirror) + `documents` index in MongoDB  (no LLM)
+    structure      (1) lecture title + main sections from the slides -> `documents`                   (LLM)
     summarize      (2) Summary DB: section summaries -> MongoDB `summaries`                            (LLM)
     stats          lecture statistics for the lecturer (informativity, self-containedness)
                    -> MongoDB `lecture_stats` + reports bucket {course}/{lecture}.json/.md             (LLM)
-    seed           (3) Graph DB: wiki taxonomy + course/document/section skeleton                     (no LLM)
-    conceptualize  (3) Graph DB: sections -> wiki concepts (COVERS)                                   (LLM)
-    concepts       (3) Graph DB: glossary terms, `uses` relations, new concepts                       (LLM)
+    seed           (3) Graph DB: course/document/section skeleton                                     (no LLM)
+    concepts       (3) Graph DB: concepts + hierarchy (new upper levels), COVERS, glossary, uses      (LLM)
+    wiki           wiki pages in MongoDB `wiki_pages` (concept pages by the page writer)              (LLM)
     all            ingest + all stages once (per document, sections in parallel: see flow.py)
-    eval           compare with the wiki (concept F1, summary checks; --judge adds an LLM check)
-    enqueue        development: upload local course folders (mock-data) into the queue bucket
-    demo PDF       live demo: upload one lecture (path under mock-data) and print the worker's timeline
+    eval           checks of summaries, concept graph and pages (no LLM)
 """
 
 import argparse
@@ -21,28 +23,29 @@ from datetime import timedelta
 
 from . import catalog, config, llm, raw
 
-STAGES = ["ingest", "summarize", "stats", "seed", "conceptualize", "concepts"]
-LLM_STAGES = {"summarize": "summarize", "stats": "judge", "conceptualize": "conceptualize", "concepts": "conceptualize"}
+STAGES = ["ingest", "structure", "seed", "summarize", "stats", "concepts", "wiki"]
+LLM_STAGES = {"structure": "summarize", "summarize": "summarize", "stats": "judge", "concepts": "conceptualize",
+              "wiki": "summarize"}
 DEFAULT_LATENCY = {"summarize": 20.0, "conceptualize": 6.0}  # seconds per call, Phase 0 numbers (Haiku 5.5)
 TOKENS_PER_PAGE = 1750  # Phase 0: 34-page PDF ~ 59k input tokens
 
 
 def parse_args(argv=None):
     ap = argparse.ArgumentParser(prog="pipeline", description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
-    ap.add_argument("command", nargs="?", default="all", choices=[*STAGES, "all", "eval", "enqueue", "watch", "demo"])
-    ap.add_argument("path", nargs="?", help="demo: PDF under mock-data, e.g. 'Maschinelles Lernen (TUM)/Lectures/2.1_kNN.pdf'")
-    ap.add_argument("--course", default="ml", help="demo: course folder in the queue (default: %(default)s)")
+    ap.add_argument("command", nargs="?", default="all",
+                    choices=[*STAGES, "all", "eval", "base", "courses", "watch", "demo"])
+    ap.add_argument("path", nargs="?", help="demo: PDF (path under mock-data or absolute)")
+    ap.add_argument("--course", help="demo: id of an existing course (see `courses`)")
+    ap.add_argument("--kind", default="lecture", choices=catalog.KINDS, help="demo: kind of material (default: %(default)s)")
+    ap.add_argument("--solution", help="demo, exercise: the solution PDF to the uploaded sheet")
     ap.add_argument("--reindex", action="store_true", help="ingest: rebuild the documents index from the raw bucket")
-    ap.add_argument("--courses", default=",".join(config.COURSES),
-                    help="course ids, e.g. ml,i2dl, or 'all' (default: %(default)s; watch: all)")
-    ap.add_argument("--kinds", default=",".join(config.KINDS),
-                    help="lecture,exercise,reading or 'all' (default: %(default)s; watch: all)")
+    ap.add_argument("--courses", default="all", help="course ids, e.g. ml,i2dl, or 'all' (default: %(default)s)")
+    ap.add_argument("--kinds", default="all", help="lecture,exercise,reading or 'all' (default: %(default)s)")
     ap.add_argument("--only", action="append", help="document id or prefix, e.g. ml/2.1 or ml/exercise (repeatable)")
     ap.add_argument("--limit", type=int, help="at most N documents")
     ap.add_argument("--force", action="store_true", help="redo sections even if they are up to date")
     ap.add_argument("--dry-run", action="store_true", help="show pending work and an estimate; no writes, no LLM calls")
     ap.add_argument("--allow-partial", action="store_true", help="start even if the key expires before the run ends")
-    ap.add_argument("--judge", action="store_true", help="eval: also run the LLM judge against wiki key points")
     ap.add_argument("--concurrency", type=int, default=2, help="documents processed in parallel (default: %(default)s)")
     return ap.parse_args(argv)
 
@@ -67,7 +70,7 @@ def select(cat: catalog.Catalog, args, courses=None, kinds=None) -> list[catalog
 
 def estimate(docs, args) -> tuple[int, int, timedelta]:
     """(summarize calls, input tokens, duration) of the pending LLM work. Reads MongoDB, writes nothing."""
-    from . import lecture_stats, raw, runs, summarize
+    from . import lecture_stats, runs, summarize
 
     calls = tokens = 0
     for p in summarize.plan(docs, args.force):
@@ -77,8 +80,7 @@ def estimate(docs, args) -> tuple[int, int, timedelta]:
             tokens += (n + 1) * (2 if p.doc.get("problem") else 1) * TOKENS_PER_PAGE if p.doc["kind"] == "exercise" \
                 else n * TOKENS_PER_PAGE
     model = llm.provider().model_id("summarize")
-    secs = calls * (runs.avg_latency("summarize", model, DEFAULT_LATENCY["summarize"])
-                    + runs.avg_latency("conceptualize", model, DEFAULT_LATENCY["conceptualize"]))
+    secs = calls * runs.avg_latency("summarize", model, DEFAULT_LATENCY["summarize"])
     stats_todo = len(lecture_stats.plan(docs, args.force))
     secs += stats_todo * 35
     print(f"  pending: {calls} sections, {stats_todo} lecture reports; ~{tokens / 1e6:.1f} M input tokens (summaries)")
@@ -86,32 +88,44 @@ def estimate(docs, args) -> tuple[int, int, timedelta]:
 
 
 def run_stages(cat: catalog.Catalog, docs: list[catalog.Document], stages: list[str], args) -> None:
-    for stage in stages:
-        if stage == "summarize":
-            from . import summarize
+    from . import concepts, graph_seed, lecture_stats, structure, summarize, wiki
 
+    for stage in stages:
+        if stage == "structure":
+            print("(1) lecture structure (title + main sections)")
+            for doc in structure.plan(docs, args.force):
+                structure.run_one(doc, cat)
+        elif stage == "seed":
+            print("(3) Graph DB: course / document / section skeleton -> Neo4j")
+            graph_seed.run(docs, cat)
+        elif stage == "summarize":
             print("(2) Summary DB: section summaries -> MongoDB")
             summarize.run(summarize.plan(docs, args.force), cat, args.concurrency)
         elif stage == "stats":
-            from . import lecture_stats
-
             print(f"Lecture statistics -> MongoDB lecture_stats + s3://{config.REPORTS_BUCKET}/")
             lecture_stats.run(lecture_stats.plan(docs, args.force), cat, args.concurrency)
-        elif stage == "seed":
-            from . import graph_seed
-
-            print("(3) Graph DB: taxonomy + document skeleton -> Neo4j")
-            graph_seed.run(docs, cat)
-        elif stage == "conceptualize":
-            from . import conceptualize
-
-            print("(3) Graph DB: sections -> wiki concepts")
-            conceptualize.run(conceptualize.plan(docs, args.force), cat, args.concurrency)
         elif stage == "concepts":
-            from . import concepts
+            print("(3) Graph DB: concepts, hierarchy, COVERS, glossary, uses")
+            for doc in concepts.plan(docs, args.force):  # one after another: each sees the graph of the previous
+                concepts.run_one(doc, cat)
+        elif stage == "wiki":
+            print("Wiki pages -> MongoDB wiki_pages")
+            for d in docs:
+                r = wiki.update(d.id, cat, None)
+                print(f"  {d.id}: {len(r['created'])} pages created, {len(r['updated'])} updated")
 
-            print("(3) Graph DB: glossary terms, uses, new concepts")
-            concepts.run(concepts.plan(docs, args.force), cat, args.concurrency)
+
+def list_courses(cat: catalog.Catalog) -> int:
+    rows = raw.documents().aggregate([{"$group": {"_id": {"c": "$course", "k": "$kind"}, "n": {"$sum": 1}}}])
+    counts: dict[str, dict[str, int]] = {}
+    for r in rows:
+        counts.setdefault(r["_id"]["c"], {})[r["_id"]["k"]] = r["n"]
+    print(f"{'id':8} {'label':6} {'title':40} lectures exercises reading")
+    for c in sorted(cat.courses.values(), key=lambda c: c.id):
+        n = counts.get(c.id, {})
+        print(f"{c.id:8} {c.label:6} {c.title[:40]:40} {n.get('lecture', 0):8} {n.get('exercise', 0):9} "
+              f"{n.get('reading', 0):7}")
+    return 0
 
 
 def watch(cat: catalog.Catalog, args) -> int:
@@ -119,11 +133,10 @@ def watch(cat: catalog.Catalog, args) -> int:
     flow.py (all its stages, sections in parallel). Documents already in the Raw DB are checked once at start.
     Without a usable Bedrock key it keeps ingesting and pauses the LLM work (refresh the key in .env, then
     `docker compose up -d worker`)."""
-    from . import flow, graph_seed, ingest, preflight
+    from . import flow, ingest, preflight
 
     print(f"Watching s3://{config.QUEUE_BUCKET}/ every {config.WATCH_INTERVAL:g} s, "
           f"{config.PARALLEL_CALLS} LLM calls in parallel")
-    graph_seed.seed_taxonomy(cat)
     fl = flow.Flow(cat, parallel_docs=args.concurrency)
     llm_ok, checked_at, first = False, 0.0, True
     while True:
@@ -131,8 +144,9 @@ def watch(cat: catalog.Catalog, args) -> int:
             stored = ingest.ingest(cat)
             for doc_id in stored:
                 d = raw.documents().find_one({"_id": doc_id}, {"pages": 1, "sections": 1, "problem": 1})
-                flow.event(doc_id, "ingest", "ok", f"{d['pages']} pages, {len(d['sections'])} sections"
-                           + (" (solution file)" if d.get("problem") else ""))
+                flow.event(doc_id, "ingest", "ok", f"{d['pages']} pages"
+                           + (f", {len(d['sections'])} sections" if d["sections"] else "")
+                           + (" (with problem sheet)" if d.get("problem") else ""))
             if stored or first:
                 docs = select(cat, args)
                 todo = [d for d in docs if d.id in stored] + ([d for d in docs if d.id not in stored] if first else [])
@@ -161,11 +175,13 @@ def main(argv=None) -> int:
     cat = catalog.load()
     courses, kinds = _filters(args)
 
-    if args.command == "enqueue":
+    if args.command == "base":
         from . import ingest
 
-        ingest.enqueue(cat, courses or list(cat.courses), kinds or list(catalog.KINDS), args.only)
+        ingest.upload_base(cat, courses or list(cat.base), kinds or list(catalog.KINDS), args.only)
         return 0
+    if args.command == "courses":
+        return list_courses(cat)
     if args.command == "watch":
         args.courses = args.kinds = "all"
         args.concurrency = max(args.concurrency, 8)
@@ -173,23 +189,15 @@ def main(argv=None) -> int:
     if args.command == "demo":
         from . import demo
 
-        if not args.path:
-            raise SystemExit("demo needs a PDF path under mock-data, e.g. 'Maschinelles Lernen (TUM)/Lectures/2.1_kNN.pdf'")
-        return demo.run(cat, args.path, args.course)
+        if not args.path or not args.course:
+            raise SystemExit("demo needs a PDF and --course, e.g. demo 'I2DL/Lectures/2.Linear.pdf' --course i2dl")
+        return demo.run(cat, args.path, args.course, args.kind, args.solution)
     if args.command == "eval":
         from . import evaluate
 
         docs = select(cat, args, courses, kinds)
-        if args.judge:
-            from . import preflight
-
-            try:
-                preflight.check(["judge"], None, args.allow_partial)
-            except llm.FatalLLMError as exc:
-                print(f"\n{exc}", file=sys.stderr)
-                return 2
-        print(f"Evaluating {len(docs)} documents against the wiki")
-        evaluate.run(docs, cat, args.judge)
+        print(f"Checking {len(docs)} documents, the concept graph and the wiki pages")
+        evaluate.run(docs, cat)
         return 0
 
     stages = STAGES if args.command == "all" else [args.command]
@@ -228,9 +236,8 @@ def main(argv=None) -> int:
 
             preflight.check(llm_tasks, est, args.allow_partial)
         if args.command == "all":  # per document, all stages, sections in parallel
-            from . import flow, graph_seed
+            from . import flow
 
-            graph_seed.seed_taxonomy(cat)
             flow.Flow(cat, parallel_docs=args.concurrency).run_all(docs)
         else:
             run_stages(cat, docs, stages, args)

@@ -19,7 +19,14 @@ from langchain_aws import ChatBedrockConverse
 from langchain_core.messages import AIMessage
 
 from .. import config
-from .base import KEY_EXPIRED_MSG, AuthKeyError, ItemError, ModelAccessError, Usage, scrub
+from .base import (
+    KEY_EXPIRED_MSG,
+    AuthKeyError,
+    ItemError,
+    ModelAccessError,
+    Usage,
+    scrub,
+)
 
 KEY_ENV = "AWS_BEARER_TOKEN_BEDROCK"
 # Throttling / 5xx are retried by botocore; 403s are never retried by botocore (verified).

@@ -1,9 +1,12 @@
-"""Live demo: upload one lecture into the queue like a user would and print what the worker does, as a timeline.
+"""Live demo: a professor adds one new lecture / exercise / reading to an existing course of the wiki.
 
-    docker compose run --rm pipeline demo "Maschinelles Lernen (TUM)/Lectures/2.1_kNN.pdf"
+    docker compose run --rm pipeline demo "I2DL/Lectures/2.Linear.pdf" --course i2dl
+    docker compose run --rm pipeline demo paper.pdf --course ml --kind reading
+    docker compose run --rm pipeline demo sheet.pdf --solution solution.pdf --course dbs --kind exercise
 
-The worker (`docker compose up -d worker`) does all the work; this command only uploads and reads MongoDB `jobs`.
-The lecture's earlier results are removed first, otherwise the unchanged file would simply be skipped.
+The file is uploaded to queue/{course id}/{kind}/{file}, exactly like any other client would do it; the worker
+(`docker compose up -d worker`) does all the work, this command only prints MongoDB `jobs` as a timeline. If the same
+document was added before, its earlier results are removed first (otherwise the unchanged file would be skipped).
 """
 
 import time
@@ -16,7 +19,7 @@ from .graph_seed import q
 from .lecture_stats import collection as stats_collection
 from .summarize import summaries
 
-ICONS = {"ingest": "⇣", "summary": "✎", "mapping": "⤳", "stats": "★", "concepts": "◆", "done": "✔"}
+ICONS = {"ingest": "⇣", "structure": "☰", "summary": "✎", "stats": "★", "concepts": "◆", "wiki": "▤", "done": "✔"}
 
 
 def resolve(path: str) -> Path:
@@ -39,25 +42,36 @@ def reset(doc_id: str) -> None:
     for coll in (raw.documents(), summaries(), stats_collection()):
         coll.delete_one({"_id": doc_id})
     jobs().delete_many({"doc": doc_id})
-    q("MATCH ()-[r:USES {source: 'llm', doc: $d}]->() DELETE r", d=doc_id)
-    q("MATCH (p:ProposedConcept)-[:FROM_DOCUMENT]->(:Document {id: $d}) DETACH DELETE p", d=doc_id)
+    q("MATCH ()-[r:USES {doc: $d}]->() DELETE r", d=doc_id)
+    q("MATCH ()-[r:DEFINED_IN {doc: $d}]->() DELETE r", d=doc_id)
     q("MATCH (d:Document {id: $d}) OPTIONAL MATCH (d)-[:HAS_SECTION]->(s) DETACH DELETE s, d", d=doc_id)
+    # concepts and concept pages stay: other documents may teach them too (the wiki keeps growing)
 
 
-def run(cat: catalog.Catalog, path: str, course: str, timeout: float = 600) -> int:
-    src = resolve(path)
-    if not src.exists():
-        raise SystemExit(f"Not found: {src}")
-    key = f"{course}/lecture/{src.name}"
-    docs = catalog.documents_from_keys(cat, [key])
+def run(cat: catalog.Catalog, path: str, course: str, kind: str = "lecture", solution: str | None = None,
+        timeout: float = 900) -> int:
+    if course not in cat.courses:
+        raise SystemExit(f"Unknown course {course!r}: the wiki has {', '.join(sorted(cat.courses)) or 'no courses yet'}"
+                         " (python -m pipeline courses)")
+    files = [resolve(path)] + ([resolve(solution)] if solution else [])
+    for f in files:
+        if not f.exists():
+            raise SystemExit(f"Not found: {f}")
+    keys = [f"{course}/{kind}/{f.name}" for f in files]
+    docs = catalog.documents_from_keys(cat, keys)
     doc_id = docs[0].id
-    print(f"Demo: {src.name} -> s3://{config.QUEUE_BUCKET}/{key}  (document {doc_id})")
+    c = cat.courses[course]
+    print(f"Demo: add {files[0].name} as {kind} to {c.title} ({course}) -> s3://{config.QUEUE_BUCKET}/{keys[0]}"
+          f"  (document {doc_id})")
     reset(doc_id)
-    data = src.read_bytes()
     t0 = time.monotonic()
     start = datetime.now(UTC)
-    raw.client().put_object(Bucket=config.QUEUE_BUCKET, Key=key, Body=data, ContentType="application/pdf")
-    print(f"  00.0 s  ⇧ uploaded {len(data) / 1e6:.1f} MB into the queue bucket")
+    size = 0
+    for f, key in zip(files, keys):
+        data = f.read_bytes()
+        size += len(data)
+        raw.client().put_object(Bucket=config.QUEUE_BUCKET, Key=key, Body=data, ContentType="application/pdf")
+    print(f"  00.0 s  ⇧ uploaded {size / 1e6:.1f} MB into the queue bucket")
     seen = 0
     while time.monotonic() - t0 < timeout:
         events = list(jobs().find({"doc": doc_id, "at": {"$gte": start}}).sort("at", 1))
@@ -81,6 +95,8 @@ def _results(doc_id: str, total: float) -> int:
     print("Show:")
     print(f"  summary   MongoDB Compass: wiki.summaries, filter {{_id: \"{doc_id}\"}} (field markdown)")
     print(f"  report    s3://{config.REPORTS_BUCKET}/{course}/{no}.md")
+    print(f"  wiki      MongoDB Compass: wiki.wiki_pages, filter {{_id: \"lecture/{doc_id}\"}}, "
+          f"{{_id: \"course/{course}\"}}, {{kind: \"concept\"}}")
     print(f"  graph     http://localhost:7474  MATCH p=(:Document {{id:'{doc_id}'}})-[:HAS_SECTION]->()"
-          f"-[:COVERS]->() RETURN p")
+          f"-[:COVERS]->(:Concept)-[:PART_OF*]->() RETURN p")
     return 0

@@ -1,43 +1,43 @@
-"""What goes into the pipeline: wiki content (ML-resources/content) + sources.toml.
+"""Courses and documents, built only from what is uploaded (no external wiki).
 
-Three input kinds per course:
-    lecture   slides; sections from the wiki (lectures.txt "§" lines)
-    exercise  (optional) exercise sheets, old / mock exams; solution files are paired with their problem file
-    reading   (optional) scripts, student notes, books; split into sections by the PDF outline
-Wiki formats are documented in the ML-resources README; columns are separated by 2+ spaces (as in its scripts/build.ts).
+The wiki's courses are registered from its base material (base.toml, mock-data) in MongoDB `courses`
+{_id, folder, title, label} (title / label are then named by the structure agent from the first lecture). Uploads go to
+queue/{course id}/{lecture|exercise|reading}/…pdf and are only accepted for an existing course id. Lecture numbers come from the file names (2.1_kNN.pdf -> 2.1, dbs1_03.pdf -> 3).
+`base.toml` lists the wiki's base material (mock-data) that the command `base` uploads.
 """
 
 import re
 import tomllib
 from dataclasses import dataclass, field
-from functools import cache
 from pathlib import Path
 
 from . import config
-
-COLS = re.compile(r"\s{2,}")
-LINK = re.compile(r"\[([^\]]*)\]\((?:<([^>]+?\.pdf)(?:#page=(\d+))?>|([^)\s<>]+?\.pdf)(?:#page=(\d+))?)\)")
-PAGE_RANGE = re.compile(r"S\.\s*(\d+)\s*[–-]\s*(\d+)")
 
 
 @dataclass
 class Course:
     id: str
     title: str
-    folder: str
-    skip_pages: dict[str, set[int]] = field(default_factory=dict)  # pdf_rel -> pages
+    folder: str  # folder name in the queue bucket
+    label: str = ""  # short name for slide links, e.g. "ML", "DBS"
 
-    @property
-    def label(self) -> str:
-        return self.id.upper()  # wiki slide links: [ML 2.1, S. 4–8](...)
+    def __post_init__(self):
+        self.label = self.label or default_label(self.folder)
+
+
+def default_label(folder: str) -> str:
+    words = re.findall(r"[A-Za-z0-9]+", folder)
+    if len(words) == 1:
+        return words[0].upper() if len(words[0]) <= 5 else words[0][:3].upper()
+    return "".join(w[0] for w in words if w[0].isalpha()).upper()[:5] or slug(folder).upper()[:5]
 
 
 @dataclass
 class Section:
-    index: int  # 1-based position in the lecture
+    index: int  # 1-based position in the document
     title: str
     start: int
-    end: int | None = None  # filled by with_ranges()
+    end: int | None = None
 
 
 KINDS = ("lecture", "exercise", "reading")
@@ -48,12 +48,11 @@ class Document:
     course: str
     no: str  # lecture number ("2.1") or file slug for exercise / reading
     title: str
-    pdf_rel: str  # relative to the course folder
-    sections: list[Section]  # wiki sections (lectures); exercise / reading get theirs at upload
-    box_ids: list[str] = field(default_factory=list)
+    pdf_rel: str  # {kind}/{file} inside the course folder
+    sections: list[Section] = field(default_factory=list)
     kind: str = "lecture"
     solution_rel: str | None = None  # exercise: paired solution PDF
-    raw_key: str = ""  # key in the queue / raw buckets ({course dir}/{kind}/{file}); "" for local files
+    raw_key: str = ""  # key in the queue / raw buckets ({course folder}/{kind}/{file})
     solution_raw_key: str | None = None
 
     @property
@@ -61,224 +60,86 @@ class Document:
         return f"{self.course}/{self.no}" if self.kind == "lecture" else f"{self.course}/{self.kind}/{self.no}"
 
 
-Lecture = Document  # wiki lectures are documents of kind "lecture"
-
-
-@dataclass
-class Node:
-    id: str
-    label: str
-    kind: str  # tree | group | concept
-    parent: str | None
-    group: str | None = None  # [group] colour family for tree nodes
-
-
-@dataclass
-class GoldLink:
-    box_id: str
-    path: str  # relative to the data folder, e.g. "Maschinelles Lernen (TUM)/Lectures/2.1_kNN.pdf"
-    pages: set[int]
-    text: str  # paragraph the link belongs to
-    heading: str = ""  # "### …" key-point heading above the paragraph ("" outside "## Key points")
-
-
-@dataclass
-class GlossaryTerm:
-    term: str
-    aliases: list[str]
-    definition: str
-
-
 @dataclass
 class Catalog:
     courses: dict[str, Course]
-    lectures: list[Lecture]  # from the wiki
-    nodes: dict[str, Node]
-    related: list[tuple[str, str, str]]
-    method_meta: dict[str, dict[str, list[str]]]
-    gold: list[GoldLink]
-
-    sources: dict[str, dict[str, list[str]]] = field(default_factory=dict)  # sources.toml: course -> kind -> globs
-    glossary: list[GlossaryTerm] = field(default_factory=list)  # wiki methods/glossary.md
-
-    def path(self, doc: Document, rel: str | None = None) -> str:
-        return f"{self.courses[doc.course].folder}/{rel or doc.pdf_rel}"
+    base: dict[str, dict] = field(default_factory=dict)  # base.toml: course id -> {folder, lecture, exercise, …}
 
     def documents(self, courses: list[str], kinds: list[str], data_dir: Path) -> list[Document]:
-        """Wiki lectures + files matched by sources.toml, in course order. Only files that exist under data_dir."""
+        """Base material (mock-data) as listed in base.toml (course id -> folder + globs per kind)."""
         out: list[Document] = []
         for cid in courses:
-            course = self.courses.get(cid)
-            if course is None:
-                raise SystemExit(f"Unknown course {cid!r}: known are {', '.join(self.courses)} (courses.txt)")
+            src = self.base.get(cid)
+            if src is None:
+                raise SystemExit(f"Unknown course {cid!r} in base.toml: known are {', '.join(self.base)}")
+            folder = data_dir / src["folder"]
             for kind in kinds:
-                if kind == "lecture" and any(lec.course == cid for lec in self.lectures):
-                    docs = [lec for lec in self.lectures if lec.course == cid]
+                files = sorted({str(p.relative_to(folder)) for g in src.get(kind, []) for p in folder.glob(g)
+                                if p.suffix.lower() == ".pdf"})
+                if kind == "lecture":
+                    out += [lecture_document(cid, f) for f in files]
                 else:
-                    docs = discover(cid, kind, self.sources.get(cid, {}).get(kind, []), data_dir / course.folder)
-                out += [d for d in docs if (data_dir / course.folder / d.pdf_rel).exists()]
+                    out += documents_from_files(cid, kind, files)
         return out
 
     def select(self, docs: list[Document], only: list[str] | None = None, limit: int | None = None) -> list[Document]:
         docs = [d for d in docs if not only or any(d.id == o or d.id.startswith(o.rstrip("/") + "/") for o in only)]
         return docs[:limit] if limit else docs
 
-    def gold_for(self, doc: Document) -> list[GoldLink]:
-        path = self.path(doc)
-        return [g for g in self.gold if g.path == path]
 
+def load_courses() -> dict[str, Course]:
+    from pymongo import MongoClient
 
-def _lines(path: Path):
-    for line in path.read_text(encoding="utf-8").splitlines():
-        if line.strip() and not line.lstrip().startswith("#"):
-            yield line
-
-
-def _pages(spec: str) -> set[int]:
-    pages: set[int] = set()
-    for part in spec.split(","):
-        a, _, b = part.strip().partition("-")
-        pages.update(range(int(a), int(b or a) + 1))
-    return pages
-
-
-def parse_courses(path: Path) -> dict[str, Course]:
-    courses: dict[str, Course] = {}
-    for line in _lines(path):
-        if line.startswith("skip-pages "):
-            cid, rest = line.removeprefix("skip-pages ").split(":", 1)
-            file, spec = rest.strip().rsplit(" ", 1)
-            courses[cid.strip()].skip_pages.setdefault(file.strip(), set()).update(_pages(spec))
-        elif re.match(r"^(ignore|slides) ", line):
-            continue
-        else:
-            cols = COLS.split(line.strip())
-            courses[cols[0]] = Course(cols[0], cols[1], cols[2])
+    courses = {}
+    try:
+        for c in MongoClient(config.MONGO_URI, serverSelectionTimeoutMS=3000)[config.MONGO_DB]["courses"].find():
+            courses[c["_id"]] = Course(c["_id"], c.get("title") or c["folder"], c["folder"], c.get("label") or "")
+    except Exception:  # noqa: BLE001, S110 - no database (unit tests): empty registry
+        pass
     return courses
 
 
-def parse_lectures(path: Path) -> list[Lecture]:
-    lectures: list[Lecture] = []
-    course = None
-    for line in _lines(path):
-        if line.startswith("course "):
-            course = line.split()[1]
-        elif line.startswith("  "):
-            text = line.strip()
-            if m := re.match(r"^§\s*(\d+)\s+(.+)$", text):
-                if lectures and lectures[-1].pdf_rel:
-                    secs = lectures[-1].sections
-                    secs.append(Section(len(secs) + 1, m.group(2).strip(), int(m.group(1))))
-        else:
-            cols = COLS.split(line.strip())
-            no, title, pdf = cols[0], cols[1], cols[2] if len(cols) > 2 else "-"
-            boxes = [b.strip() for b in cols[3].split(",")] if len(cols) > 3 else []
-            lectures.append(Lecture(course, no, title, "" if pdf == "-" else pdf, [], boxes))
-    return [lec for lec in lectures if lec.pdf_rel]
+def refresh(cat: Catalog) -> None:
+    """Pick up courses registered meanwhile (e.g. by `base` from another process)."""
+    for cid, c in load_courses().items():
+        cat.courses.setdefault(cid, c)
 
 
-def parse_tree(path: Path) -> tuple[dict[str, Node], list[tuple[str, str, str]]]:
-    nodes: dict[str, Node] = {}
-    related: list[tuple[str, str, str]] = []
-    part = None
-    stack: list[tuple[int, str, str | None]] = []  # (indent, id, group)
-    for line in _lines(path):
-        if line.rstrip().endswith(":") and not line.startswith(" "):
-            part, stack = line.strip()[:-1], []
-            continue
-        if part == "related":
-            m = re.match(r"^\s*(\S+)\s*->\s*(\S+)\s*:\s*(.*)$", line)
-            if m:
-                related.append((m.group(1), m.group(2), m.group(3).strip()))
-            continue
-        indent = len(line) - len(line.lstrip())
-        cols = COLS.split(line.strip())
-        label, node_id = cols[0], cols[1]
-        tag = cols[2].strip("[]") if len(cols) > 2 else None
-        while stack and stack[-1][0] >= indent:
-            stack.pop()
-        parent = stack[-1][1] if stack else None
-        if part == "tree":
-            group = tag or (stack[-1][2] if stack else None)
-            nodes[node_id] = Node(node_id, label, "tree", parent, group)
-        else:  # concepts
-            nodes[node_id] = Node(node_id, label, "concept" if parent else "group", parent, parent)
-            group = None
-        stack.append((indent, node_id, group))
-    return nodes, related
-
-
-def parse_methods(folder: Path) -> tuple[dict[str, dict[str, list[str]]], list[GoldLink]]:
-    meta: dict[str, dict[str, list[str]]] = {}
-    gold: list[GoldLink] = []
-    for md in sorted(folder.glob("*.md")):
-        box = md.stem
-        text = md.read_text(encoding="utf-8")
-        body = text
-        if text.startswith("---"):
-            front, _, body = text[3:].partition("\n---")
-            meta[box] = {
-                k.strip(): [v.strip() for v in val.split(",") if v.strip()]
-                for k, _, val in (line.partition(":") for line in front.splitlines() if ":" in line)
-                if k.strip() in {"setup", "task", "data", "uses"}
-            }
-        h2 = h3 = ""
-        for para in re.split(r"\n(?=#{2,3} )|\n\s*\n", body):
-            first = para.strip().split("\n", 1)[0]
-            if first.startswith("### "):
-                h3 = first[4:].strip()
-            elif first.startswith("## "):
-                h2, h3 = first[3:].strip(), ""
-            heading = h3 if h2.lower().startswith("key points") else ""
-            for label, t1, p1, t2, p2 in LINK.findall(para):
-                target, page = t1 or t2, p1 or p2
-                m = PAGE_RANGE.search(label)
-                pages = set(range(int(m.group(1)), int(m.group(2)) + 1)) if m else ({int(page)} if page else set())
-                if pages:
-                    gold.append(GoldLink(box, target.strip(), pages, para.strip(), heading))
-    return meta, gold
-
-
-@cache
-def load(wiki_dir: Path | None = None) -> Catalog:
-    wiki = Path(wiki_dir or config.WIKI_DIR)
-    if not (wiki / "tree.txt").exists():
-        raise SystemExit(f"Wiki content not found at {wiki} (set WIKI_DIR to ML-resources/content)")
-    nodes, related = parse_tree(wiki / "tree.txt")
-    meta, gold = parse_methods(wiki / "methods")
-    sources = tomllib.loads(config.SOURCES_FILE.read_text()) if config.SOURCES_FILE.exists() else {}
-    glossary = parse_glossary(wiki / "methods" / "glossary.md")
-    return Catalog(parse_courses(wiki / "courses.txt"), parse_lectures(wiki / "lectures.txt"), nodes, related, meta, gold,
-                   sources, glossary)
-
-
-GLOSSARY_LINE = re.compile(r"^- \*\*(.+?)\*\*(?: \(also ([^)]*)\))? — (.+)$")  # as GLOSSARY_RE in the wiki's build.ts
-
-
-def parse_glossary(path: Path) -> list[GlossaryTerm]:
-    if not path.exists():
-        return []
-    out = []
-    for line in path.read_text(encoding="utf-8").splitlines():
-        if m := GLOSSARY_LINE.match(line):
-            aliases = [a.strip() for a in (m.group(2) or "").split(",") if a.strip()]
-            out.append(GlossaryTerm(m.group(1).strip(), aliases, m.group(3).strip()))
-    return out
+def load() -> Catalog:
+    """Courses from MongoDB `courses` + the base material list base.toml."""
+    base = tomllib.loads(config.BASE_FILE.read_text()) if config.BASE_FILE.exists() else {}
+    return Catalog(load_courses(), base)
 
 
 def term_key(name: str) -> str:
-    """Normalized term name for matching: lower case, only letters / digits, simple plural stripped."""
+    """Normalized name for matching: lower case, only letters / digits, simple plural stripped."""
     key = re.sub(r"[^a-z0-9]+", " ", name.lower()).strip()
     return re.sub(r"(?<=[a-z]{3})s\b", "", key)
 
 
-# ---------- exercise / reading discovery ----------
-
-_SOLUTION = re.compile(r"solutions?|soln|answers?|l(?:ö|oe)sung(?:en)?|with_solution", re.I)
-
-
 def slug(name: str) -> str:
     return re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
+
+
+def lecture_no(stem: str) -> str:
+    """Lecture number from a file name: '2.1_kNN' -> 2.1, '2.Linear' -> 2, 'dbs1_03' -> 3, else a slug."""
+    if m := re.match(r"^(\d+(?:\.\d+)*)", stem):
+        return m.group(1).rstrip(".")
+    if nums := re.findall(r"\d+", stem):
+        return str(int(nums[-1]))
+    return slug(stem)
+
+
+def lecture_document(course: str, file: str, raw_key: str = "") -> Document:
+    stem = Path(file).stem
+    title = re.sub(r"^[\d._\s-]+", "", stem).replace("_", " ").strip() or stem
+    return Document(course, lecture_no(stem), title, f"lecture/{file}" if raw_key else file, kind="lecture",
+                    raw_key=raw_key)
+
+
+# ---------- exercises: solution pairing ----------
+
+_SOLUTION = re.compile(r"solutions?|soln|answers?|l(?:ö|oe)sung(?:en)?|with_solution", re.IGNORECASE)
 
 
 def _tokens(rel: str) -> set[str]:
@@ -315,15 +176,10 @@ def pair_solutions(files: list[str]) -> list[tuple[str, str | None]]:
     return sorted([(p, paired.get(p)) for p in problems] + [(s, None) for s in alone])
 
 
-def discover(course: str, kind: str, globs: list[str], folder: Path) -> list[Document]:
-    files = sorted({str(p.relative_to(folder)) for g in globs for p in folder.glob(g) if p.suffix.lower() == ".pdf"})
-    return documents_from_files(course, kind, files)
-
-
 def documents_from_files(course: str, kind: str, files: list[str]) -> list[Document]:
     """Exercise / reading documents from file paths (exercises paired with their solutions)."""
     pairs = pair_solutions(files) if kind == "exercise" else [(f, None) for f in files]
-    return [Document(course, slug(Path(f).stem), Path(f).stem.replace("_", " "), f, [], kind=kind, solution_rel=sol)
+    return [Document(course, slug(Path(f).stem), Path(f).stem.replace("_", " "), f, kind=kind, solution_rel=sol)
             for f, sol in pairs]
 
 
@@ -334,66 +190,48 @@ KIND_DIRS = {"lecture": "lecture", "lectures": "lecture", "exercise": "exercise"
 
 
 def parse_key(key: str) -> tuple[str, str, str] | None:
-    """'{course}/{lecture|exercise|reading}/{path}.pdf' -> (course dir, kind, path); None if the key doesn't fit."""
+    """'{course}/{lecture|exercise|reading}/{path}.pdf' -> (course folder, kind, path); None if the key doesn't fit."""
     parts = key.split("/")
     if len(parts) < 3 or not key.lower().endswith(".pdf") or parts[1].lower() not in KIND_DIRS:
         return None
     return parts[0], KIND_DIRS[parts[1].lower()], "/".join(parts[2:])
 
 
-def resolve_course(cat: "Catalog", name: str) -> Course:
-    """Course for a bucket folder: wiki course id, folder or title; otherwise a new course named after the folder."""
-    for c in cat.courses.values():
-        if name.lower() in (c.id.lower(), c.folder.lower(), c.title.lower()):
-            return c
-    course = Course(slug(name), name, name)
-    cat.courses.setdefault(course.id, course)
-    return cat.courses[course.id]
+def resolve_course(cat: Catalog, folder: str) -> Course | None:
+    """Existing course for a queue folder (its id); None for an unknown course."""
+    cid = slug(folder)
+    return next((c for c in cat.courses.values() if cid == c.id or folder.lower() == c.folder.lower()), None)
 
 
-def documents_from_keys(cat: "Catalog", keys: list[str]) -> list[Document]:
-    """Documents for bucket keys. Lectures are matched to the wiki by file name (sections, number, wiki path);
-    exercises / reading get the wiki path when the wiki links the same file name. raw_key = the bucket key."""
+def documents_from_keys(cat: Catalog, keys: list[str]) -> list[Document]:
+    """Documents for bucket keys; raw_key = the bucket key, pdf_rel = {kind}/{file}."""
     groups: dict[tuple[str, str], list[str]] = {}
     for key in keys:
         if parsed := parse_key(key):
             groups.setdefault(parsed[:2], []).append(parsed[2])
     out: list[Document] = []
-    for (course_dir, kind), files in sorted(groups.items()):
-        course = resolve_course(cat, course_dir)
-        wiki_paths = {Path(lec.pdf_rel).name.lower(): lec.pdf_rel for lec in cat.lectures if lec.course == course.id}
-        prefix = course.folder + "/"
-        wiki_paths |= {Path(g.path).name.lower(): g.path[len(prefix):] for g in cat.gold if g.path.startswith(prefix)}
-
-        def rel(file: str) -> str:  # path relative to the course folder, as the wiki's slide links use it
-            return wiki_paths.get(Path(file).name.lower(), f"{kind}/{file}")
-
-        def key(file: str) -> str:
-            return f"{course_dir}/{kind}/{file}"
-
+    for (folder, kind), files in sorted(groups.items()):
+        course = resolve_course(cat, folder)
+        if course is None:
+            continue  # unknown course: rejected by ingest
         if kind == "lecture":
-            by_name = {Path(lec.pdf_rel).name.lower(): lec for lec in cat.lectures if lec.course == course.id}
-            for f in sorted(files):
-                wiki = by_name.get(Path(f).name.lower())
-                if wiki:
-                    out.append(Document(wiki.course, wiki.no, wiki.title, wiki.pdf_rel, wiki.sections, wiki.box_ids,
-                                        raw_key=key(f)))
-                else:
-                    out.append(Document(course.id, slug(Path(f).stem), Path(f).stem.replace("_", " "), rel(f), [],
-                                        raw_key=key(f)))
-        else:
-            for d in documents_from_files(course.id, kind, files):
-                d.raw_key, d.solution_raw_key = key(d.pdf_rel), key(d.solution_rel) if d.solution_rel else None
-                d.pdf_rel = rel(d.pdf_rel)
-                d.solution_rel = rel(d.solution_rel) if d.solution_rel else None
-                out.append(d)
+            out += [lecture_document(course.id, f, raw_key=f"{folder}/{kind}/{f}") for f in sorted(files)]
+            continue
+        for d in documents_from_files(course.id, kind, files):
+            d.raw_key = f"{folder}/{kind}/{d.pdf_rel}"
+            d.solution_raw_key = f"{folder}/{kind}/{d.solution_rel}" if d.solution_rel else None
+            d.pdf_rel = f"{kind}/{d.pdf_rel}"
+            d.solution_rel = f"{kind}/{d.solution_rel}" if d.solution_rel else None
+            out.append(d)
     return out
 
+
+# ---------- sections of exercises / reading (lectures get theirs from the structure agent) ----------
 
 _SKIP_TITLES = re.compile(
     r"^(cover|title page|copyright|preface|foreword|vorwort.*|acknowledg.*|(table of )?contents|inhalt(sverzeichnis)?|"
     r"mathematical notation|index|sachverzeichnis|stichwortverzeichnis|bibliography|references|literatur(verzeichnis)?)$",
-    re.I,
+    re.IGNORECASE,
 )
 
 
@@ -438,38 +276,14 @@ def outline_sections(title: str, pages: int, outline: list[tuple[int, int, str]]
     return out
 
 
-def with_ranges(lecture: Lecture, pages: int, skip: set[int] | None = None) -> list[Section]:
-    """Sections with end pages; skip-pages removed. A lecture without sections becomes one section."""
-    skip = skip or set()
-    raw = lecture.sections or [Section(1, lecture.title, 1)]
-    out = []
-    for i, sec in enumerate(raw):
-        end = (raw[i + 1].start - 1) if i + 1 < len(raw) else pages
-        kept = [p for p in range(sec.start, min(end, pages) + 1) if p not in skip]
-        if kept:
-            out.append(Section(sec.index, sec.title, kept[0], kept[-1]))
-    return out
+def with_ranges(starts: list[tuple[int, str]], pages: int) -> list[Section]:
+    """[(first page, title)] -> sections up to the next start; pages before the first start (title page) are left out."""
+    starts = sorted({p: t for p, t in starts if 1 <= p <= pages}.items())
+    return [Section(i + 1, t, p, (starts[i + 1][0] - 1) if i + 1 < len(starts) else pages)
+            for i, (p, t) in enumerate(starts)]
 
 
-def section_boxes(cat: "Catalog", pdf_path: str, start: int, end: int) -> list[tuple[str, str, list[str]]]:
-    """Wiki boxes whose key-point slide links overlap these pages: [(id, label, key-point headings)], ordered by the
-    first linked page. The headings are the wiki's own topic names (e.g. "Weighted kNN", "Choosing k")."""
-    pages = set(range(start, end + 1))
-    first: dict[str, int] = {}
-    heads: dict[str, dict[str, int]] = {}
-    for g in cat.gold:
-        if g.path != pdf_path or g.box_id not in cat.nodes or not g.pages & pages:
-            continue
-        p = min(g.pages & pages)
-        first[g.box_id] = min(first.get(g.box_id, p), p)
-        if g.heading:
-            h = heads.setdefault(g.box_id, {})
-            h[g.heading] = min(h.get(g.heading, p), p)
-    return [(b, cat.nodes[b].label, sorted(heads.get(b, {}), key=heads.get(b, {}).get)) for b in sorted(first, key=first.get)]
-
-
-def slide_link(course: Course, doc: Document, start: int, end: int) -> str:
-    """Wiki link format: [ML 2.1, S. 4–8](<Maschinelles Lernen (TUM)/Lectures/2.1_kNN.pdf#page=4>)"""
+def slide_link(label: str, name: str, raw_key: str, start: int, end: int) -> str:
+    """[ML 2.1, S. 4–8](<ml/lecture/2.1_kNN.pdf#page=4>); the target is the PDF's key in the raw bucket."""
     pages = f"S. {start}" if start == end else f"S. {start}–{end}"
-    name = doc.no if doc.kind == "lecture" else doc.title
-    return f"[{course.label} {name}, {pages}](<{course.folder}/{doc.pdf_rel}#page={start}>)"
+    return f"[{label} {name}, {pages}](<{raw_key}#page={start}>)"
